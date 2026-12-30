@@ -1,0 +1,191 @@
+/* The map and its single tap target are independent of the passenger menu. */
+#mapToggle,#trayOpen,#trayTitle{display:none}
+#drive #hud.scenery.tray:not(.quiet) #trayTitle{
+ display:flex;grid-area:1/1/2/-1;justify-self:end;z-index:1;
+ min-height:44px;max-width:100%;padding:0 14px;font-size:14px;line-height:1.25;
+}
+#trayTitle,#settingsTitle{
+ color:#ffedc7;background:#0d2139f5;border-color:#ffe093a6;font-weight:700
+}
+:is(#trayTitle,#settingsTitle) svg{width:19px;height:19px;color:var(--gold)}
+:is(#trayTitle,#settingsTitle):is(:hover,:active){background:#1b4056;border-color:var(--gold)}
+#drive #hud.scenery.tray:not(.quiet) #mapToggle{
+ display:flex;position:absolute;left:var(--l);bottom:var(--base);
+ width:84px;height:50px;padding:0 9px;gap:5px;
+ background:#061629ed;border:1px solid #c5e7ee9c;border-radius:16px;
+ color:#fff9e9;font-size:15px;font-weight:700;white-space:nowrap;
+ box-shadow:0 3px 13px #0005;transition:background-color .16s,color .16s
+}
+#drive #hud.scenery #mapToggle svg{width:27px;height:27px;flex:none;color:var(--gold);stroke-width:1.7}
+#drive #hud.scenery:not(.quiet) #mapToggle[aria-pressed=true]{
+ color:#102338;background:var(--gold);border-color:#fff2c1
+}
+#drive #hud.scenery #mapToggle[aria-pressed=true] svg{color:inherit}
+#drive #hud.scenery #mapToggle:active{transform:scale(.96)}
+#drive #hud.scenery #mapToggle[aria-pressed=false]+#mapBtn{display:none}
+#drive #hud.scenery:not(.quiet){
+ --side:clamp(168px,min(55vw,32dvh),268px);
+ --base:calc(var(--bt) + 17px);
+ --panel: max(var(--l),calc((100% - 600px)/2));
+ grid-template-rows:44px 44px 44px minmax(56px,auto);
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+ gap:6px;align-content:end;justify-content:center;
+ padding:0 max(var(--r),calc((100% - 600px)/2)) var(--base) var(--panel);
+ opacity:1;
+}
+#drive #hud.scenery #mapBtn{
+ top:max(var(--top),env(safe-area-inset-top));left:var(--l);bottom:auto;width:var(--side);height:var(--side);
+ border:1px solid #cfe7ee80;border-radius:17px;opacity:.7
+}
+#drive #hud.scenery #meter{
+ position:static;grid-area:4/1/5/4;align-self:start;justify-self:start;
+ margin-bottom:52px;
+ padding:2px 7px;background:#061527e8;border-radius:10px;
+ font:600 10px/1.2 system-ui;color:#fff;pointer-events:none;z-index:2
+}
+#drive #hud.scenery #km{font-size:16px;color:#ffdf96;letter-spacing:0}
+#drive #hud.scenery :is(#taxiLimit,#mapHint,#street){display:none}
+#drive #hud.scenery #rideBrief{
+ position:static;grid-area:4/1/5/-1;align-self:end;justify-self:end;gap:0;
+ width:calc(100% - 94px);
+ padding:10px 12px;text-align:start;display:block;
+ background:linear-gradient(125deg,#0a2532df,#061123df);
+ border:1px solid #f1d9a452;border-radius:15px;
+ transition:opacity .45s,visibility .45s;opacity:.95
+}
+#drive #hud.scenery #rideBrief img{float:left;width:32px;margin:0 9px 4px 0}
+#drive #hud.scenery #cabText{display:block}
+#drive #hud.scenery #cabTag{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drive #hud.scenery #cabLeg{margin:1px 0 4px;gap:4px;flex-wrap:nowrap}
+#drive #hud.scenery #cabNext{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drive #hud.scenery #cabDistance{font-size:11px}
+#drive #hud.scenery #cabLine{clear:both;line-height:1.46;font-size:clamp(12px,3.2vw,15px);overflow-wrap:anywhere}
+#drive #hud.scenery:not(.tray) #meter{
+ opacity:0;visibility:hidden;pointer-events:none
+}
+#drive #hud.scenery .credit{font-size:9px;opacity:.79;bottom:var(--bt)}
+/* Keep the lower tray and its existing controls clear of the map. */
+#drive #hud.scenery:not(.quiet) :is(#tools,#where,.placesKey,#auto,#hurry){
+ position:static;min-width:0;width:100%;max-width:none;min-height:44px;height:44px;
+ align-self:end;justify-content:center;gap:4px;font-size:13px;padding:0 3px;
+ opacity:0;visibility:hidden;transform:translateY(8px);
+ transition:visibility .24s,opacity .24s,transform .24s
+}
+#drive #hud.scenery.tray:not(.quiet) :is(#tools,#where,.placesKey,#auto,#hurry){
+ opacity:1;visibility:visible;transform:none
+}
+#drive #hud.scenery #tools{grid-area:2/8/3/13;padding:0;justify-content:flex-end}
+#drive #hud.scenery #tools button{width:42px;min-height:42px;flex-shrink:1}
+#drive #hud.scenery #where{grid-area:2/1/3/5}
+#drive #hud.scenery #area{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#drive #hud.scenery .placesKey{grid-area:2/5/3/8}
+#drive #hud.scenery #auto{grid-area:3/6/4/10}
+#drive #hud.scenery #hurry{grid-area:3/10/4/13}
+#drive #hud.scenery :is(#hurry,#auto,.placesKey) svg{display:none}
+#drive #hud.scenery #autoText{font-size:0}
+#drive #hud.scenery #autoText::after{content:attr(data-short);font-size:12px;white-space:nowrap}
+#drive #hud.scenery :is(#auto,#hurry) b{font-size:10px;padding:4px}
+#drive #hud.scenery #where:disabled{color:#c0d5df}
+#drive #hud.scenery #note:not(.badge){top:auto;bottom:calc(var(--base) + 96px)}
+@media(max-width:390px){
+ #drive #hud.scenery.tray #hurry{font-size:11px;gap:2px}
+ #drive #hud.scenery.tray .placesKey{font-size:11px}
+ #drive #hud.scenery #rideBrief{padding:8px}
+ #drive #hud.scenery #rideBrief img{width:26px;margin-right:5px}
+}
+@media(orientation:landscape){
+ #drive #hud.scenery:not(.quiet){--side:min(47dvh,30vw,268px)}
+}
+@media(orientation:landscape) and (min-width:520px) and (max-height:600px){
+ #drive #hud.scenery:not(.quiet){
+  --base:calc(var(--bt) + 17px);
+  padding-left:max(calc(var(--l) + var(--side) + 14px),calc((100% - 510px)/2))
+ }
+ #drive #hud.scenery #meter{margin-bottom:0}
+ #drive #hud.scenery #rideBrief{width:calc(100% - 72px)}
+}
+@media(max-height:500px){
+ #drive #hud.scenery #rideBrief{padding:7px 10px}
+ #drive #hud.scenery #cabLine{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #drive #hud.scenery>*{transition:none!important}
+}
+/* The menu remains in the same lower-left position while driving. */
+#drive #hud:not(.quiet) #trayOpen{
+ display:flex;position:absolute;left:var(--l);bottom:var(--base,calc(var(--bt) + 17px));
+ width:86px;height:46px;padding:0 4px;gap:3px;white-space:nowrap;
+ border-radius:15px;border:1px solid #ffe093aa;
+ color:#ffefc6;background:#07192bf2;box-shadow:0 3px 12px #0005;
+ font-size:12px;font-weight:700;line-height:1.2
+}
+#drive #hud #trayOpen svg{width:23px;height:23px;color:var(--gold);stroke-width:1.8}
+#drive #hud #trayOpen:active{background:#1b4151;transform:scale(.97)}
+
+/* Reuse the empty half of the title row. No controls on top of the scenery. */
+#trayDepartures{display:none}
+#drive #hud.scenery.tray:not(.quiet) #trayDepartures:not([hidden]){
+ display:flex;grid-area:1/1/2/7;min-width:0;z-index:1;padding:0 5px;gap:5px;
+ border-color:#80dacaab;background:#0c3444f7;color:#cafff2;font-size:14px;line-height:1.25
+}
+#drive #hud.scenery.tray:not(.quiet) #trayDepartures:not([hidden])+#trayTitle{
+ grid-area:1/7/2/-1;justify-self:stretch;min-width:0;padding:0 5px
+}
+#trayDepartures svg{color:var(--sea);width:19px;height:19px}
+@media(max-width:375px){
+ #drive #hud.scenery.tray #trayDepartures:not([hidden]) svg,
+ #drive #hud.scenery.tray #trayDepartures:not([hidden])+#trayTitle svg{display:none}
+}
+
+#settingsMap{min-height:48px;gap:9px;justify-content:start}
+#settingsMap b{margin-inline-start:auto;min-width:58px;border-radius:20px;
+ background:#354657;color:#fff;padding:4px 10px;font-size:13px}
+#settingsMap[aria-pressed=true] b{background:var(--sea);color:#072932}
+#settingsMap[aria-pressed=true] svg{color:var(--sea)}
+
+#settingsVehicle{min-height:50px;gap:9px;justify-content:start;color:#ffefc6;border-color:#ffe093aa;font-weight:700;text-align:start}
+#settingsVehicle svg{color:var(--gold)}
+#settingsVehicle[aria-pressed=true]{color:#cafff2;border-color:#80dacaab}
+#vehicleError{margin:0;color:#ffbfb1}
+
+/* The map switch lives in settings; do not cover the menu button when the tray opens. */
+#drive #hud #mapToggle{display:none!important}
+#drive #hud:not(.quiet) #trayOpen{grid-area:auto;z-index:3;pointer-events:auto;max-width:calc(100% - 30px)}
+#drive #hud:not(.quiet):not(.scenery) #trayOpen{bottom:var(--bt)}
+#drive #hud:not(.quiet) #trayOpen span{white-space:normal;overflow-wrap:anywhere}
+#settings #settingsResume{
+ position:sticky;top:0;z-index:5;width:100%;min-height:60px;padding:10px 14px;
+ background:#91f3e3;color:#092d36;border:2px solid #cafff5;border-radius:15px;
+ font-size:clamp(17px,4.8vw,21px);font-weight:800;line-height:1.25;
+ box-shadow:0 5px 18px #00131f9e;gap:10px;white-space:normal
+}
+#settings #settingsResume svg{width:26px;height:26px}
+#settings #settingsResume:active{background:#d0fff6;color:#092d36}
+
+/* A reachable autopilot switch while the HUD is inert under the pause menu. */
+#settingsAuto{min-height:54px;gap:10px;justify-content:start;text-align:start;color:#ffefc6;border-color:#ffe093aa;font-weight:700}
+#settingsAuto span{min-width:0;overflow-wrap:anywhere}
+#settingsAuto b{margin-inline-start:auto;min-width:58px;border-radius:20px;background:#354657;color:#fff;padding:5px 10px;text-align:center;font-size:14px;flex-shrink:0}
+#settingsAuto svg{color:var(--gold);flex-shrink:0}
+#settingsAuto[aria-pressed=true] b{background:var(--sea);color:#072932}
+#settingsAuto[aria-pressed=true] svg{color:var(--sea)}
+#settingsAutoStatus{color:#ffdfa1;font-size:14px;margin:0;line-height:1.4}
+
+/* A tiny dismiss icon, independently clickable from the map's atlas target.
+   Its transparent 36px hit area is larger than the visible 18px icon. */
+#drive #hud:not(.quiet) #mapClose{
+ position:absolute;left:var(--l);top:calc(var(--top) + var(--m) - 36px);
+ width:36px;height:36px;min-height:0;padding:0;background:transparent;
+ border:0;border-radius:0;box-shadow:none;z-index:2;pointer-events:auto;
+ display:grid;place-items:end start;padding:0 0 4px 4px;
+}
+#drive #hud.scenery:not(.quiet) #mapClose{
+ top:calc(max(var(--top),env(safe-area-inset-top)) + var(--side) - 36px);
+}
+#drive #hud #mapClose span{
+ display:grid;place-items:center;width:18px;height:18px;border-radius:50%;
+ background:#06172be8;border:1px solid #cfe7eea0;color:#fff;
+ font:600 13px/1 system-ui;pointer-events:none;
+}
+#drive #hud #mapClose:active span{background:#1a5360;border-color:var(--sea)}
+#drive #hud #mapClose:focus-visible{outline:2px solid #fff;outline-offset:-3px}

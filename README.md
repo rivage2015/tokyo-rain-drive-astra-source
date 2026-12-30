@@ -1,2 +1,41 @@
-# tokyo-rain-drive-astra-source
-TOKYO RAIN DRIVE — Astra contest edition source and production notes
+# TOKYO RAIN DRIVE / 東京雨景
+
+**12 Days of Astra — contest edition, build 65 (2026-12-31 JST)**  
+A chill taxi ride through rainy Tokyo. Built by Rivage (Takashi Fukutomi) through iterative dialogue with ChatGPT and Codex, including Astra 6.3.
+
+- **[Play the complete game for free](https://tokyo-rain-astra.rivage2015.chatgpt.site/)** — desktop and mobile.
+- **[Production transcript / original prompts](https://github.com/rivage2015/tokyo-rain-drive-development-log/blob/main/PROMPTS.md)** — 1,886 retained entries from the real iterative development process, with private material removed.
+- **[Development log and methodology](https://github.com/rivage2015/tokyo-rain-drive-development-log)**
+- **[30-second trailer on X](https://x.com/rivage2015/status/2138313214471577717)**
+
+I lived in Tokyo for 25 years. I wanted people around the world to experience the rainy-night Tokyo I remember: city lights reflected in the streets, the quiet sound of rain, and a taxi ride ending in a jazz bar. Three routes, Japanese narration and multilingual subtitles (31 languages, 48 regional options), separate PC/mobile presentation profiles. The title, journey and return to rain form a circular experience.
+
+## Inspect the source
+
+This repository contains the original browser-game implementation (HTML, CSS, native JavaScript ES modules), including game state, renderer, driving physics, route logic, UI, and localization for the desktop and mobile builds. The complete playable release is linked above; no login or local setup is required.
+
+This is a **source-code release**, not a standalone packaged game. Standalone sound recordings, image assets, third-party geographic datasets, compiled geographic/model resources and the vendored Three.js runtime are not redistributed here. See [ASSET_MANIFEST.md](ASSET_MANIFEST.md) for the dependencies and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for provenance. A locally running copy requires obtaining the omitted dependencies and materials under their respective terms. The actual hosted contest entry retains them.
+
+### Source map
+
+- [Main application](dist/tokyo-main.js) — title, route selection, controls, vehicle switching and app loop.
+- [Driving physics](dist/tokyo-drive.js), [road graph](dist/tokyo-net.js), [lane logic](dist/taxi-lane.js), [city traffic](dist/city-traffic.js).
+- [WebGL renderer](dist/tokyo-webgl.js), [software renderer](dist/tokyo-soft.js) — city, rain, camera.
+- [Shibuya/C1](dist/shibuya/) — routes, sports transmission, city geometry.
+- [Custom FoKus model](dist/fokus/liora-original.js) — Liora 1.6 contest model.
+- [Pedestrian path](dist/pedestrian-path.js) — continuous sidewalk verification and median exclusion.
+- [Localization](dist/tour-locales.js), [subtitles](dist/tour-subtitles.js).
+- [Desktop build](dist/pc/), [mobile build](dist/tokyo.html).
+- [Full credits/data sources](dist/tokyo-data.html).
+
+## Development tools
+
+ChatGPT and Codex (iterative natural-language development), JavaScript ES modules, HTML/CSS, Three.js/WebGL, Web Audio, Node.js, Git and GitHub. VOICEVOX was used for Japanese narration; see credits. This is derived from the actual contest build 65, not reconstructed from screenshots or prompts.
+
+## License and credits
+
+The creator's original **game software code** is MIT-licensed; see [LICENSE](LICENSE). Third-party libraries, map data, artwork, music, voice recordings and other assets have independent rights; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No blanket MIT grant is made for those materials. Third-party files are not redistributed in this repository. The original private development repository and account data are not part of this release.
+
+## 日本語
+
+「雨の東京を、どこまでも。」雨の夜の東京を、タクシーで旅するブラウザゲームです。応募版のオリジナルソフトウェアをMITライセンスで公開します。制作ログは上記リンクから閲覧できます。音楽・音声を含む完成版は公開プレイURLからお楽しみください。

@@ -1,0 +1,73 @@
+#hurry{position:absolute;right:var(--r);display:flex;align-items:center}
+#auto{top:calc(var(--top) + var(--button) + 9px)}
+#hurry{top:calc(var(--top) + var(--button) + 64px);width:min(43vw,164px)}
+#hurry{background:#121b2eec;border-color:#e5b892aa;color:#ffe1c9;gap:8px;white-space:nowrap}
+#hurry b{font:800 12px Arial;border-radius:16px;padding:4px 7px;background:#704b3a;color:#fff0cc}
+#hurry[aria-pressed=true]{background:#ffd2ac;border-color:#ffeedf;color:#1e2131}
+#hurry[aria-pressed=true] b{background:#5e322b}
+#nav{top:calc(var(--top) + var(--button) + 169px)}
+#drive.taxi #gear,#drive.taxi #tach,#drive.riding .keys{display:none}
+#drive.taxi #meter{color:#fff7dc;font:700 11px/1.1 Arial,sans-serif;min-width:0;padding:6px 9px;background:linear-gradient(115deg,#0513228c,#041322de);border-radius:12px}
+#drive.taxi #km{font-size:clamp(30px,8vw,40px);font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#taxiLimit{display:block;color:#ffde9e;font-size:11px;white-space:nowrap;margin-top:4px}
+#drive.riding #meter{right:var(--r);bottom:calc(var(--bt) + 21px)}
+#drive.riding .credit{left:var(--l);bottom:var(--bt)}
+#rideBrief,#cabProfile{display:flex;align-items:center;text-align:left;gap:11px;border-radius:17px;padding:10px 13px 10px 9px;border:1px solid #ffdf9980;background:linear-gradient(120deg,#10363af5,#081c2df0 75%);box-shadow:0 3px 15px #00122142}
+#rideBrief{position:absolute;bottom:calc(var(--bt) + 21px);left:var(--l);width:min(370px,calc(100% - var(--l) - var(--r) - 100px));justify-content:flex-start}
+#rideBrief:active{border-color:#ffe49d;background:#153b43}
+#rideBrief img,#cabProfile img{flex:none;display:block;border-radius:50%;object-fit:cover;background:#183e46;outline:1px solid #ffdd92c9}
+#rideBrief img{width:clamp(44px,13vw,66px);aspect-ratio:1}
+#cabText{flex:1;min-width:0}
+#cabTag,#cabProfile small{display:block;color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.04em}
+#cabLeg{display:flex;gap:7px;align-items:baseline;margin:2px 0}
+#cabNext{font-size:16px;line-height:1.32;flex:1}
+#cabDistance{font:700 13px Arial;color:#b4fff0;white-space:nowrap}
+#cabLine{display:block;font-size:13px;line-height:1.5;font-weight:500;color:#e6f3fc;letter-spacing:.02em}
+#rideBrief:not(.speaking) #cabLine,#hud.quiet #rideBrief,#hud.quiet #hurry{display:none}
+#cabProfile img{width:22%;max-width:84px;aspect-ratio:1}
+#cabProfile strong{display:block;margin:4px 0}
+#cabProfile p{font-size:12px;color:#e2edf6}
+@media(max-width:600px){
+ #auto{width:43vw;padding-inline:3px;gap:4px}
+ #auto svg{display:none}
+ #note{top:max(36%,calc(var(--top) + var(--button) + 170px))}
+}
+@media(max-width:380px){
+ #rideBrief{gap:7px;padding:8px;width:calc(100% - var(--l) - var(--r) - 91px)}
+ #cabTag{font-size:10px;letter-spacing:0}
+ #cabNext{font-size:14px}
+ #cabDistance,#cabLine{font-size:12px}
+ #hurry{padding-inline:5px;gap:5px;font-size:13px}
+}
+@media(max-width:354px){#rideBrief img{width:35px}#cabLeg{flex-wrap:wrap;gap:4px}#cabNext{flex:auto}}
+@media(min-width:670px),(min-width:530px) and (orientation:landscape){
+ #auto{min-width:0;width:204px;top:calc(var(--top) + var(--button) + 9px)}
+ #hurry{right:calc(var(--r) + 214px);top:calc(var(--top) + var(--button) + 9px);min-height:48px;width:135px;font-size:13px;padding-inline:6px}
+ #nav{top:calc(var(--top) + var(--button) + 64px);max-width:32vw}
+ #note{top:38%;max-width:36vw}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #rideBrief{width:clamp(239px,35vw,339px);gap:8px;padding:7px 10px 7px 7px}
+ #rideBrief img{width:46px}
+ #cabTag{font-size:10px}#cabNext{font-size:14px}#cabLine{font-size:12px;line-height:1.4}
+ #drive.taxi #km{font-size:30px}
+}
+@media(orientation:landscape) and (max-width:665px){
+ #auto{width:159px;font-size:12px;gap:4px;padding:3px}
+ #auto svg{display:none}#hurry{right:calc(var(--r) + 166px);width:114px;gap:4px}
+ #rideBrief{width:min(238px,45vw)}
+}
+/* During the guided ride, keep a view of the clock between the map
+   and controls. The regular driving layout returns with the wheel. */
+@media(orientation:portrait) and (max-width:669px){
+ #drive.panorama #hud:not(.quiet){--m:min(33vw,165px)}
+ #drive.panorama #mapHint,#drive.panorama #street{display:none}
+ #drive.panorama #where{min-height:32px;font-size:12px}
+ #drive.panorama #area{font-size:12px;text-overflow:ellipsis;overflow:hidden}
+ #drive.panorama #auto,#drive.panorama #hurry{width:clamp(89px,26vw,112px);min-width:0;min-height:42px;height:42px;font-size:13px;gap:5px;padding:0 4px}
+ #drive.panorama #auto svg,#drive.panorama #hurry svg{display:none}
+ #drive.panorama #hurry{top:calc(var(--top) + var(--button) + 64px)}
+ #drive.panorama #hurry b,#drive.panorama #auto b{font-size:11px;padding:4px 5px}
+}
+#drive #note.arrived{top:auto;bottom:calc(var(--bt) + 16dvh);pointer-events:none}
+@media(orientation:landscape){#drive #note.arrived{bottom:calc(var(--bt) + 2px);max-width:38vw}}

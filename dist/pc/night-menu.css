@@ -1,0 +1,285 @@
+#nightStarts{
+ position:fixed;inset:0;margin:auto;padding:0;width:min(752px,calc(100vw - 2 * max(var(--l),var(--r))));
+ max-width:none;max-height:calc(100dvh - 2 * max(var(--top),var(--bt)));overflow:hidden;
+ color:#f6faff;background:linear-gradient(145deg,#112e43,#09182e 49%,#071425);
+ border:1px solid #80bfc869;border-radius:20px;box-shadow:0 18px 60px #010716ab
+}
+#nightStarts[open]{display:flex;flex-direction:column}
+#nightStarts::backdrop{background:#020918bd}
+#nightStarts header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 18px 0;flex:none}
+#nightStarts small{font:700 12px/1.4 system-ui;color:var(--gold);letter-spacing:.09em}
+#nightStarts h2{font-size:21px;line-height:1.4;letter-spacing:.04em;margin:3px 0 0}
+#nightStarts header button{width:44px;flex:none;font:400 26px/1 system-ui;color:#ddf5ff;background:#142d45}
+#nightStarts p{margin:6px 18px 13px;color:#c8daee;font:500 14px/1.5 system-ui;flex:none}
+#nightStarts .startList{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#78d8cb73 transparent;
+ padding:12px 14px 16px;border-top:1px solid #aecde62b
+}
+#nightStarts .startList,#nightStarts .startList *{touch-action:pan-y}
+#nightStarts .startList button{
+ display:flex;gap:11px;min-height:50px;padding:9px 15px 9px 11px;justify-content:flex-start;text-align:start;
+ background:#153047b5;border:1px solid #95c6e135;border-radius:12px;box-shadow:none
+}
+#nightStarts .startList b{font:650 15px/1.45 system-ui;overflow-wrap:anywhere}
+#nightStarts .startList span{
+ color:var(--sea);font:700 13px/1.5 system-ui;font-variant-numeric:tabular-nums;
+ padding-inline-end:10px;border-inline-end:1px solid #bcdcea45;align-self:center
+}
+#nightStarts i{color:#93cfda;width:7px;height:7px}
+#nightStarts .startList button:first-child :is(span,b){color:var(--gold)}
+#nightStarts button:focus-visible{outline:2px solid var(--sea);outline-offset:-2px}
+#nightStarts button:active,#nightStarts .startList button:focus-visible{background:#19495a;border-color:var(--sea)}
+@media(hover:hover){
+ #nightStarts button:hover{background:#1b475a;border-color:var(--sea)}
+}
+@media(max-width:680px){
+ #nightStarts .startList{grid-template-columns:minmax(0,1fr);padding:10px}
+}
+@media(max-height:470px){
+ #nightStarts header{padding-top:6px}
+ #nightStarts h2{font-size:17px;margin-top:0}
+ #nightStarts p{margin-block:3px 7px;font-size:13px}
+ #nightStarts .startList button{min-height:44px}
+}
+
+#returnTitle{position:fixed;z-index:23;top:calc(var(--top) + 54px);right:var(--r);min-height:44px;padding:0 16px;color:#ffedc7;border:1px solid #ffe3ad;border-radius:23px;background:#122039ed;pointer-events:auto}
+#drive #hud #captionToggle{display:none}
+#drive #hud.scenery.tray:not(.quiet) #captionToggle{display:flex;grid-area:3/1/4/6;justify-content:center;align-items:center;min-height:36px;font-size:12px}
+#captionToggle[aria-pressed=true]{color:var(--sea);border-color:var(--sea)}
+#drive #hud.captions-off #cabLine{display:none!important}
+#drive #hud.scenery #autoText::after{content:attr(data-short)}
+#drive #hud.scenery #autoText{font-size:0}
+#drive #hud.scenery #rideBrief #cabLine{font-size:clamp(13px,3.7vw,17px);line-height:1.32;white-space:normal;overflow-wrap:anywhere}
+#drive #hud.scenery #rideBrief #cabTag{font-size:11px}
+#drive #hud.scenery #where{grid-column-end:8}
+
+#settings .settingsLanguage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+#settings .settingsLanguage select{width:100%;min-width:0;text-overflow:ellipsis}
+#settings :is(select,button){min-width:0}
+#drive #hud.scenery :is(#trayTitle,#trayDepartures,#hurry,#auto,#captionToggle,#trayOpen){overflow-wrap:anywhere;white-space:normal;line-height:1.15}
+#drive #hud.scenery #autoText::after{white-space:normal;overflow-wrap:anywhere}
+#drive #hud.scenery #cabDistance{direction:ltr;unicode-bidi:isolate}
+#drive #hud.scenery #cabNext{overflow-wrap:anywhere}
+html.rtlText :is(#nightMenu .ticket,#nightMenu footer,#settings,#atlas header,#detail,#journeyCard,#returnTitle,#arrivalSubtitle){direction:rtl}
+html.rtlText #drive #hud.scenery #rideBrief img{float:right;margin:0 0 4px 9px}
+html.rtlText :is(#bgmLevel,#bgmAmount,#padInputs){direction:ltr}
+#journeyCard :is(h2,p,.ticketRoute),#drive #hud.scenery #trayOpen span{overflow-wrap:anywhere}
+#journeyCard .ticketRoute{flex-wrap:wrap}
+
+/* Two approved compositions. Use only the logo and scene from the artwork.
+   All prompts, controls and the invitation are separate from the image. */
+#nightMenu{
+ --art:url('./rain-title-wide.webp');
+ --paper:#ffe9bb;
+ --serif:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+ position:fixed;inset:0;z-index:35;max-height:none;border:0;border-radius:0;display:block;width:100%;height:100%;height:100dvh;container-type:size;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ color:var(--paper);background:#07111d;isolation:isolate;overflow:clip;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+#nightMenu::before{
+ content:"";position:absolute;inset:-5%;background:var(--art) center/cover no-repeat;
+ filter:blur(28px) brightness(.36);pointer-events:none;z-index:-1
+}
+#nightMenu .titleFrame{
+ --w:min(100cqw,180cqh);
+ --h:calc(var(--w) * .562799);
+ --x:calc((100cqw - var(--w))/2);
+ --y:calc((100cqh - var(--h)) * .42);
+ position:relative;width:100%;height:100%;font:400 1rem/1.25 var(--serif)
+}
+#nightMenu .titleText{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+ margin:0;pointer-events:none
+}
+#nightMenu .poster{
+ position:absolute;pointer-events:none;left:var(--x);top:var(--y);width:var(--w);height:var(--h)
+}
+#nightMenu .artwork{
+ position:absolute;inset:0;background:var(--art) center/100% 100% no-repeat;
+ --fx:clamp(0px,var(--x),5%);--fy:clamp(0px,calc(var(--y) * 1.7),9%);
+ mask-image:linear-gradient(90deg,transparent,#000 var(--fx),#000 calc(100% - var(--fx)),transparent),
+  linear-gradient(transparent,#000 var(--fy),#000 calc(100% - var(--fy)),transparent);
+ mask-composite:intersect
+}
+#nightMenu .artwork::before,#nightMenu .artwork::after,#nightMenu .artwork i{
+ content:"";position:absolute;display:block
+}
+#nightMenu .artwork::before{
+ inset:0 0 auto;height:12.2%;
+ background:linear-gradient(90deg,#071019 0 25.4%,transparent 36% 78%,#101e31 86%);
+ mask-image:linear-gradient(#000 83%,transparent 99%)
+}
+#nightMenu .artwork::after{
+ right:-1%;bottom:1%;width:10%;height:11%;background:#0b141c;
+ box-shadow:0 0 1.7cqw .2cqw #0c161f;filter:blur(calc(var(--w) * .005))
+}
+#nightMenu .artwork i{
+ left:4.4%;top:54.1%;width:30%;height:27.3%;
+ background:linear-gradient(155deg,#0b141f,#0a111b 70%,#0c151e);
+ box-shadow:0 0 calc(var(--w) * .012) calc(var(--w) * .006) #0b141f;
+ filter:blur(calc(var(--w) * .004))
+}
+#nightMenu .preferences{
+ position:absolute;inset:max(5px,calc(var(--y) + var(--h) * .026)) calc(var(--x) + var(--w) * .034) auto;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2;pointer-events:none
+}
+#nightMenu .preferences label{
+ position:relative;display:flex;flex-direction:column;gap:2px;justify-content:center;
+ min-height:46px;max-width:47%;padding:5px 12px;min-width:0;pointer-events:auto;
+ text-shadow:0 1px 3px #01050a,0 0 12px #030d19;cursor:pointer;
+ border-radius:9px;color:#ffedcc;font:400 clamp(1rem,calc(var(--w) * .015),2rem)/1.17 var(--serif)
+}
+#nightMenu .titleQuality{
+ order:-1;background:#060e19bf;border:1px solid #f6d392ad
+}
+#nightMenu .preferences .titleLanguage{align-items:flex-end;padding-inline:6px}
+#nightMenu .prompt,#nightMenu #titleQualityLabel{
+ font:400 clamp(.875rem,calc(var(--w) * .0125),1.65rem)/1.14 var(--serif);color:#ffdda1;letter-spacing:.02em
+}
+#nightMenu .prompt{white-space:nowrap}
+#nightMenu .current{
+ display:flex;align-items:center;gap:.5em;min-width:0;max-width:100%
+}
+#nightMenu .titleLanguage .current{font-size:1.15em}
+#nightMenu .titleLanguage svg{width:1.18em;height:1.18em;flex:none}
+#nightMenu .current i{
+ flex:none;width:.5em;height:.5em;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:translateY(-.11em) rotate(45deg);margin-inline:.1em
+}
+#nightMenu :is(#languageName,#titleQualityName){
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0
+}
+#nightMenu .preferences select{
+ position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation;
+ font-size:16px;appearance:none;opacity:0
+}
+#nightMenu .ticket{
+ position:absolute;left:calc(var(--x) + var(--w) * .191);top:calc(var(--y) + var(--h) * .544);
+ width:calc(var(--w) * .292);text-align:center;transform:translateX(-50%);
+ display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 5px #000,0 0 16px #020815
+}
+#nightMenu .invitation{
+ margin:0 0 calc(var(--w) * .016);color:#fff0d5;
+ font:400 clamp(.9375rem,calc(var(--w) * .021),2.7rem)/1.2 var(--serif);white-space:nowrap
+}
+#nightMenu .ticket button{
+ color:var(--paper);width:100%;padding:.14em .3em;min-height:44px;
+ text-shadow:0 1px 5px #000;border:0;background:none;box-shadow:none;
+ font:400 clamp(1.0625rem,calc(var(--w) * .0257),3.25rem)/1.19 var(--serif);
+ letter-spacing:.025em;overflow-wrap:anywhere;text-wrap:balance
+}
+#nightMenu .ticket #depart{
+ width:88%;min-height:max(44px,calc(var(--w) * .049));gap:.48em;
+ border:clamp(1px,calc(var(--w) * .0013),3px) solid #ffe9bce6;border-radius:.31em;
+ background:linear-gradient(160deg,#070d17e6,#111c28dc);
+ box-shadow:0 0 .31em #efac4c45,0 0 .19em #f6cd7b35 inset,0 .12em .5em #02050887
+}
+#nightMenu #depart::after{
+ content:"";display:block;flex:none;width:.85em;height:.65em;
+ background:currentColor;clip-path:polygon(0 45%,85% 45%,56% 7%,63% 0,100% 50%,63% 100%,56% 93%,85% 55%,0 55%)
+}
+html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
+#nightMenu .ticket #chooseStart{
+ margin-top:clamp(0px,calc(var(--w) * .006),18px);
+ font-size:clamp(.875rem,calc(var(--w) * .0184),2.5rem);letter-spacing:.025em
+}
+#nightMenu .ticket.fromPlace #depart{
+ width:100%;font-size:clamp(.875rem,calc(var(--w) * .0178),1.875rem);letter-spacing:normal;line-height:1.17;
+ padding:.25em .4em
+}
+#nightMenu .ticket.fromPlace #depart::after{display:none}
+#nightMenu footer{position:absolute;bottom:max(1px,calc(100cqh - var(--y) - var(--h) * .953));right:calc(var(--x) + var(--w) * .021)}
+#nightMenu footer a{
+ color:#ffedc9;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+ padding:4px 8px;letter-spacing:.02em;text-shadow:0 1px 5px #000;
+ font:400 clamp(.875rem,calc(var(--w) * .0168),2rem)/1.25 var(--serif);
+ text-decoration:underline;text-underline-offset:.26em;text-decoration-thickness:1px
+}
+#nightMenu :is(button:focus-visible,a:focus-visible,.preferences label:focus-within){
+ outline:2px solid #fff;outline-offset:2px
+}
+#nightMenu .ticket #depart:is(:active,.held){background:#5a4225}
+@media(hover:hover){
+ #nightMenu .ticket #depart:hover{box-shadow:0 0 .6em #ffe3a64d,inset 0 0 .6em #f5ce824d}
+ #nightMenu :is(#chooseStart:hover,footer a:hover,.preferences label:hover){color:#fff;text-shadow:0 0 .5em #ffce72}
+}
+#nightMenu #loading{
+ position:static;background:none;backdrop-filter:none;padding:0;
+ height:auto;min-height:88px;overflow:visible
+}
+#nightMenu #loading:not([hidden])~button{display:none}
+#nightMenu #progress,#nightMenu #startError{
+ margin:0;padding:6px;color:#ffe9bc;font:400 clamp(.875rem,2cqw,1.45rem)/1.45 var(--serif);
+ text-shadow:0 2px 5px #000;overflow-wrap:anywhere
+}
+#nightMenu #startError{position:absolute;top:100%;width:100%;background:#07101df7;border-radius:6px;font-size:14px}
+@container (max-height:530px){
+ #nightMenu .preferences{top:0}
+ #nightMenu .preferences label{padding-block:1px;gap:0}
+ #nightMenu .preferences .titleLanguage .current{font-size:1em}
+ #nightMenu .ticket #chooseStart{margin-top:0;letter-spacing:normal}
+ #nightMenu footer{bottom:0}
+ #nightMenu .recommendation{display:none}
+}
+@container (max-height:420px) and (aspect-ratio > 1/1){
+ #nightMenu .titleFrame{--w:min(100cqw,calc((100cqh - 14px) * 1.775));--y:15px}
+ #nightMenu .ticket{top:calc(var(--y) + var(--h) * .524);width:max(182px,calc(var(--w) * .31))}
+ #nightMenu .invitation{font-size:.875rem;margin-bottom:5px}
+ #nightMenu .ticket.fromPlace #depart{font-size:.8125rem}
+}
+@media (orientation:portrait){
+ #nightMenu{--art:url('./rain-title-tall.webp')}
+ #nightMenu .titleFrame{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+ #nightMenu .preferences{
+  position:relative;inset:auto;grid-row:1;gap:4px;
+  padding:clamp(6px,1.75cqh,22px) max(10px,4.4cqw) 0
+ }
+ #nightMenu .preferences label{
+  font-size:clamp(.9375rem,3.85cqw,1.25rem);padding:4px 8px;max-width:42%
+ }
+ #nightMenu .preferences .titleLanguage{max-width:56%;padding-inline:0}
+ #nightMenu .prompt,#nightMenu #titleQualityLabel{font-size:clamp(.8125rem,3.55cqw,1.1rem)}
+ #nightMenu .titleLanguage .current{font-size:1.07em}
+ #nightMenu .recommendation{display:none}
+ #nightMenu .poster{
+  position:relative;inset:auto;grid-row:2;width:auto;height:auto;
+  container-type:size;display:grid;place-items:center
+ }
+ /* The portrait window covers y=148..1278 of the original 852x1846 artwork. */
+ #nightMenu .artwork{
+  position:relative;inset:auto;width:min(100cqw,75.39cqh);aspect-ratio:852/1130;
+  background-size:100% auto;background-position:center 20.67%;
+  --fx:clamp(0px,calc(50cqw - 37.695cqh),4%);--fy:3.2%
+ }
+ #nightMenu .artwork::after,#nightMenu .artwork::before,#nightMenu .artwork i{display:none}
+ #nightMenu .ticket{
+  position:relative;grid-row:3;inset:auto;transform:none;
+  width:min(90cqw,460px);margin:0 auto;padding-top:clamp(6px,1.7cqh,22px)
+ }
+ #nightMenu .invitation{font-size:clamp(1rem,5.1cqw,1.7rem);line-height:1.22;margin-bottom:clamp(10px,2.65cqh,29px)}
+ #nightMenu .ticket #depart{width:86%;min-height:clamp(48px,6.35cqh,70px);font-size:clamp(1.25rem,6.15cqw,2rem)}
+ #nightMenu .ticket #chooseStart{font-size:clamp(1rem,4.8cqw,1.5rem);margin-top:clamp(1px,1.12cqh,12px)}
+ #nightMenu .ticket.fromPlace #depart{width:100%;font-size:clamp(1rem,4.3cqw,1.375rem)}
+ #nightMenu footer{position:relative;grid-row:4;inset:auto;justify-self:end;padding:0 3.3cqw clamp(1px,1.8cqh,30px)}
+ #nightMenu footer a{font-size:clamp(.875rem,3.66cqw,1.2rem)}
+ #nightMenu #startError{top:auto;bottom:100%}
+}
+/* Reuse a band of reflected light under the live portrait controls. */
+@media (orientation:portrait){
+ #nightMenu .titleFrame::after{
+  content:"";z-index:-1;pointer-events:none;position:absolute;inset:auto 0 0;height:min(16cqw,12cqh);
+  background:var(--art) center bottom / 100% auto no-repeat;
+  opacity:.7;
+  mask-image:linear-gradient(transparent,#000 85%),linear-gradient(90deg,#000 72%,transparent 83%);
+  mask-composite:intersect
+ }
+}
+
+/* The main title opens only the three full routes; all landmark starts remain available separately. */
+#nightStarts.courses-only{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 24px)}
+#nightStarts.courses-only header{padding-bottom:12px}
+#nightStarts.courses-only .startList{grid-template-columns:minmax(0,1fr);padding:12px;gap:8px}
+#nightStarts .startList button[hidden],#nightStarts .course-recommended[hidden],#nightStarts p[hidden]{display:none!important}
+#nightStarts .course-recommended{font:700 12px/1.35 system-ui;font-style:normal;margin-inline-start:auto;align-self:center;padding:5px 8px;border:1px solid #eccc8a;border-radius:8px;color:#ffe0a0;background:#3e3423;max-width:44%;overflow-wrap:anywhere;text-align:center}

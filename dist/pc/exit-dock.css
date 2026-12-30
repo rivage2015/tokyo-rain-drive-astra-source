@@ -1,0 +1,28 @@
+/* #hud is a stacking context above the scene. Keep the exit action on
+   its lowest layer so instruments, menus and driving inputs always win. */
+#drive #hud #exitCar,#game #hud.manual-drive #exit{
+ position:absolute;z-index:-1;pointer-events:auto;touch-action:manipulation;
+ left:calc(50% - 46px);top:calc(100% - var(--bt) - 120px);bottom:auto;
+ transform:none;width:max-content;max-width:min(36vw,150px);min-width:80px;
+ min-height:44px;padding:4px 12px;gap:6px;border:0;border-radius:24px;
+ background:transparent;box-shadow:none;color:#f6fbff;
+ font-size:13px;font-weight:600;line-height:1.2;text-shadow:0 1px 3px #000a;
+ white-space:normal;overflow-wrap:anywhere
+}
+#hud :is(#exitCar,#exit)::before{
+ content:"";position:absolute;z-index:-1;inset:4px 0;
+ border:1px solid #c9e4f16b;border-radius:22px;
+ background:#07182da6;box-shadow:0 1px 5px #02091b33
+}
+#hud :is(#exitCar,#exit):active::before{background:#154459d9;border-color:#96eee7}
+#hud :is(#exitCar,#exit) .cross{
+ display:grid;place-items:center;flex:none;width:18px;height:18px;
+ color:#b8f5ee;border:1px solid currentColor;border-radius:50%;font:500 16px/1 Arial
+}
+@media(max-width:540px){
+ #drive #hud #exitCar,#game #hud.manual-drive #exit{padding-inline:7px;gap:4px}
+}
+#drive #hud #exitCar.compact,#game #hud.manual-drive #exit.compact{
+ min-width:64px;padding-inline:6px
+}
+#hud :is(#exitCar,#exit).compact .cross{display:none}

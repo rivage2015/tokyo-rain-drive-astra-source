@@ -1,0 +1,95 @@
+/* Two thumb zones, independent of the car's transmission. */
+#drive #pedal .drift {display:none}
+#hud.manual-drive {
+ --thumb:clamp(64px,11.5vw,136px);
+ --rise:clamp(60px,17dvh,115px);
+ --edge:max(6vw,env(safe-area-inset-right));
+ --inset:max(9vw,env(safe-area-inset-left));
+ --dial:clamp(140px,23vw,272px);
+}
+#hud.manual-drive:not(.quiet) :is(#steer,#wheel,#pedal,#pedals) {
+ position:absolute;display:flex;align-items:center;pointer-events:none;
+ margin:0;padding:0;border:0;background:none;transform:none;
+}
+#hud.manual-drive :is(#steer,#wheel) {
+ left:var(--inset);bottom:calc(var(--bt) + clamp(52px,14dvh,115px));gap:2.2vw;
+}
+#hud.manual-drive :is(#pedal,#pedals) {
+ right:var(--edge);bottom:calc(var(--bt) + 2dvh);gap:5px;flex-direction:column-reverse;
+}
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) button:not(.drift) {
+ position:relative;pointer-events:auto;display:grid;place-items:center;touch-action:none;
+ width:var(--thumb);height:var(--rise);padding:0;gap:0;
+ border:0;border-radius:25%;font-size:0;box-shadow:none;
+ background:radial-gradient(ellipse,#09172c5c,transparent 73%);
+ -webkit-backdrop-filter:none;backdrop-filter:none;transform:none;
+ color:#ffffffde;-webkit-tap-highlight-color:transparent;
+}
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) :is(small,svg){display:none}
+#hud.manual-drive :is([data-key=ArrowLeft],[data-press=ArrowLeft]){--turn:-90deg}
+#hud.manual-drive :is([data-key=ArrowRight],[data-press=ArrowRight]){--turn:90deg}
+#hud.manual-drive :is([data-key=ArrowDown],[data-press=ArrowDown]){--turn:180deg;--glow:#ffd69e}
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) button:not(.drift):is(.active,.held){
+ color:var(--glow,#87ffed);background:radial-gradient(ellipse,#003646b0,transparent 75%);
+ filter:drop-shadow(0 0 7px currentColor)
+}
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) button:not(.drift)::before,
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) button:not(.drift)::after{
+ content:"";position:absolute;width:clamp(31px,4vw,52px);aspect-ratio:1;
+ background:currentColor;transform:rotate(var(--turn,0deg));
+ clip-path:polygon(0 48%,50% 10%,100% 48%,100% 81%,50% 44%,0 81%);
+}
+#hud.manual-drive :is(#steer,#wheel,#pedal,#pedals) button:not(.drift)::after{
+ opacity:.55;transform:rotate(var(--turn,0deg)) translateY(-45%) scale(1.26);
+ clip-path:polygon(0 48%,50% 10%,100% 48%,100% 55%,50% 18%,0 55%);
+}
+#game #hud.manual-drive #pedals .drift,
+#drive:not(.taxi) #hud.manual-drive #pedal .drift{
+ display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;
+ position:absolute;left:auto;right:calc(100% + 5px);bottom:0;
+ width:60px;height:50px;border-radius:50%;padding:0;font-size:11px;
+ border:1px solid #fff5;color:white;background:#0c162d55;backdrop-filter:none;
+}
+#hud.manual-drive .drift:is(.held,.active){color:#ffda93!important;box-shadow:0 0 12px #ffcf86}
+#drive #hud.manual-drive #meter,#game #hud.manual-drive #speed{
+ position:absolute;left:50%;right:auto;bottom:var(--bt);transform:translateX(-50%);
+ width:var(--dial);min-width:0;padding:0;text-align:center;color:white;
+ background:none;box-shadow:none;border:none;pointer-events:none;text-shadow:0 2px 5px #030a18;
+}
+#drive #hud.manual-drive #meter>div:first-child,#game #hud.manual-drive #speed .read{
+ display:flex;justify-content:center;align-items:baseline;gap:6px;font:italic 700 11px/1 Arial
+}
+#hud.manual-drive :is(#speed,#meter) #km{
+ font:italic 900 clamp(32px,4.1vw,54px)/1 Arial;letter-spacing:-.045em;color:white
+}
+#hud.manual-drive :is(#speed,#meter) #gear{
+ display:inline-block;float:none;align-self:center;margin:0;padding:0 8px 0 0;
+ background:none;color:#c4fff8;border-radius:0;border-right:1px solid #fff6;
+ font:italic 900 clamp(23px,3vw,38px)/1 Arial
+}
+#hud.manual-drive #keys,#hud.manual-drive #carName{display:none}
+@media(orientation:landscape) and (max-height:540px){
+ #game #hud.manual-drive #aux{top:auto;bottom:calc(var(--bt) + var(--rise) + 10px);right:calc(var(--edge) + var(--thumb) + 5px)}
+ #drive #hud.manual-drive #nav{max-width:27vw;right:calc(var(--edge) + var(--thumb) + 8px)}
+}
+@media(max-width:740px){
+ #hud.manual-drive{--edge:max(3vw,env(safe-area-inset-right));--inset:max(4vw,env(safe-area-inset-left));--dial:132px;--rise:clamp(56px,15dvh,82px)}
+ #hud.manual-drive :is(#pedals,#pedal){bottom:calc(var(--bt) + 53px)}
+ #hud.manual-drive :is(#steer,#wheel){bottom:calc(var(--bt) + 70px)}
+ #game #hud.manual-drive #aux{bottom:calc(var(--bt) + var(--rise) + 59px)}
+}
+@media(orientation:portrait){
+ #hud.manual-drive{--thumb:clamp(64px,18vw,116px);--rise:clamp(75px,11dvh,110px)}
+ #hud.manual-drive :is(#steer,#wheel){bottom:calc(var(--bt) + 100px)}
+ #hud.manual-drive :is(#pedals,#pedal){bottom:calc(var(--bt) + 62px)}
+}
+@media(max-width:340px){
+ #hud.manual-drive{--dial:114px;--thumb:56px}
+}
+@media(max-width:1100px){
+ #drive #hud.manual-drive .credit{left:max(2px,env(safe-area-inset-left));bottom:var(--bt);writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;line-height:11px;max-height:48dvh}
+}
+@media(min-width:741px) and (max-width:950px){
+ #game #hud.manual-drive #pedals .drift,#drive:not(.taxi) #hud.manual-drive #pedal .drift{bottom:45px}
+ #game #hud.manual-drive #aux{bottom:calc(var(--bt) + 112px);top:auto;right:calc(var(--edge) + var(--thumb) + 6px)}
+}

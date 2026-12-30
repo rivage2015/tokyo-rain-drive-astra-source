@@ -1,0 +1,17 @@
+.localized :is(#settings,#panel,#places,#nightMenu,dialog) :is(button,small,p,label,h2,h3,strong){overflow-wrap:anywhere;letter-spacing:normal;white-space:normal;line-height:1.3}
+.localized #nightMenu .nightRow{height:auto;min-height:65px;padding-block:9px}
+.localized #nightMenu .nightRow strong,.localized #nightMenu .nightRow small{white-space:normal;overflow:visible;line-height:1.3}
+.localized #nightMenu .nightTime{white-space:nowrap}
+.localized #nightMenu .nightHead h2{font-size:clamp(14px,4vw,21px)}
+.localized #nightMenu .nightPlaces{max-width:36%;font-size:12px}
+.localized #settings button,.localized #menuBody button,.localized #intro button{height:auto;min-height:42px;font-size:13px}
+.localized #safety-notice{overflow:auto;touch-action:pan-y}
+.localized #safety-notice p{letter-spacing:normal;line-height:1.48}
+@media(max-width:520px){
+ .localized #nightMenu .nightRow strong{font-size:14px}
+ .localized #nightMenu .nightRow small{font-size:11px}
+ .localized #nightMenu .nightHead{gap:6px}
+ .localized #nightMenu .nightTaxi{display:none}
+ .localized #settings button,.localized #menuBody button,.localized #intro button{font-size:12px;padding-inline:5px}
+ .localized #returnTitle{max-width:49vw;overflow-wrap:anywhere}
+}

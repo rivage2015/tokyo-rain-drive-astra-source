@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="application-version" content="contest-55">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TOKYO RAIN DRIVE ― A Chill Taxi Ride Through Rainy Tokyo ―</title>
+<meta name="theme-color" content="#091228">
+<link rel="preload" as="image" type="image/webp" media="(orientation:landscape)" href="./rain-title-wide.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(orientation:portrait)" href="./rain-title-tall.webp" fetchpriority="high">
+<link rel="author" href="./akari/credits.txt">
+<link rel="stylesheet" href="./tokyo.css">
+<link rel="stylesheet" href="./sightseeing.css">
+<link rel="stylesheet" href="./manual-drive.css">
+<link rel="stylesheet" href="./exit-dock.css">
+<link rel="stylesheet" href="./scenery.css?v=mapclose1">
+<link rel="stylesheet" href="./visit.css?v=cup1">
+<link rel="stylesheet" href="./bgm.css">
+<link rel="stylesheet" href="./rain-mix.css">
+<link rel="stylesheet" href="./ui-locale.css">
+<link rel="stylesheet" href="./night-menu.css?v=course60">
+
+<script type="importmap">{"imports": {"./shibuya/rain-mix.js": "./shibuya/rain-mix.js?v=400", "./shibuya/rain-light.js": "./shibuya/rain-light.js?v=400", "./shibuya/elise-mt.js": "./shibuya/elise-mt.js?v=385", "./shibuya/glide.js": "./shibuya/glide.js?v=362", "./shibuya/garden-night.js?v=120": "./shibuya/garden-night.js?v=401", "./shibuya/garden-night.js": "./shibuya/garden-night.js?v=401", "./shibuya/rain-sky.js": "./shibuya/rain-sky.js?v=314", "./shibuya/akiba-tour.js": "./shibuya/akiba-tour.js?v=229", "./shibuya/tour-turns.js": "./shibuya/tour-turns.js?v=401", "./shibuya/elise-pilot.js": "./shibuya/elise-pilot.js?v=204", "./shibuya/npc-safety.js?v=194": "./shibuya/npc-safety.js?v=413", "./shibuya/hachi-view.js?v=156": "./shibuya/hachi-view.js?v=187", "./shibuya/signal-positions.js?v=138": "./shibuya/signal-positions.js?v=225", "./shibuya/wet-soft.js": "./shibuya/wet-soft.js?v=339", "./shibuya/wet-contrast.js": "./shibuya/wet-contrast.js?v=344", "./shibuya/terrain.js": "./shibuya/terrain.js?v=344", "./shibuya/viaduct.js": "./shibuya/viaduct.js?v=159", "./shibuya/traffic-flow.js?v=122": "./shibuya/traffic-flow.js?v=413", "./shibuya/game.js?v=58": "./shibuya/game.js?v=sport65", "./shibuya/game.js?v=67": "./shibuya/game.js?v=sport65", "./shibuya/taxi-lane.js": "./shibuya/taxi-lane.js?v=328", "./shibuya/chauffeur.js": "./shibuya/chauffeur.js?v=102", "./shibuya/c1-drive.js?v=58": "./shibuya/c1-drive.js?v=sport65", "./shibuya/world.js?garden=67": "./shibuya/world.js?v=ped65", "./shibuya/elise-sound.js": "./shibuya/elise-sound.js?v=127", "./shibuya/c1-at.js": "./shibuya/c1-at.js?v=206", "./shibuya/elise.js": "./shibuya/elise-choice.js?v=158", "./shibuya/taxi.js": "./shibuya/taxi.js?v=127", "./shibuya/c1-soft.js?garden=51": "./shibuya/c1-soft.js?v=399", "./shibuya/c1-soft.js?garden=91": "./shibuya/c1-soft.js?v=399", "./shibuya/c1-deck.js?garden=91": "./shibuya/c1-deck.js?v=344", "./shibuya/c1-city.js?garden=91": "./shibuya/c1-city.js?v=340", "./shibuya/drive-path.js?v=56": "./shibuya/drive-path.js?v=186", "./shibuya/c1-guide.js?v=78": "./shibuya/c1-guide.js?v=334", "./shibuya/shibuya-guide.js?v=89": "./shibuya/shibuya-guide.js?v=186", "./shibuya/c1-tower.js": "./shibuya/c1-tower.js?v=128", "./shibuya/c1-map.js": "./shibuya/c1-map.js?v=183", "./shibuya/c1-path.js": "./shibuya/c1-path.js?v=334", "./shibuya/c1-opposite.js": "./shibuya/c1-opposite.js?v=334", "./shibuya/c1-headlights.js": "./shibuya/c1-headlights.js?v=339", "./shibuya/c1-signs.js": "./shibuya/c1-signs.js?v=340", "./shibuya/tokyo-spots.js?v=72": "./shibuya/tokyo-spots.js?v=125", "./shibuya/tour-language.js?v=72": "./shibuya/tour-language.js?v=394", "./shibuya/tour-words.js?v=66": "./shibuya/tour-words.js?v=356", "./shibuya/cars.js": "./shibuya/cars.js?v=342", "./shibuya/elise.js?v=128": "./shibuya/elise.js?v=382", "./shibuya/elise-158.js?v=158": "./shibuya/elise-158.js?v=382", "./shibuya/elise-wheels.js": "./shibuya/elise-wheels.js?v=357", "./shibuya/soft.js?garden=91": "./shibuya/soft.js?v=fokus62", "./shibuya/soft.js": "./shibuya/soft.js?v=fokus62", "./shibuya/c1-budokan.js": "./shibuya/c1-budokan.js?v=340", "./shibuya/c1-kasumi.js": "./shibuya/c1-kasumi.js?v=340", "./shibuya/taxi-speed.js": "./shibuya/taxi-speed.js?v=128", "./shibuya/world.js?garden=59": "./shibuya/world.js?v=ped65", "./shibuya/night-west.js?garden=89": "./shibuya/night-west.js?v=ped65", "./shibuya/turn-signals.js": "./shibuya/turn-signals.js?v=385", "./shibuya/signal-lamps.js": "./shibuya/signal-lamps.js?v=128", "./shibuya/autodrive.js?v=56": "./shibuya/autodrive.js?v=sport65", "./shibuya/cab.js?v=120": "./shibuya/cab.js?v=128", "./shibuya/ginza-languages.js?v=70": "./shibuya/ginza-languages.js?v=130", "./shibuya/lights.js": "./shibuya/lights.js?v=412", "./shibuya/junctions.js?v=132": "./shibuya/junctions.js?v=413", "./shibuya/streets.js?garden=51": "./shibuya/streets.js?v=412", "./shibuya/streets.js": "./shibuya/streets.js?v=412", "./shibuya/tour-paint.js": "./shibuya/tour-paint.js?v=401", "./shibuya/hibiya-cut.js": "./shibuya/hibiya-cut.js?v=331", "./shibuya/yuraku-through.js": "./shibuya/yuraku-through.js?v=331", "./shibuya/city.js": "./shibuya/city.js?v=332", "./shibuya/city.js?garden=59": "./shibuya/city.js?v=332", "./shibuya/shibuya-portals.js": "./shibuya/shibuya-portals.js?v=332", "./shibuya/c1-city.js": "./shibuya/c1-city.js?v=340", "./shibuya/c1-deck.js": "./shibuya/c1-deck.js?v=344", "./shibuya/c1-drive.js": "./shibuya/c1-drive.js?v=sport65", "./shibuya/c1-guide.js": "./shibuya/c1-guide.js?v=334", "./shibuya/c1-soft.js": "./shibuya/c1-soft.js?v=399", "./shibuya/world.js": "./shibuya/world.js?v=ped65", "./shibuya/drive-lens.js": "./shibuya/drive-lens.js?v=340", "./shibuya/drive-lens.js?v=135": "./shibuya/drive-lens.js?v=340", "./shibuya/garden-night.js?v=327": "./shibuya/garden-night.js?v=401", "./shibuya/junctions.js": "./shibuya/junctions.js?v=413", "./shibuya/north-lines.js": "./shibuya/north-lines.js?v=401"}}</script>
+<style>#approach{position:absolute;inset:0;width:100%;height:100%;overflow:hidden} #approach[hidden]{display:none}</style>
+<style>
+#towerDash[hidden]{display:none!important}
+#drive #hud #towerDash{position:absolute;right:12px;bottom:calc(var(--bt,0px) + 125px);width:min(170px,39vw);z-index:5;color:#fff4d0;background:#081b2de8;border:1px solid #b3c7d067;border-radius:12px;padding:8px;text-align:center;pointer-events:auto;box-shadow:0 4px 18px #0008;display:grid;gap:5px;font:600 13px/1.1 system-ui}
+#towerDash .towerNumbers{display:flex;align-items:baseline;justify-content:space-around;gap:5px;font-variant-numeric:tabular-nums}
+#towerDash #towerGear{font-size:24px;color:#ffdc8c}#towerDash #towerSpeed{font-size:18px}
+#towerDash #towerRpm{font-size:12px;color:#cde9ef}
+#towerDash .towerShift{display:flex;gap:5px}
+#drive #hud #towerDash button{position:relative;inset:auto;transform:none;display:block;flex:1;min-width:0;min-height:36px;padding:3px;border:1px solid #a9c1d56c;border-radius:8px;background:#14364d;color:#fff;font-weight:700;font-size:14px}
+#towerDash button[hidden]{display:none!important}
+#drive.boarding #hud #mapBtn,#drive.boarding #hud #towerDash,#drive.hotel-exit #hud #towerDash,#drive.hotel-exit #hud #mapBtn{visibility:hidden}
+#drive.boarding #hud > :not(#rideBrief):not(#trayOpen):not(.credit){visibility:hidden}
+#drive.boarding #hud #rideBrief{visibility:visible;pointer-events:none}
+#drive.boarding #hud #cabDistance{visibility:hidden}
+#drive.hotel-exit #hud > :not(#trayOpen):not(#note):not(.credit){visibility:hidden}
+#drive.hotel-exit #hud::after{content:'';position:absolute;inset:0;background:#061020;opacity:var(--hotel-fade,0);pointer-events:none;z-index:20}
+@media(max-width:600px){#drive #hud #towerDash{right:8px;bottom:calc(var(--bt,0px) + 170px);width:133px;padding:6px}}
+</style><link rel="stylesheet" href="./liora-dash64.css?v=64b"></head>
+<body>
+<main id="drive" class="taxi">
+<canvas id="scene" aria-label="Night taxi tour of Tokyo"></canvas>
+<canvas id="approach" aria-label="Shibuya and C1 expressway" hidden></canvas>
+<section id="nightMenu" aria-labelledby="nightTitle">
+ <div class="titleFrame">
+  <h1 lang="en" dir="ltr" id="nightTitle" class="titleText" data-native><span lang="ja">東京雨景</span> · TOKYO RAIN DRIVE · <span>A Chill Taxi Ride Through Rainy Tokyo</span></h1>
+  <div class="poster" aria-hidden="true"><div class="artwork"><i></i></div></div>
+  <div class="preferences" dir="ltr">
+  <label class="titleLanguage" data-native>
+   <span class="prompt" id="languagePrompt" lang="en">Choose Your Language</span>
+   <span class="current"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.5 6.5h15M4.5 17.5h15"/></svg>
+   <span id="languageName" dir="auto" aria-hidden="true"></span><i aria-hidden="true"></i></span>
+   <select id="titleLanguage" aria-describedby="languagePrompt" data-language aria-label="Language" dir="auto"></select>
+  </label>
+  <label class="titleQuality" data-native>
+   <span id="titleQualityLabel">Graphics</span>
+   <span class="titleQualityValue current"><span id="titleQualityName" dir="auto" aria-hidden="true">—</span><i aria-hidden="true"></i></span>
+   <select id="titleQuality" aria-label="Graphics quality" dir="auto" disabled><option value="medium">Medium (Mobile recommended)</option><option value="high">High (PC recommended)</option></select>
+  </label>
+  </div>
+  <div class="ticket">
+   <p class="invitation" lang="en" dir="ltr" data-native>Sit back. Listen to the rain.<br>Let Tokyo roll by.</p>
+   <div id="loading"><p id="progress" data-native data-copy="loading" role="status">Preparing your ride…</p></div>
+   <button type="button" id="depart" class="accent" aria-haspopup="dialog" aria-describedby="rideSummary">Start the ride</button>
+   <button type="button" id="chooseStart" aria-haspopup="dialog">Choose a starting point</button>
+   <p id="rideSummary" class="titleText">Join Koharu for a taxi ride through Tokyo. <span data-native data-copy="audio">Japanese audio · English subtitles</span> <span>Drive safely. This is a simulation.</span></p>
+   <p id="startError" role="alert" hidden>Unable to start. Please choose another starting point.</p>
+  </div>
+  <footer><a data-credits data-native data-copy="credits" href="./tokyo-data.html" target="_blank" rel="noopener">Credits</a></footer>
+ </div>
+</section>
+<div id="hud" hidden>
+ <button type="button" id="trayOpen" aria-haspopup="dialog" aria-controls="settings">
+  <svg viewBox="0 0 28 28" aria-hidden="true" stroke-width="1.65">
+   <path d="M4 11a7 7 0 1 1 12 0M6.65 9.3a3.8 3.8 0 1 1 6.7 0"/>
+   <path d="M8.2 16.2V7.3a1.8 1.8 0 0 1 3.6 0v6.1-1.7a1.8 1.8 0 0 1 3.6 0v2.1-1a1.8 1.8 0 0 1 3.6 0v2.1-.9a1.8 1.8 0 0 1 3.6 0v4.3c0 3-1.3 5-2.6 7.1H11l-7.2-8.1a1.9 1.9 0 0 1 2.6-2.7l1.8 1.6Z"/>
+  </svg><span data-copy="menu">メニュー</span>
+ </button>
+<button id="captionToggle" type="button" aria-controls="cabLine" aria-pressed="true">Subtitles</button>
+ <button id="trayDepartures" type="button" aria-haspopup="dialog" aria-controls="nightStarts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span dir="auto">Starting point</span></button>
+ <button id="trayTitle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg><span dir="auto">タイトルに戻る</span></button>
+ <button id="mapToggle" type="button" aria-controls="mapBtn" aria-pressed="true" aria-label="ミニマップ">
+  <svg viewBox="0 0 28 28" aria-hidden="true" stroke-width="1.65">
+   <path d="M4 11a7 7 0 1 1 12 0M6.65 9.3a3.8 3.8 0 1 1 6.7 0"/>
+   <path d="M8.2 16.2V7.3a1.8 1.8 0 0 1 3.6 0v6.1-1.7a1.8 1.8 0 0 1 3.6 0v2.1-1a1.8 1.8 0 0 1 3.6 0v2.1-.9a1.8 1.8 0 0 1 3.6 0v4.3c0 3-1.3 5-2.6 7.1H11l-7.2-8.1a1.9 1.9 0 0 1 2.6-2.7l1.8 1.6Z"/>
+  </svg><span>地図</span>
+ </button>
+ <button id="mapBtn" aria-label="都心の地図を開く"><canvas id="mini" width="500" height="500"></canvas>
+ <span id="mapHint">全体図 ↗</span></button>
+ <button id="mapClose" type="button" aria-controls="mapBtn" aria-label="Hide map" title="Hide map"><span aria-hidden="true">×</span></button>
+ <button id="where" disabled><strong id="area">丸の内</strong><span id="street">行幸通り</span></button>
+ <div id="tools">
+ <button id="clean" title="景色だけに切り替え" aria-label="景色だけに切り替え" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+ <button id="camera" title="視点切替" aria-label="視点切替"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q5.5 4.5 12 4.5T22.5 12Q18.5 19.5 12 19.5T1.5 12Z"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></button>
+
+ </div>
+ <button id="auto" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 11q10-4 20 0m-20 0q9 0 10 11q1-11 10-11"/></svg><span id="autoText">オートパイロット</span><b>OFF</b></button>
+ <button id="hurry" aria-label="運転手さん、急いで" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m10-12 6 6-6 6"/></svg>急いで<b id="hurryState">ON</b></button>
+ <button id="nav" hidden><small id="going"></small><strong id="distance"></strong></button>
+ <button id="rideBrief" hidden aria-label="タクシーの行き先を選ぶ">
+  <img src="./koharu.webp" alt="Koharu">
+  <span id="cabText" data-native><small id="cabTag">Koharu · Night tour</small>
+   <span id="cabLeg"><strong id="cabNext">銀座四丁目</strong><span id="cabDistance"></span></span>
+   <span id="cabLine" role="status"></span></span>
+ </button>
+<aside id="meter"><div><b id="gear">D</b> <strong id="km">0</strong> <span class="speedUnit">km/h</span></div><span id="taxiLimit">50 km/h</span><div id="tach" hidden role="meter" aria-label="Engine RPM, 9000 maximum"><i></i></div><span id="rpm" hidden>760 rpm</span><div id="towerDash" hidden data-native class="towerShift"><button type="button" id="towerDown" hidden aria-label="Shift down">−</button><button type="button" id="towerMT" aria-pressed="false">AT</button><button type="button" id="towerUp" hidden aria-label="Shift up">+</button></div></aside>
+ <div class="keys" id="wheel"><button data-key="ArrowLeft" aria-label="左"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="ArrowRight" aria-label="右"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <div class="keys" id="pedal"><button class="drift" data-key="Space" aria-label="Drift">Drift</button><button data-key="ArrowDown" aria-label="ブレーキ・停止後に後退">ブレーキ<small>後退</small></button><button data-key="ArrowUp" aria-label="アクセル">アクセル</button></div>
+ <button id="rescue" hidden>折り返す ↶</button>
+ <button hidden id="exitCar" aria-keyshortcuts="E"><span class="cross" aria-hidden="true">×</span><span>降りる</span></button>
+ <div id="note" role="status" hidden></div>
+ <a class="credit" data-credits href="./tokyo-data.html" target="_blank" rel="noopener">© OpenStreetMap contributors・国土地理院</a>
+</div>
+<div id="dialog" hidden>
+ <section id="atlas" hidden>
+  <header><div><small>TOKYO RAIN DRIVE</small><h1>Route map</h1></div><button class="close" aria-label="地図を閉じる">×</button></header>
+  <div id="chart"><canvas id="big" width="800" height="800" aria-label="行きたい道路を選択"></canvas><div id="zoom"><button id="plus" aria-label="地図を拡大">＋</button><button id="minus" aria-label="地図を縮小">−</button><button id="center" aria-label="全体を表示">全体</button></div></div>
+  <div id="mapMenu">
+  <select id="spots" aria-label="行き先を選択"><option value="">名所・エリアを選ぶ</option></select>
+  <div id="detail">地図をタップして行き先を選べます</div>
+  </div>
+ </section>
+ <section id="settings" hidden>
+  <button type="button" id="settingsResume" class="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg><span data-copy="resumeRide">走行に戻る</span></button>
+  <header><div><small>TOKYO RAIN DRIVE</small><h1>東京雨景</h1></div></header>
+  <button type="button" id="settingsAuto" aria-pressed="false" aria-describedby="settingsAutoStatus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 11q10-4 20 0m-20 0q9 0 10 11q1-11 10-11"/></svg><span>オートパイロット</span><b data-native dir="ltr">OFF</b></button>
+  <p id="settingsAutoStatus" hidden role="status"></p>
+  <button type="button" id="settingsMap" aria-controls="mapBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span data-copy="map">Map</span><b aria-hidden="true">ON</b></button>
+  <button type="button" id="settingsVehicle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16H3v-4l2-5h14l2 5v4h-2M3 12h18M7 16h10M5 16v2h2v-2m10 0v2h2v-2M6 14h2m8 0h2"/></svg><span>Switch to FOKUS</span></button>
+  <p id="vehicleError" hidden role="alert">FOKUS could not load. Please try again.</p>
+  <button id="settingsTitle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg><span dir="auto">タイトルに戻る</span></button>
+  <div class="sub">Ginza · Tokyo Station · Nihonbashi</div>
+  <label class="settingsLanguage"><span data-native data-copy="language">Language</span>
+   <select id="settingsLanguage" data-native data-language aria-label="Language" dir="auto"></select>
+  </label>
+  <div id="padInputs" hidden>
+   <span>R2 アクセル <b id="pedalR2">0%</b></span>
+   <span>L2 ブレーキ <b id="pedalL2">0%</b></span>
+  </div>
+  <div id="bgmPanel" role="group" aria-label="音楽と無音モード">
+   <div class="song"><small id="bgmState">BGM ON</small><strong id="bgmTitle"></strong></div>
+   <button type="button" id="music" aria-pressed="false" aria-keyshortcuts="N">無音モード　OFF</button>
+   <label for="bgmLevel">BGM音量<input id="bgmLevel" type="range" min="1" max="100" step="1"><output id="bgmAmount" for="bgmLevel"></output></label>
+   <span class="masterOff">全体音がオフです。雨音や走行音も聞こえません。</span>
+  </div>
+  <div id="rainMix" role="group" aria-labelledby="rainMixLabel">
+   <span id="rainMixLabel"><span class="rainJa" data-native>雨粒の濃さ</span><span class="rainOther" data-native data-copy="rain">Rain intensity</span></span>
+   <button type="button" value="0" aria-pressed="false">+0%</button>
+   <button type="button" value="30" aria-pressed="true">+30%</button>
+   <button type="button" value="50" aria-pressed="false">+50%</button>
+  </div>
+  <div class="pair"><button id="audio">全体音　ON</button><button id="assist">アシスト　ON</button></div>
+  <div id="cabProfile">
+   <img src="./koharu.webp" alt="Koharu"><div><small>雨景交通　／　RD-026</small><strong>Koharu · Night tour</strong>
+   <p>出発時は「急いで」がオンです。ゆっくり巡るときはオフにしてください。自動運転は最高50km/h、手動で「急いで」がオンのときは最高100km/hです。</p></div>
+  </div>
+  <div class="pair"><button id="backRoad">車道に復帰</button><button id="reset">Restart tour</button></div>
+  <label>画質<select id="quality" data-native aria-label="Graphics quality"><option value="medium">中画質（モバイル推奨）</option><option value="high">高画質（PC推奨）</option></select></label>
+  <p>左右で曲がり、画面をドラッグすると周囲を見渡せます。手動運転に戻るには、オートパイロットをオフにしてください。</p>
+  <p><span>×　/　</span><span>E　停車してから乗り降り</span></p>
+  <a class="data" data-credits href="./tokyo-data.html" target="_blank" rel="noopener">道路データと収録範囲</a>
+ </section>
+</div>
+
+
+</main>
+<script type="module">
+import {installLanguage,label,language,onLanguageChange} from './ui-locale.js?v=resume3';
+import {installRainMix} from './rain-mix.js';
+function showTitleLanguage(){
+ const item=document.getElementById('titleLanguage').querySelector('option[lang="'+language+'"]');
+ document.getElementById('languageName').lang=language;
+ document.getElementById('languageName').textContent=item?.textContent.split(' · ')[0] || language;
+}
+if(new URLSearchParams(location.search).has('start'))document.querySelector('#nightMenu .ticket').classList.add('fromPlace');
+onLanguageChange(showTitleLanguage);
+installLanguage();
+installRainMix(document.getElementById('rainMix'));
+import('./tokyo-main.js?v=ped65').then(m=>m.boot()).catch(error=>{
+ console.error(error);
+ const errorText=document.getElementById('progress');
+ errorText.dataset.copy='loadError';
+ errorText.textContent=label('loadError');
+});
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+#rainMix {
+ display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(48px,19%));
+ align-items:center;gap:5px;padding:5px 6px 5px 12px;
+ border:1px solid #7896b855;border-radius:13px;
+ color:#dfedf7;background:#0d2037db;font-size:14px;line-height:1.3;
+}
+#menuBody #rainMix{margin:10px 0}
+#rainMix:lang(ja) .rainOther,#rainMix:not(:lang(ja)) .rainJa{display:none}
+#rainMix span{overflow-wrap:anywhere}
+#rainMix button{
+ min-width:0;width:100%;height:44px;padding:0;margin:0;border-radius:9px;
+ font:700 14px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;color:#cfdeef;background:#192f47;
+ border:1px solid #8cacc349;white-space:nowrap;direction:ltr;
+}
+#rainMix button[aria-pressed=true]{background:#90e4d6;color:#072731;border-color:#b0f6ec}
+#rainMix button:focus-visible{outline:2px solid #ffe093;outline-offset:1px}
