@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-31T03:32:08+09:00",
+  "record_type": "pre_submission_form_snapshot",
+  "submission_page": "https://astra-games.ycombinator.com/",
+  "fields": {
+    "url": "https://tokyo-rain-astra.rivage2015.chatgpt.site/",
+    "transcript": "TOKYO RAIN DRIVE / 東京雨景 — A Chill Taxi Ride Through Rainy Tokyo\n\nI lived in Tokyo for 25 years. I want people around the world to experience the beauty of Tokyo on a rainy night.\n\nI remember the city lights reflected on the streets and the quiet sound of rain.\n\nPlease feel it!\n\nI directed the experience and developed it through iterative conversations with ChatGPT and Codex, including Astra 6.3. The main project reached build 276 in roughly six days; I organized the production know-how into 17 reusable skills. The contest edition offers three routes, Japanese narration with multilingual subtitles (31 languages, 48 regional options), and separate PC and mobile builds.\n\nActual production prompts (English translations followed by the original Japanese instructions):\n\n2026-12-13 — Map and terrain:\n“Above all, I want a faithful reconstruction based on data from the Geospatial Information Authority of Japan, including changes in elevation.”\nOriginal (Japanese): 「でね、もうとにかくね、再現度高く、国土地理院のデータに基づいて、高低差もつけて欲しいかな。」\n\n2026-12-13 — Navigation and accessibility:\n“I would also like you to add a map, because I lose track of where I am driving. I am not very coordinated, so display a square map in the upper-left corner.”\nOriginal (Japanese): 「あとね、マップを追加してほしい。どこを走ってるかわかんなくなるから。私運動音痴なので、マップは左上の方に四角のスクエアで表示して。」\n\n2026-12-26 — Contest-specific localization:\n“Recreate Koharu’s voice recordings using these five lines and add them, along with English subtitles, to the contest edition. Update the map labels and intermediate starting-point names to match the fictional shop names. Do not affect the main game.”\nOriginal (Japanese): 「じゃあ、この5本でこはるの音声を作り直して、英語字幕と一緒に応募専用版に反映して。地図や途中出発の表記も架空の店名に合わせてね。本編には影響させないで。」\n\n2026-12-30 — Mobile rendering:\n“For the mobile version only, make the rain clearly visible even in dark areas without streetlights. Minimize any increase in rendering load.”\nOriginal (Japanese): 「じゃあ、モバイル版だけ、街灯のない暗いところでも雨が降ってるのがちゃんとわかるようにしてみよう。描画負荷はできるだけ増やさないようにね。」\n\n2026-12-30 — Music A/B testing:\n“Keep the existing track unchanged, and create a recording with that more luxurious arrangement so I can compare the two versions by ear.”\nOriginal (Japanese): 「じゃあ、今の曲は残したまま、そのゴージャスなアレンジで聴き比べ用の音源を作ってみて。」\n\nPublic development transcript index (1,886 retained entries, original timestamps and speakers, with private material removed):\nhttps://github.com/rivage2015/tokyo-rain-drive-development-log/blob/main/PROMPTS.md\n\nDevelopment notes, methods and credits:\nhttps://github.com/rivage2015/tokyo-rain-drive-development-log\n\n30-second trailer on X:\nhttps://x.com/rivage2015/status/2138313214471577717",
+    "source_url": "https://github.com/rivage2015/tokyo-rain-drive-astra-source"
+  },
+  "links": {
+    "development_log": "https://github.com/rivage2015/tokyo-rain-drive-development-log",
+    "prompts": "https://github.com/rivage2015/tokyo-rain-drive-development-log/blob/main/PROMPTS.md",
+    "x_post": "https://x.com/rivage2015/status/2138313214471577717"
+  },
+  "submission_status": "Submission result not yet verified at snapshot time."
+}
