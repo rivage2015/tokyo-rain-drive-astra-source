@@ -172,20 +172,20 @@
 #settingsAutoStatus{color:#ffdfa1;font-size:14px;margin:0;line-height:1.4}
 
 /* A tiny dismiss icon, independently clickable from the map's atlas target.
-   Its transparent 36px hit area is larger than the visible 18px icon. */
+   Its transparent 44px hit area is larger than the visible 24px icon. */
 #drive #hud:not(.quiet) #mapClose{
- position:absolute;left:var(--l);top:calc(var(--top) + var(--m) - 36px);
- width:36px;height:36px;min-height:0;padding:0;background:transparent;
+ position:absolute;left:var(--l);top:calc(var(--top) + var(--m) - 44px);
+ width:44px;height:44px;min-height:0;padding:0;background:transparent;
  border:0;border-radius:0;box-shadow:none;z-index:2;pointer-events:auto;
  display:grid;place-items:end start;padding:0 0 4px 4px;
 }
 #drive #hud.scenery:not(.quiet) #mapClose{
- top:calc(max(var(--top),env(safe-area-inset-top)) + var(--side) - 36px);
+ top:calc(max(var(--top),env(safe-area-inset-top)) + var(--side) - 44px);
 }
 #drive #hud #mapClose span{
- display:grid;place-items:center;width:18px;height:18px;border-radius:50%;
- background:#06172be8;border:1px solid #cfe7eea0;color:#fff;
- font:600 13px/1 system-ui;pointer-events:none;
+ display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+ background:#06172bd6;border:1px solid #d9eef3bf;color:#fff;
+ font:600 17px/1 system-ui;pointer-events:none;
 }
 #drive #hud #mapClose:active span{background:#1a5360;border-color:var(--sea)}
 #drive #hud #mapClose:focus-visible{outline:2px solid #fff;outline-offset:-3px}
