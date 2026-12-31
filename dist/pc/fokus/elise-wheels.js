@@ -39,8 +39,8 @@ function marks(front){
     ctx.restore();
   };
   ctx.fillStyle='#757981';ctx.beginPath();ctx.arc(0,0,384,0,TAU);ctx.fill();
-  arc('ADVAN NEOVA',0,.072,29,315);arc('AD07',.59,.047,18,315);
-  arc('YOKOHAMA',PI,.073,30,315);
+  arc('SPORT RADIAL',0,.072,29,315);arc(front?'RD16':'RD17',.59,.047,18,315);
+  arc('RAIN DRIVE',PI,.073,30,315);
   arc(front?'175 / 55 R16  80W':'225 / 45 R17  91W',-1.43,.033,15,316);
   arc('RADIAL   TUBELESS',1.53,.037,14,316);
   ctx.fillStyle='#ffda47';ctx.beginPath();ctx.arc(0,0,110,0,TAU);ctx.fill();
