@@ -1,3 +1,4 @@
+import {ghostOpacity,fadeGhostMaterials,restoreGhostMaterials} from './traffic-ghost.js?v=73';
 import {skyUniforms,skyLight,cloudShader} from './rain-sky.js'
 import {hachiView} from './hachi-view.js?v=156';
 import {driveLens} from './drive-lens.js?v=135';
@@ -146,7 +147,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     const slot=fokus?'shared-fokus':!taxi&&a.kind===4?eliseLook:tier;
     if(slot!==item.slot||(fokus&&a.obj!==fokus)){
       item.slot=slot;
-      if(a.obj)a.obj.removeFromParent();
+      if(a.obj){restoreGhostMaterials(a.obj);a.obj.removeFromParent();}
       item.tier=tier;
       a.obj=fokus||(item.models[slot]??=(taxi?makeCab():a.kind===4?makeElise():tier===0?distantCar(a.color,a.kind):carFinish(makeCar(a.color,a.kind,tier===2))));
     }
@@ -341,8 +342,9 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
         const item=i===-1?fleet[0]:(e.actors[i]??={a,models:[],tier:-1});
         if(item.a!==a){a.obj=item.a.obj;item.a=a}
         const d=i<0?0:Math.abs(a.d-highway.d);
-        if(i===-1?(inside||hood):!a.visible||a.oncoming&&cpu&&a.deckLight===0||d>(cpu?132:260+level*42)||d<3.2&&Math.abs(a.side-highway.side)<1.5){
-          if(a.obj)a.obj.visible=false;
+        const opacity=i===-1?1:ghostOpacity(a);
+        if(i===-1?(inside||hood):!opacity||a.oncoming&&cpu&&a.deckLight===0||d>(cpu?132:260+level*42)||d<3.2&&Math.abs(a.side-highway.side)<1.5){
+          if(a.obj){restoreGhostMaterials(a.obj);a.obj.visible=false;}
           continue;
         }
         // Oncoming traffic passes quickly. Keep the middle LOD up close
@@ -354,6 +356,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
         (i<0&&s.fokus?fokusSignals:setSignals)(body,displayedSignal(a,s.clock));
         body.userData.drive(a.speed||0,a.steer||0,i<0?s.brake:a.stopped,dt);
         if(i<0)body.userData.door(0);
+        else fadeGhostMaterials(body,opacity);
       }
     }else{
     signals(s.clock);landmarks(cam.position);viaduct(cam.position,c);guidance(s);

@@ -1,8 +1,8 @@
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
-import {world} from './world.js?v=ped65';
-import {createState,attach} from './game.js?v=sport65';
+import {world} from './world.js?v=ghost73';
+import {createState,attach} from './game.js?v=ghost73';
 import {place} from './routes.js';
 import {planRoute} from './routing.js';
 import {drawMap,mapPoint} from './map.js';

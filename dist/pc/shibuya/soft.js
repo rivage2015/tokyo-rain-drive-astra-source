@@ -392,7 +392,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
      const t=o.matrixWorld.elements,lights=o.userData.signalLights;
      for(const [x,y,z] of [lights.front,lights.rear]){
        emit(t[0]*x+t[4]*y+t[8]*z+t[12],t[1]*x+t[5]*y+t[9]*z+t[13],
-            t[2]*x+t[6]*y+t[10]*z+t[14],.46,255,129,10,1.12);
+            t[2]*x+t[6]*y+t[10]*z+t[14],.46,255,129,10,1.12*(o.userData.ghostOpacity??1));
      }
    }
    if(s.taxi&&!s.fokus&&s.car?.obj?.visible){

@@ -1,3 +1,4 @@
+import {ghostOpacity} from './traffic-ghost.js?v=73';
 import {wetSpotCut} from './wet-contrast.js'
 import {softClouds} from './rain-sky.js'
 import {OPPOSITE,hasOpposite,splitDeck,leftScreen,section} from './c1-opposite.js';
@@ -103,14 +104,14 @@ function panel(d){
 const lensY=[.586,.636,.62,.756], nose=[2.336,2.056,2.33,2.34];
 export function headlamps(s,cam,emit){
  for(const car of s.highway.oncoming||[]){
-  if(!car.visible||!car.obj?.visible||car.tunnel&&s.highway.tunnel)continue;
+  if(!ghostOpacity(car)||!car.obj?.visible||car.tunnel&&s.highway.tunnel)continue;
   const t=car.obj.matrixWorld.elements;
   const dx=cam.position.x-t[12],dz=cam.position.z-t[14];
   const facing=-(dx*t[8]+dz*t[10])/max(1,Math.hypot(dx,dz));
   if(facing<.25)continue;
   const y=lensY[car.kind],z=-nose[car.kind];
   const warm=car.kind>=2,R=warm?255:191,G=warm?222:231,B=warm?176:255;
-  const k=sat((facing-.25)*1.6);
+  const k=sat((facing-.25)*1.6)*ghostOpacity(car);
   for(const x of [-.63,.63]){
    const X=t[0]*x+t[4]*y+t[8]*z+t[12],Y=t[1]*x+t[5]*y+t[9]*z+t[13],Z=t[2]*x+t[6]*y+t[10]*z+t[14];
    emit(X,Y,Z,1.82,R,G,B,k*.84);
@@ -133,12 +134,12 @@ function pavement(points,pix,w,h,s,eye){
  // move as the viewing height changes, with longer streaks at grazing angles.
  const lights=[];
  for(const car of s.highway.oncoming||[]){
-  if(!car.visible||car.deckLight===0||!hasOpposite(car.d))continue;
+  if(!ghostOpacity(car)||car.deckLight===0||!hasOpposite(car.d))continue;
   const head=car.d-D-nose[car.kind],range=head-along;
   if(range<1||range>136)continue;
   const u=height/(height+lensY[car.kind]);
   lights.push({head,side:car.side-OPPOSITE,inv:1/range,
-   strength:(car.deckLight??1)*sat((136-range)/60),warm:car.kind>=2,
+   strength:ghostOpacity(car)*(car.deckLight??1)*sat((136-range)/60),warm:car.kind>=2,
    centre:along+range*u,span:1.5+min(10,.123*range)})
  }
  // Inverse-depth interpolation keeps the asphalt, joints and paint stationary
@@ -530,8 +531,8 @@ export function motorway(ctx,cam,s,w,h,rgba,barrier=()=>{},rainLamps){
     let wash=0;
     for(const car of s.highway.oncoming||[]){
      const lead=car.d-d;
-     if(car.visible&&!car.tunnel&&lead>0&&lead<26)
-      wash+=(car.deckLight??1)*sin(PI*lead/26)*(car.side<OPPOSITE?1:.4);
+     if(ghostOpacity(car)&&!car.tunnel&&lead>0&&lead<26)
+      wash+=ghostOpacity(car)*(car.deckLight??1)*sin(PI*lead/26)*(car.side<OPPOSITE?1:.4);
     }
     const l=floor(74+hour*29+min(92,84*wash));
     band(-.04,.59,gradient(a(x,.09).y,a(x,.61).y,'#19243a','#485369'),true);

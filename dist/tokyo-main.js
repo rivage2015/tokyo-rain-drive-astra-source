@@ -1,3 +1,4 @@
+import {makeHighwayInvite,bindHighwayInvite} from './highway-invite.js?v=73';
 import {drawDrive} from './shibuya/arcade-slide.js?v=sport65';
 import {towerAudio,towerLines,towerGuide,towerTitle,towerPlace} from './tower-narration.js';
 import {createTowerGear} from './tower-gear.js?v=liora64';
@@ -176,11 +177,15 @@ export async function boot(){
  function clearControls(){keys.clear();holds.clear();drag=null;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
  function release(){clearControls();pad.release(true)}
 
+ const highwayInvite=makeHighwayInvite();
+ const highwayOffer=bindHighwayInvite(highwayInvite,{menu:$('trayOpen'),settings:$('settings'),vehicle:$('settingsVehicle'),error:$('vehicleError'),title:$('settingsTitle')});
+ const inviteEligible=()=>!!(west&&s.highway&&s.taxi&&!s.fokus&&!switchingVehicle&&!pendingVisit&&!onFoot);
+ function syncHighwayOffer(entering=false){highwayOffer.update(inviteEligible(),entering)}
  let returnVeil=null
  function syncVehicleButton(){
    const button=$('settingsVehicle');
    button.disabled=switchingVehicle||!!pendingVisit||!!onFoot||!!s.visit||!!(s.towerRun&&(s.changeTime!=null||s.hotelExit));
-   button.querySelector('span').textContent=label(s.fokus?'switchTaxi':'switchFokus');
+   button.querySelector('.vehicleLabel').textContent=label(s.fokus?'switchTaxi':'switchFokus');
    button.setAttribute('aria-pressed',String(!!s.fokus));
  }
  async function switchVehicle(){
@@ -192,7 +197,7 @@ export async function boot(){
        // Keep the route, automatic/manual mode, position, direction and speed.
        c.door=0;lastMap=-1;pad.suppressHeldSteering?.();
        if(s.fokus&&!s.autoDrive){if(west)west.controller.releaseForSports();else drive.releaseForSports()}
-       if(west)west.controller.syncTraffic();
+       if(west){west.controller.syncTraffic();highwayInvite.tick(s.highway,!!(s.taxi&&!s.fokus),0)}
        if(s.towerRun){if(s.fokus)ensureTowerCrew();else towerGear.reset();}
        show();
        draw(.016,{up:0});
@@ -220,6 +225,7 @@ export async function boot(){
    $('dialog').hidden=mode!=='settings'&&mode!=='atlas';
    $('atlas').hidden=mode!=='atlas';
    $('settings').hidden=mode!=='settings';
+   syncHighwayOffer(mode==='settings');
    if(mode==='settings'){$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
    if(mode==='atlas'){
      $('zoom').hidden=!!west;$('mapMenu').hidden=!!west;$('big').style.pointerEvents=west?'none':'';
@@ -330,6 +336,7 @@ export async function boot(){
    quality.reset();scale=startingScale();resize();last=0;lastMap=-1;
  }
  function quitGuide(keepVoice=false){
+   highwayInvite.reset();highwayOffer.update(false);
    if(!keepVoice)silenceNarrator();
    guide.reset();pausedLine=null;
    if(s.towerRun)clearTower();
@@ -359,7 +366,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=ped65'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=ghost73'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -889,6 +896,8 @@ export async function boot(){
     wasAuto=s.autoDrive
     if(pendingVisit||s.hotelExit)break
    }
+   highwayInvite.tick(west?s.highway:null,!!(s.taxi&&!s.fokus),Math.max(0,interval/1000));
+   syncHighwayOffer();
    updateIndicators(s,u,dt);updateDash(s);
    draw(dt,u);
    if(meter&&!mode&&!document.hidden)meter(ms,west?.renderer||cityRenderer,scale,q.options[q.selectedIndex].text)

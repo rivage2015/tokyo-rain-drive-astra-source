@@ -1,0 +1,27 @@
+/* A warm, restrained invitation: pulse briefly, then keep only the border. */
+#drive #hud:not(.quiet) #trayOpen.highwayInviteAttention{
+ border:2px solid #ffe39a;color:#fff3cc;background:#533c18;
+ box-shadow:0 0 0 3px #ffd26a42,0 0 18px #ffd26a80;
+ animation:highwayInvitePulse 1.5s ease-in-out 4;
+}
+@keyframes highwayInvitePulse{
+ 0%,100%{box-shadow:0 0 0 2px #ffd26a42,0 0 13px #ffd26a70}
+ 50%{box-shadow:0 0 0 7px #ffd26a1a,0 0 28px #ffd26ac0}
+}
+@media(prefers-reduced-motion:reduce){#drive #hud #trayOpen.highwayInviteAttention{animation:none}}
+#settingsVehicle .vehicleOfferModel,#settingsVehicle .vehicleOfferImage{display:none}
+#settingsVehicle .vehicleOfferCopy{min-width:0;overflow-wrap:anywhere}
+#settings.highwayVehicleOffer #settingsVehicle{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,40%);
+ align-items:center;gap:8px;min-height:105px;padding:10px 9px 10px 13px;
+ background:linear-gradient(125deg,#503c1b,#183141 60%,#122637);
+ color:#ffedbc;border:2px solid #ffe09b;border-radius:14px;
+ box-shadow:0 0 18px #ffd26a35;text-align:start;
+}
+#settings.highwayVehicleOffer #settingsVehicle .vehicleOfferCopy{display:flex;flex-direction:column;gap:7px;justify-content:center;align-items:flex-start}
+#settings.highwayVehicleOffer #settingsVehicle .vehicleOfferModel{display:block;font:800 clamp(15px,4.1vw,21px)/1.15 system-ui;color:#ffe5a2;direction:ltr;unicode-bidi:isolate}
+#settings.highwayVehicleOffer #settingsVehicle .vehicleLabel{display:block;font:800 clamp(14px,3.5vw,17px)/1.35 system-ui;color:#fff;overflow-wrap:anywhere}
+#settings.highwayVehicleOffer #settingsVehicle .vehicleOfferImage{display:block;width:100%;height:auto;object-fit:contain;pointer-events:none;border-radius:8px;filter:drop-shadow(0 4px 7px #00121a88)}
+#settings.highwayVehicleOffer #settingsVehicle svg{display:none}
+#settings.highwayVehicleOffer #settingsVehicle:active{background:#624817}
+@media(max-width:360px){#settings.highwayVehicleOffer #settingsVehicle{grid-template-columns:minmax(0,1fr) minmax(88px,37%);gap:5px;padding:8px}}

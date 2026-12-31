@@ -1,3 +1,4 @@
+import {ghostOpacity} from './traffic-ghost.js?v=73';
 // One set of lamp positions drives the lenses, the wet road and the median.
 // Keep the four nearest pairs for shading. More distant lenses are drawn
 // together in a single depth-tested batch, without a render target per car.
@@ -135,7 +136,7 @@ export function makeHeadlights(group,uniforms){
     near.length=0;
     let k=0;
     for(const b of h.oncoming||[]){
-      if(!b.visible||b.deckLight===0||b.d<h.d-12||b.d>h.d+340||(b.tunnel&&h.tunnel))continue;
+      if(!ghostOpacity(b)||b.deckLight===0||b.d<h.d-12||b.d>h.d+340||(b.tunnel&&h.tunnel))continue;
       near.push(b);
     }
     near.sort(byDistance);

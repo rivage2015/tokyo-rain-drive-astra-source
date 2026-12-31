@@ -1,3 +1,4 @@
+import {TRAFFIC_GHOST_SECONDS,ghostEase} from './traffic-ghost.js?v=73';
 import {tyres,traction} from './elise-pilot.js';
 import {takeWheel,steeringEnabled} from './manual-steering.js?v=362';
 import {comfort} from './driving-style.js?v=165'
@@ -192,7 +193,13 @@ export function syncExpressTraffic(s){
   h.emptyRoad=empty
   h.following=false;h.autoTime=0;h.change=null;
   setSignal(s.car,0,s.clock);
-  for(const b of [...h.traffic,...h.oncoming])b.visible=false
+  // Remove every NPC from physics immediately; keep its final moving pose
+  // only as a translucent render ghost for a smooth vehicle transition.
+  h.ghostRemaining=empty?TRAFFIC_GHOST_SECONDS:0;
+  for(const b of [...h.traffic,...h.oncoming]){
+    b.ghostAlpha=empty&&b.visible?1:0;
+    b.visible=false;
+  }
   for(const lane of h.lanes)lane.cars.length=0
   h.oppositeLanes=[0,1].map(i=>oppositeLane(i,h.d,false))
   if(!h.emptyRoad){
@@ -351,6 +358,15 @@ export function updateExpress(s,dt,u){
   if(!h||!c||!(dt>0))return;
   syncExpressTraffic(s);
   h.elapsed+=dt;
+  if(h.ghostRemaining>0){
+    h.ghostRemaining=max(0,h.ghostRemaining-dt)
+    const alpha=ghostEase(h.ghostRemaining/TRAFFIC_GHOST_SECONDS)
+    for(const b of [...h.traffic,...h.oncoming]){
+      if(!b.ghostAlpha)continue
+      b.ghostAlpha=alpha
+      if(alpha>0){if(b.oncoming)placeOpposite(b,dt);else motorwayArc(b,dt,b.speed*dt)}
+    }
+  }
   const steer=clamp(u.right||0,-1,1),pedal=clamp(u.up||0,-1,1);
   if(abs(steer)>.04||abs(pedal)>.04||u.drift)s.autoDrive=false;
   if(h.automatic!==s.autoDrive){
