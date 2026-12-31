@@ -38,6 +38,8 @@ export const courseCopy={
  yue:['揀選路線','推薦','東京夜景之旅'],
  ptPT:['Escolha um percurso','Recomendado','Passeio noturno por Tóquio']
 }
+// Localized sports-car callout in the third full course only.
+const sportCopy={"en":"Drive a sports car","ja":"スポーツカーで駆け抜ける","fr":"Au volant d’une sportive","zh":"驾驶跑车驰骋","tw":"駕駛跑車馳騁","ko":"스포츠카로 달리기","th":"ขับรถสปอร์ต","ms":"Pandu kereta sport","id":"Kendarai mobil sport","fil":"Magmaneho ng sports car","vi":"Lái xe thể thao","hi":"स्पोर्ट्स कार चलाएँ","es":"Conduce un deportivo","pt":"Dirija um carro esportivo","de":"Fahre einen Sportwagen","it":"Guida un’auto sportiva","nl":"Rijd in een sportwagen","nb":"Kjør en sportsbil","da":"Kør i en sportsvogn","fi":"Aja urheiluautolla","sv":"Kör en sportbil","et":"Sõida sportautoga","lt":"Vairuok sportinį automobilį","ru":"За рулём спорткара","tr":"Spor araba kullan","hu":"Vezess sportautót","sk":"Jazdi v športovom aute","cs":"Řiď sportovní vůz","pl":"Poprowadź sportowe auto","he":"נהיגה במכונית ספורט","ar":"قد سيارة رياضية","yue":"駕駛跑車飛馳","ptPT":"Conduz um carro desportivo"};
 // Driving order. d is progress on the full route, in metres. Use the lane
 // pose, including heading, to disambiguate the two passes through Ginza.
 export const departures=[
@@ -77,6 +79,15 @@ export function makeNightStarts({pause,start}){
   row.type='button'
   row.innerHTML='<span aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><b dir="auto"></b><i aria-hidden="true"></i>'
   if(i===0){const badge=document.createElement('em');badge.className='course-recommended';badge.hidden=true;row.append(badge)}
+  if(place?.route==='tower-park'){
+   row.classList.add('liora-course')
+   const content=document.createElement('div');content.className='liora-course-copy'
+   content.append(row.querySelector('b'))
+   const model=document.createElement('strong');model.className='liora-course-model';model.textContent='FoKus Liora 1.6';model.dir='ltr'
+   const pitch=document.createElement('div');pitch.className='liora-course-pitch';pitch.dir='auto'
+   content.append(model,pitch);row.insertBefore(content,row.querySelector('i'))
+   const car=document.createElement('img');car.className='liora-course-car';car.src='./liora-course.webp';car.alt='';car.width=360;car.height=204;car.decoding='async';car.draggable=false;row.append(car)
+  }
   row.onclick=()=>finish(place)
   list.append(row)
   return row
@@ -99,6 +110,7 @@ export function makeNightStarts({pause,start}){
   rows[0].querySelector('b').textContent=coursesOnly?ginzaTour:label('ginzaStart')
   rows[0].querySelector('em').textContent=recommended
   rows[0].querySelector('em').hidden=!coursesOnly
+  rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
   departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
  }
  onLanguageChange(()=>{if(dialog.open)localize()})

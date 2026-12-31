@@ -283,3 +283,15 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 #nightStarts.courses-only .startList{grid-template-columns:minmax(0,1fr);padding:12px;gap:8px}
 #nightStarts .startList button[hidden],#nightStarts .course-recommended[hidden],#nightStarts p[hidden]{display:none!important}
 #nightStarts .course-recommended{font:700 12px/1.35 system-ui;font-style:normal;margin-inline-start:auto;align-self:center;padding:5px 8px;border:1px solid #eccc8a;border-radius:8px;color:#ffe0a0;background:#3e3423;max-width:44%;overflow-wrap:anywhere;text-align:center}
+
+/* Highlight only Tokyo Tower & Shiba in the three full-course picker. */
+#nightStarts .liora-course-copy{min-width:0;flex:1}
+#nightStarts .liora-course :is(.liora-course-model,.liora-course-pitch,.liora-course-car){display:none}
+#nightStarts.courses-only .liora-course{min-height:82px;gap:9px;padding:9px 10px;border-color:#d3ac5466;background:linear-gradient(115deg,#153047b5,#18283c)}
+#nightStarts.courses-only .liora-course:is(:focus-visible,:active){border-color:var(--sea);background:#19495a}
+#nightStarts.courses-only .liora-course i{display:none}
+#nightStarts.courses-only .liora-course-copy{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+#nightStarts.courses-only .liora-course-model{display:block;font:700 12px/1.3 system-ui;letter-spacing:.01em;color:#ffe093;unicode-bidi:isolate;text-align:start}
+#nightStarts.courses-only .liora-course-pitch{display:block;color:#c3d7e7;font:500 11px/1.35 system-ui;overflow-wrap:anywhere}
+#nightStarts.courses-only .liora-course-car{display:block;width:clamp(70px,22vw,104px);height:auto;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+@media(max-width:360px){#nightStarts.courses-only .liora-course{gap:6px;padding-inline:8px}#nightStarts.courses-only .liora-course-car{width:70px}#nightStarts.courses-only .liora-course .liora-course-model{font-size:11px}}
