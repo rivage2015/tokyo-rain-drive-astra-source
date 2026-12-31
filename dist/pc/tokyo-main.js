@@ -1,9 +1,10 @@
+import {modernCues} from './shibuya-modern-cues.js?v=77';
 import {makeHighwayInvite,bindHighwayInvite} from './highway-invite.js?v=73';
 import {drawDrive} from './shibuya/arcade-slide.js?v=sport65';
 import {towerAudio,towerLines,towerGuide,towerTitle,towerPlace} from './tower-narration.js';
 import {createTowerGear} from './tower-gear.js?v=liora64';
 import {makeFootTownCamera} from './tower-camera.js';
-import {shibuyaAudio,westOpening,westLanding,westFarewell} from './shibuya-audio.js';
+import {shibuyaAudio,westOpening,westLanding,westFarewell} from './shibuya-audio.js?v=modern77';
 import {shibuyaName,shibuyaTitle} from './shibuya-text.js';
 import {prepareRoads} from './road-guide.js'
 import {steeringEnabled,toggleAssist} from './manual-steering.js';
@@ -20,7 +21,7 @@ import {ground} from './altitude.js';
 import {makeExitDock} from './exit-dock.js';
 import {bindDriveButtons} from './manual-drive.js';
 import {makeStreetAT} from './street-at.js';
-import {makeGuide} from './taxi-guide.js';
+import {makeGuide} from './taxi-guide.js?v=modern77';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
@@ -30,7 +31,7 @@ import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
 import {courses} from './tokyo-tour.js';
 import {makeSound} from './sound.js?v=fokus389';
-import {decodeClip,prepareGuide} from './akari-voice.js?v=toyoko66';
+import {decodeClip,prepareGuide} from './akari-voice.js?v=modern77';
 import {musicControls} from './soundtrack.js?v=grand1';
 import {makePad} from './controller.js';
 import {makeCockpit} from './cockpit.js';
@@ -367,7 +368,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=brisk76'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=modern77'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -376,6 +377,7 @@ export async function boot(){
      s.railCover=0;wasAuto=s.autoDrive;s.camA=c.a;
      trip=null;noteEnd=-1;lift=0;setHurry(true);
      $('trayDepartures').hidden=false;clean(false);show();
+     if(audioOn)prepareGuide(modernCues[0].line);
      tourVoice(westOpening,8);draw(.016,{up:0});
    }catch(error){console.error('Shibuya route:',error);if(west){quitGuide();bindWorld(null)}expressRide=false;show('routes');$('startError').hidden=false}
    finally{$('loading').hidden=true;loadingRoute=false}

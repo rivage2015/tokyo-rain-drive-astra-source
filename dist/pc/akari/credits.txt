@@ -9,3 +9,6 @@ Generated narration remains subject to both the VOICEVOX and Tohoku Kiritan voic
 https://voicevox.hiroshiba.jp/term/
 
 Shibuya / C1 route: Koharu, original v389 Japanese VOICEVOX:東北きりたん recordings. Subtitles localized separately.
+
+Build 77: Shibuya approach narration newly synthesized with the same VOICEVOX:東北きりたん（ノーマル） voice. Japanese narration, localized captions.
+Shibuya development and rainwater facility references: https://www.tokyu.co.jp/shibuya-redevelopment/history/past/ ; https://www.tokyu.co.jp/shibuya-redevelopment/redevelopment/around-shibuya-station/ ; https://www.tokyu.co.jp/shibuya-redevelopment/redevelopment/future/

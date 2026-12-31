@@ -20,6 +20,7 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 - dist/akari/night-koharu-8.bin
 - dist/akari/night-koharu-9.bin
 - dist/akari/shibuya-0.bin
+- dist/akari/shibuya-modern-0.bin
 - dist/akari/tower-0.bin
 - dist/akiba-blocks.js
 - dist/akiba-summer.webp
@@ -53,6 +54,7 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 - dist/pc/akari/night-koharu-8.bin
 - dist/pc/akari/night-koharu-9.bin
 - dist/pc/akari/shibuya-0.bin
+- dist/pc/akari/shibuya-modern-0.bin
 - dist/pc/akari/tower-0.bin
 - dist/pc/akiba-blocks.js
 - dist/pc/akiba-summer.webp

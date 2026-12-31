@@ -1,5 +1,5 @@
 import {towerAudio} from './tower-narration.js';
-import {shibuyaAudio} from './shibuya-audio.js';
+import {shibuyaAudio} from './shibuya-audio.js?v=modern77';
 import {nightAudio} from './koharu-night.js';
 
 // Only Koharu's Japanese track ships in the contest edition. Changing the
@@ -27,7 +27,7 @@ function cached(cache,id,limit,read){
 async function compressed(line){
  const tower=towerAudio.get(line);if(tower){const [id,start,end]=tower.clip;return (await cached(bundles,'tower-'+id+'.bin?v=port1',nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete tower voice pack');return b})).slice(start,end)}
  const western=shibuyaAudio.get(line);
- if(western){const [id,start,end]=western.clip;return (await cached(bundles,'shibuya-'+id+'.bin?v=toyoko66',nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete Shibuya voice pack');return b})).slice(start,end)}
+ if(western){const [id,start,end]=western.clip;return (await cached(bundles,'shibuya-'+id+'.bin?v='+(id==='modern-0'?'modern77':'toyoko66'),nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete Shibuya voice pack');return b})).slice(start,end)}
  const take=nightAudio.get(line);
  if(!take)throw Error('Unknown night tour cue');
  const [id,start,end]=take.clip;

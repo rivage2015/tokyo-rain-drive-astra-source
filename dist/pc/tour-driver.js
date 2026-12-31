@@ -1,5 +1,5 @@
 import {towerCaption} from './tower-narration.js';
-import {shibuyaCaption} from './shibuya-text.js';
+import {shibuyaCaption} from './shibuya-text.js?v=modern77';
 import {localeKey} from './ui-locale.js?v=resume3';
 import {captions} from './tour-subtitles.js';
 import {nightAudio,lines} from './koharu-night.js';

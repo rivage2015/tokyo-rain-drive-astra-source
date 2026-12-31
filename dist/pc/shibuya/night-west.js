@@ -11,6 +11,7 @@ import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {setTourRoad,branchStart,branchEnd,shibaTour,shibaLanding,entryLength} from './c1-path.js';
 
 import {shibuyaGuide} from './shibuya-guide.js?v=89';
+import {modernShibuyaGuide} from './modern-guide.js?v=77';
 import {expressGuide} from './c1-guide.js?v=78';
 
 export function westDrive(canvas,notify){
@@ -19,7 +20,7 @@ export function westDrive(canvas,notify){
    if(!state.taxi&&!line.includes('周回'))notify(line,ms)
  },planRoute);
  const renderer=world(canvas,state);
- let guide=expressGuide(),streetGuide=shibuyaGuide();
+ let guide=expressGuide(),streetGuide=shibuyaGuide(),modernGuide=modernShibuyaGuide();
  // The car leaves eastbound, with the 106 cylinder behind it. Frame the
  // facade over the bonnet, then swing around without steering the car.
  let opening=false;
@@ -43,7 +44,7 @@ export function westDrive(canvas,notify){
    if(taxi)Object.assign(state.cars[0],taxiStand());
    Object.assign(state,{clock:0,car:state.cars[0],taxi,hurry:taxi,qualityLevel:quality,assist,
     camA:state.cars[0].a,pitch:0,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches});
-   guide=expressGuide();streetGuide=shibuyaGuide();
+   guide=expressGuide();streetGuide=shibuyaGuide();modernGuide=modernShibuyaGuide();
    opening=taxi;
    return !taxi||controller.pilotC1()
  }
@@ -62,7 +63,7 @@ export function westDrive(canvas,notify){
  function info(announce,busy=false){
    const h=state.highway,n=state.nav;
    if(!h){
-     streetGuide(state,busy,announce);
+     if(state.nightRun&&n?.fixedApproach)modernGuide(state,busy,announce);else streetGuide(state,busy,announce);
      return {area:place(state.car)[1],street:n?.toExpress?'渋谷入口へ':'渋谷',
        name:n?.toExpress?'首都高 渋谷入口':n?.next?.name||'渋谷の街めぐり',distance:n?.remaining||0}
    }
