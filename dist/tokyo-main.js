@@ -24,7 +24,7 @@ import {makeGuide} from './taxi-guide.js';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
-import {departures,makeNightStarts} from './night-starts.js?v=guide72';
+import {departures,makeNightStarts} from './night-starts.js?v=guide74';
 import {nightRide} from './night-ride.js';
 import {taxiLimitKmh} from './taxi-speed.js';
 import {fixedRide} from './course-book.js';

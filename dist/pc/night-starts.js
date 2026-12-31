@@ -89,8 +89,8 @@ export function makeNightStarts({pause,start}){
  guideToggle.onclick=()=>setGuide(guideBody.hidden)
  function fillList(selector,copy){const list=guideBody.querySelector(selector);list.replaceChildren(...copy.split('|').map(line=>{const li=document.createElement('li');li.textContent=line;return li}))}
  function localizeGuide(){
-  const [label,safety,intro,canTitle,can,limitTitle,limits]=guideFor(localeKey)
-  guide.querySelector('#courseGuideLabel').textContent=label
+  const [guideLabel,safety,intro,canTitle,can,limitTitle,limits]=guideFor(localeKey)
+  guide.querySelector('#courseGuideLabel').textContent=guideLabel
   guide.querySelector('#courseSafetyText').textContent=safety
   guideBody.querySelector('.guideIntro').textContent=intro
   const [stepsTitle,taxiLocation,lioraLocation,manual,sightseeing,driveControls,hideMap,showMap,mapLocation,shift,stopped,adjust,look]=stepsFor(localeKey)
@@ -170,7 +170,7 @@ export function makeNightStarts({pause,start}){
   return row
  })
  function focus(i){
-  const available=coursesOnly?[...rows.slice(0,3),guideToggle]:rows
+  const available=coursesOnly?[...rows.slice(0,3),...(guide.hidden?[]:[guideToggle])]:rows
   const row=available[(i+available.length)%available.length]
   row.focus({preventScroll:true})
   row.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -187,10 +187,13 @@ export function makeNightStarts({pause,start}){
   rows[0].querySelector('b').textContent=coursesOnly?ginzaTour:label('ginzaStart')
   rows[0].querySelector('em').textContent=recommended
   rows[0].querySelector('em').hidden=!coursesOnly
-  localizeGuide()
   rows[1].querySelector('.express-course-pitch').textContent=expressCopy[localeKey]||expressCopy.en
   rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
   departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
+  if(coursesOnly){
+   try{localizeGuide();guide.hidden=false}
+   catch(error){console.error('Optional play guide:',error);guide.hidden=true}
+  }
  }
  onLanguageChange(()=>{if(dialog.open)localize()})
  function open(progress=0,onlyCourses=false,source=null){
@@ -227,7 +230,7 @@ export function makeNightStarts({pause,start}){
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finish()
  }
  function move(key){
-  const available=coursesOnly?[...rows.slice(0,3),guideToggle]:rows
+  const available=coursesOnly?[...rows.slice(0,3),...(guide.hidden?[]:[guideToggle])]:rows
   if(coursesOnly&&document.activeElement===guideToggle&&!guideBody.hidden){
    const amount=Math.max(52,guideBody.clientHeight*.75)
    const bottom=guideBody.scrollHeight-guideBody.clientHeight
