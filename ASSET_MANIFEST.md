@@ -115,3 +115,4 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 ## Build 85 title and course image assets (not redistributed)
 
 For both `dist/` and `dist/pc/`: `liora-title-landscape-v5.png`, `liora-title-portrait-v4.png`, `liora-title-portrait-rear-v6.png`, `liora-title-portrait-rear-v7.png`, `liora-title-portrait-rear-v8.png`, `virtual-c1-card.webp`. The existing taxi title WebP assets are higher-resolution versions of the approved original composition. The hosted build contains the artwork; the source-code release does not grant asset rights.
+\n## Build 86 additional original music recording (not redistributed)\n\n- dist/bgm/c1-zone-v3.mp3\n- dist/pc/bgm/c1-zone-v3.mp3\n\nOriginal procedural composition; the hosted game uses the guarded loop, while synthesis source and design metadata are included in audio-design/.\n

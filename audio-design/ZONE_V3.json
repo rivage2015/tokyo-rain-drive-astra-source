@@ -1,0 +1,19 @@
+{
+  "title": "ZONE — 雨の残響",
+  "version": 3,
+  "status": "private gameplay audition",
+  "bpm": 138,
+  "seconds": 83.47825396825397,
+  "source": "Original composition and procedural synthesis for Rivage's poem prompt; no external recordings or samples used.",
+  "arrangement": "Rainy night pulse, rhythmic acceleration, two deliberate quiet-zone entries, return to driving, soft ending.",
+  "route": "virtual-c1 only",
+  "mix": {
+    "defaultBgmVolumePercent": 32,
+    "independentFromTaxiPreference": true,
+    "engineRainRoad": "unchanged",
+    "defaultBgmEnabled": false
+  },
+  "loopGuardSecondsEachSide": 0.24,
+  "file": "dist/bgm/c1-zone-v3.mp3",
+  "sha256": "5178b19f06a4ad12b537eab77b4c9fc66671b55a4d4bd47047d8aeb1a740d737"
+}

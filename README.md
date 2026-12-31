@@ -1,6 +1,6 @@
 # TOKYO RAIN DRIVE / 東京雨景
 
-**12 Days of Astra — contest edition, build 85 (2027-01-01 JST)**  
+**12 Days of Astra — contest edition, build 86 (2027-01-01 JST)**  
 A chill taxi ride through rainy Tokyo. Built by Rivage (Takashi Fukutomi) through iterative dialogue with ChatGPT and Codex, including Astra 6.3.
 
 - **[Play the complete game for free](https://tokyo-rain-astra.rivage2015.chatgpt.site/)** — desktop and mobile.
@@ -34,7 +34,7 @@ ChatGPT and Codex (iterative natural-language development), JavaScript ES module
 
 Build 85 adds the fourth VIRTUAL C1 free-driving course, a direct rolling start in the approved FoKus Liora with no traffic, selectable chase-camera distance, 70% minimap, improved wet-road lighting and new portrait/landscape title art. The taxi title retains its original composition in a higher-resolution asset. The virtual road loop is an artistic simulation, not a surveyed reproduction. Two-lap controller simulation and desktop/mobile profile UI checks were performed; no time trial or ranking. See [design lock](design/LIORA_TITLE_REAR_V8.json) and [simulation test](test-c1.mjs). On real roads obey traffic laws and speed limits.
 
-## License and credits
+Build 86 defaults VIRTUAL C1 to driving/engine and rain sounds with background music off. The original composition “ZONE — 雨の残響” (warm trance, 138 BPM) can be enabled in the in-game menu; its volume is independent from the sightseeing score, which is unchanged. Adaptive resolution updates now precede drawing in the same animation frame, avoiding a cleared framebuffer after rendering. PC and mobile frame-order and music-control tests passed; the creator confirmed the reported flicker was no longer observed on iPhone. The original track's synthesis code and design metadata are in [audio-design](audio-design/); the recording is part of the playable game, not redistributed separately.\n\n## License and credits
 
 The creator's original **game software code** is MIT-licensed; see [LICENSE](LICENSE). Third-party libraries, map data, artwork, music, voice recordings and other assets have independent rights; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No blanket MIT grant is made for those materials. Third-party files are not redistributed in this repository. The original private development repository and account data are not part of this release.
 

@@ -2,6 +2,7 @@ import {coda} from './cafe-coda.js?v=tail11'
 // The LP plays once. The driving mix has cyclic guards.
 // The seam and all fades run on the audio clock, independent of the frame rate.
 const taxi = {file:'ginza', title:'銀座、午前零時', seconds:96, level:43}
+const c1 = {file:'c1-zone-v3', title:'ZONE — 雨の残響', seconds:83.47825396825397, level:32}
 export function loopRegion(buffer,seconds) {
   const sr=buffer.sampleRate, frames=Math.round(sr*seconds)
   // Gapless cafe master. Allow for decoders that retain MP3 frame padding.
@@ -29,24 +30,26 @@ export function loopRegion(buffer,seconds) {
 
 export function makeScore(ctx,out) {
   const ride=makeTrack(ctx,out,'./bgm/ginza.mp3?v=28',taxi.seconds)
+  const zone=makeTrack(ctx,out,'./bgm/c1-zone-v3.mp3?v=zone3',c1.seconds)
   const cafe=makeTrack(ctx,out,'./bgm/cafe-jazz.mp3?v=grand1',coda.seconds,true)
   // One bar performance, heard first through a shut door. The short mono
   // lead-in has its own loop guards. It never replaces or seeks the ride.
   const street=makeTrack(ctx,out,'./bgm/door-jazz.mp3?v=grand1',12,false,true)
   return {
     approach(volume,walkIn){
-      ride.pause();cafe.pause(true)
+      ride.pause();zone.pause(true);cafe.pause(true)
       street.update(0,volume*(.087+.14*walkIn.near),walkIn)
     },
     // Muting or hiding the tab preserves both cursors. Going back outside
     // rewinds just the band, so the next visit starts on the first chord.
-    pause(outside=false){ride.pause();cafe.pause(outside);street.pause(true)},
+    pause(outside=false){ride.pause();zone.pause(outside);cafe.pause(outside);street.pause(true)},
     prepareCafe(){cafe.preload();street.preload()},
     ready:cafe.ready,needle:cafe.needle,
-    update(speed,volume,inCafe=false){
+    update(speed,volume,inCafe=false,virtualC1=false){
       street.pause(true)
-      if(inCafe){ride.pause();cafe.update(0,volume)}
-      else {cafe.pause(true);ride.update(speed,volume)}
+      if(inCafe){ride.pause();zone.pause(true);cafe.update(0,volume)}
+      else if(virtualC1){ride.pause();cafe.pause(true);zone.update(speed,volume)}
+      else {zone.pause(true);cafe.pause(true);ride.update(speed,volume)}
     }
   }
 }
@@ -205,15 +208,17 @@ export function musicControls(audio){
   const block=$('bgmPanel'),button=$('music'),range=$('bgmLevel'),amount=$('bgmAmount')
   let quick
   // Keep the volume preference but reset mute for each session.
-  const saved=Number(get(taxi.file,taxi.level))
-  let v=saved>=1&&saved<=100?Math.round(saved):taxi.level, on=true, master=true
+  function preference(track){const n=Number(get(track.file,track.level));return n>=1&&n<=100?Math.round(n):track.level}
+  let selected=taxi, v=preference(taxi), on=true, master=true
+  // Independent session settings: the C1 engine and rain are the default soundtrack.
+  const enabledByTrack=new Map([[taxi.file,true],[c1.file,false]])
   function render(){
     const label=on?'OFF':'ON'
     button.textContent='無音モード　'+label
     button.setAttribute('aria-pressed',String(!on))
     block.classList.toggle('muted',!master)
     block.classList.toggle('silent',!on)
-    $('bgmTitle').textContent=on?taxi.title:'雨音・走行音・エンジン音のみ'
+    $('bgmTitle').textContent=on||selected===c1?selected.title:'雨音・走行音・エンジン音のみ'
     $('bgmState').textContent=on?'BGM ON':'BGM OFF'
     if(quick){
       quick.setAttribute('aria-pressed',String(!on))
@@ -225,9 +230,9 @@ export function musicControls(audio){
     audio.music(on?v:0)
   }
   function toggle(){
-    on=!on;render()
+    on=!on;enabledByTrack.set(selected.file,on);render()
     if(!master)return '無音モード '+(on?'OFF':'ON')+'（全体音はオフ）'
-    return on?taxi.title+'　／　BGM ON':'無音モード　雨音・走行音・エンジン音のみ'
+    return on?selected.title+'　／　BGM ON':'無音モード　雨音・走行音・エンジン音のみ'
   }
   function attach(el){
     quick=el
@@ -236,11 +241,12 @@ export function musicControls(audio){
   }
   button.onclick=toggle
   range.oninput=()=>{
-    v=Number(range.value);save(taxi.file,v)
-    on=true
+    v=Number(range.value);save(selected.file,v)
+    on=true;enabledByTrack.set(selected.file,true)
     render()
   }
-  function sync(_cab,sound){
+  function sync(_cab,sound,virtualC1=false){
+    const next=virtualC1?c1:taxi; if(selected!==next){selected=next;v=preference(selected);on=enabledByTrack.get(selected.file)}
     master=sound;render()
   }
   render()

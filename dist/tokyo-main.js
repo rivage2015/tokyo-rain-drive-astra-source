@@ -31,9 +31,9 @@ import {nightRide} from './night-ride.js';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
 import {courses} from './tokyo-tour.js';
-import {makeSound} from './sound.js?v=fokus389';
+import {makeSound} from './sound.js?v=zone3silent';
 import {decodeClip,prepareGuide} from './akari-voice.js?v=invite82';
-import {musicControls} from './soundtrack.js?v=grand1';
+import {musicControls} from './soundtrack.js?v=zone3silent';
 import {makePad} from './controller.js';
 import {makeCockpit} from './cockpit.js';
 const $=id=>document.getElementById(id);
@@ -176,7 +176,7 @@ export async function boot(){
  for(const button of camPanel.querySelectorAll('button')){
    button.onclick=()=>{cameraDistance=Number(button.value);s.c1CameraDistance=cameraDistance/100;save('c1CameraDistance',String(cameraDistance));syncC1Camera()}
  }
- const settings=()=>{syncC1Camera();syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
+ const settings=()=>{syncC1Camera();syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn,!!s.virtualC1);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
  const quality=frameQuality();
  const startingScale=()=>gl?(profile==='high'?initialScale(innerWidth,innerHeight,globalThis.devicePixelRatio):.85):1;
  let scale=startingScale();
@@ -349,7 +349,7 @@ export async function boot(){
  titleButton.textContent=label('returnTitle');titleButton.id='returnTitle';titleButton.hidden=true;
  canvas.parentNode.append(titleButton);
  function bindWorld(next){
-   const prev=s;west=next;s=west?.state||east;c=s.car;
+   const prev=s;west=next;s=west?.state||east;c=s.car;bgm.sync(s.taxi,audioOn,!!s.virtualC1);
    s.qualityLevel=prev.qualityLevel;s.assist=prev.assist;s.view=prev.view;
    canvas.hidden=!!west;canvas.setAttribute('aria-hidden',String(!!west));approach.hidden=!west;
    quality.reset();scale=startingScale();resize();last=0;lastMap=-1;
@@ -901,7 +901,7 @@ export async function boot(){
   s.columnView=trip?.show?.columnView?.(trip.distance-s.left,cityRenderer?.cam,inBuilding);
   s.orbit=orbit;s.pitch=pitch;
   const transmission=streetAT(s);
-  const args={speed:c.speed*3.6,transmission,kind:s.fokus?4:2,taxi:!s.fokus,driving:true,gas:s.gas,throttle:Math.abs(u.up),brake:s.brake,drift:s.drift,rain:!(s.highway?.tunnel||c.tunnel),railCover:s.railCover,covered:!!s.highway?.tunnel,inside:s.view===2,autoDrive:s.autoDrive,dt};
+  const args={speed:c.speed*3.6,transmission,virtualC1:!!s.virtualC1,kind:s.fokus?4:2,taxi:!s.fokus,driving:true,gas:s.gas,throttle:Math.abs(u.up),brake:s.brake,drift:s.drift,rain:!(s.highway?.tunnel||c.tunnel),railCover:s.railCover,covered:!!s.highway?.tunnel,inside:s.view===2,autoDrive:s.autoDrive,dt};
   if(!s.visit)s.fokus?.drive(args,!!(s.highway?.tunnel||c.tunnel),s.fokusTransmission||(c.speed>=0?(s.highway?.at||(s.sportBox?.car===c?s.sportBox.at:null)):null));
   if(s.hotelAtDoor!=null)args.musicGain=limit(1-(s.changeTime-s.hotelAtDoor)/1.9,0,1)
   if(narration?.audible)args.musicGain=.52;
@@ -959,12 +959,15 @@ export async function boot(){
    syncHighwayOffer();
    if(inviteEligible()&&!quiet&&!narration&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
    updateIndicators(s,u,dt);updateDash(s);
-   draw(dt,u);
-   if(meter&&!mode&&!document.hidden)meter(ms,west?.renderer||cityRenderer,scale,q.options[q.selectedIndex].text)
+   // Resizing a WebGL drawing buffer clears its previous frame. Resize before
+   // the draw in the same animation callback so the final frame is rendered
+   // at the new resolution, rather than presenting an empty canvas.
    if(gl&&s.qualityLevel>0){
     const next=quality.sample(interval,scale,profiles[profile].floor);
     if(next!==scale){scale=next;resize()}
    }
+   draw(dt,u);
+   if(meter&&!mode&&!document.hidden)meter(ms,west?.renderer||cityRenderer,scale,q.options[q.selectedIndex].text)
   }
   requestAnimationFrame(frame)
  }

@@ -1,5 +1,5 @@
 // Tokyo Rain Drive • taxi engine, city ambience, effects and music.
-import {makeScore} from './soundtrack.js?v=grand1'
+import {makeScore} from './soundtrack.js?v=zone3silent'
 // One stereo output after the driving compressor and the parked narration.
 // Keep the +3 dB slope through ordinary levels and round only loud peaks.
 // Bake the gain into the curve so the shaper sees the original headroom.
@@ -311,7 +311,7 @@ export function makeSound() {
     target(rainHits.level, rain && !params.covered ? (inside ? .095 : .15) * (1-.78*roof) : 0, roof ? .09 : .28)
     target(rainHits.hz, inside ? 2400 : 5700, .19)
     const level = volume * (params.musicGain ?? 1)
-    if (level && driving && !params.preview) score.update(v, level)
+    if (level && driving && !params.preview) score.update(v, level,false,!!params.virtualC1)
     else score.pause()
   }
   // Open or resume on the user's tap. A menu preview must not unmute
