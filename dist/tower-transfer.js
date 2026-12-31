@@ -1,6 +1,6 @@
 import * as T from './three.js';
 import {makeCab} from './cab.js';
-import {makeElise} from './fokus/liora-original.js?v=63b';
+import {makeElise} from './fokus/liora-v3.js?v=liora84';
 import {makeDriver} from './driver.js';
 import {makeChauffeur,transferGuest} from './chauffeur.js';
 import {stationPoint} from './marunouchi-station.js';

@@ -53,7 +53,7 @@ import {passengerView} from './scenery.js?v=mapclose1';
 export async function setFokus(state,enabled=true){
  const ticket=state.vehicleRequest=(state.vehicleRequest||0)+1
  if(!enabled){state.fokus?.reset();state.fokus=null;if(state.car)state.car.slideYaw=0;state.fokusTransmission=null;state.towerGearCap=null;state.sportBox=null;return true}
- const {createFokus}=await import('./fokus/index.js?v=liora64')
+ const {createFokus}=await import('./fokus/index.js?v=liora84')
  if(ticket!==state.vehicleRequest)return false
  state.fokus=state.fokusCache??=createFokus();state.sportBox=null;state.traffic=state.highway||state.cars?state.traffic:[];if(state.highway){state.highway.autoTime=0;state.highway.at.gear=1;state.highway.at.previousKph=undefined}
  return true
@@ -368,7 +368,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=fade83'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=liora84'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -398,7 +398,7 @@ export async function boot(){
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);if(west)bindWorld(null);expressRide=false;titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;if(audioOn&&!document.hidden)audio.enable(true);
    try{
-    const [stage,carModule]=await Promise.all([import('./tower-transfer.js?v=original63b'),import('./fokus/index.js?v=liora64')]);towerStageModule=stage;
+    const [stage,carModule]=await Promise.all([import('./tower-transfer.js?v=liora84'),import('./fokus/index.js?v=liora84')]);towerStageModule=stage;
     const next=fixedRide(courses.find(def=>def.tower));s.fokusCache??=carModule.createFokus();
     s.traffic=[];s.view=0;s.freeSteering=false;s.expressLanding=false;s.orbit=s.orbitLeft=s.pitch=lift=0;s.clock=0;noteEnd=-1;
     if(!drive.spawn(...next.origin)||!drive.navigate(next.path,true,false))throw Error('Tower route could not start');

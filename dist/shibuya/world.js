@@ -28,7 +28,7 @@ import {makeCar,distantCar,prepareCars} from './cars.js';
 import {night} from './night.js';
 import {carFinish} from './finish.js';
 import {makeCab} from './cab.js?v=120';
-import {eliseLook,makeElise} from './elise-choice.js?v=158';
+import {eliseLook,makeElise} from './elise-choice.js?v=liora84';
 import {makeDriver} from './driver.js';
 const sin=Math.sin,cos=Math.cos;
 import {road} from './terrain.js';

@@ -1,5 +1,5 @@
-// Loaded only on an explicit selection. Contest design lock v2 body; existing engine and cockpit preserved.
-import {makeElise} from './liora-original.js?v=63b'
+// Loaded only on an explicit selection. Studio v3 road body; existing engine and cockpit preserved.
+import {makeElise} from './liora-v3.js?v=liora84'
 import {makeCockpit} from './cockpit.js'
 import {EliseVoice,eliseTelemetry} from './elise-sound.js'
 export function createFokus(){
