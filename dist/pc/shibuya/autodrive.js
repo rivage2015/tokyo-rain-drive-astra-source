@@ -1,3 +1,4 @@
+import {briskApproach,briskApproachKmh} from './taxi-speed.js?v=brisk76';
 import {mtForce,finishMT} from './elise-mt.js';
 import {roadForce} from './c1-at.js';
 import {tyres,pull,traction,pace as pilotPace} from './elise-pilot.js';
@@ -288,9 +289,10 @@ export function createAuto(s,planRoute,notice,board,arrived){
     const speed=abs(c.speed),remaining=trip.end-n.d;
     const sport=(!!s.fokus||!s.taxi&&c.kind===4)&&!q.gear,soft=s.taxi&&!sport?comfort(s):0;
     const tyre=tyres(s),plan=sport?pilotPace(path,idx,n.d,tyre,trip.through):null;
-    const curve=sport?plan.speed:sqrt(p.limit*p.limit*(1-progress)+q.limit*q.limit*progress);
+    const brisk=briskApproach(s),a=brisk?(p.fastLimit??p.limit):p.limit,b=brisk?(q.fastLimit??q.limit):q.limit;
+    const curve=sport?plan.speed:sqrt(a*a*(1-progress)+b*b*progress);
     let target=min(p.stop?max(curve,.95):curve,sport&&trip.through?Infinity:sqrt((sport?10:4.24)*remaining+(trip.through?9:0))),status=q.gear?'方向転換':target<6.7?'ゆっくり走行':'走行中';
-    if(s.taxi&&!s.fokus)target=min(target,50/3.6);
+    if(s.taxi&&!s.fokus)target=min(target,(brisk?briskApproachKmh:50)/3.6);
     if(remaining<12)status='到着間近';
     // The taxi can share the Elise car object. Check the active ride too.
     const ignoreLights=!!s.fokus||!s.taxi&&c.kind===4;

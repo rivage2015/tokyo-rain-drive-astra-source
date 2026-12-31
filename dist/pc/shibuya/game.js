@@ -34,7 +34,7 @@ import {sights} from './sights.js';
 import {loopAt as motorwayPoint} from './c1-path.js';
 import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=ghost73';
 import {createAuto,trafficSignal} from './autodrive.js?v=sport65';
-import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=56';
+import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=brisk76';
 import {createGlide,parkingSpace} from './glide.js';
 import {isRoad,ground,isBuilding} from './geo.js';
 import {scenic,checkpoints,viaBunka,bunkaStops,guide,place,trafficPaths,nearestLine,sample,pursuit,boundary} from './routes.js';

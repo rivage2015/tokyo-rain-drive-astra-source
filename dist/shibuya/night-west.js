@@ -2,12 +2,12 @@
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
 import {world} from './world.js?v=ghost73';
-import {createState,attach} from './game.js?v=ghost73';
+import {createState,attach} from './game.js?v=brisk76';
 import {place} from './routes.js';
 import {planRoute} from './routing.js';
 import {drawMap,mapPoint} from './map.js';
 import {expressMap,nextSection} from './c1-map.js';
-import {taxiLimitKmh} from './taxi-speed.js';
+import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {setTourRoad,branchStart,branchEnd,shibaTour,shibaLanding,entryLength} from './c1-path.js';
 
 import {shibuyaGuide} from './shibuya-guide.js?v=89';

@@ -252,7 +252,7 @@ function depart(c,path,parked){
   return result;
 }
 
-export function measure(path,start=0,exitSpeed=0){
+export function measure(path,start=0,exitSpeed=0,brisk=false){
   for(let i=start;i<path.length;i++){
     const p=path[i];
     p.d=i?path[i-1].d+dist(p,path[i-1]):0;
@@ -268,7 +268,7 @@ export function measure(path,start=0,exitSpeed=0){
     const p=path[i],q=path[min(path.length-1,i+1)],k=path[max(0,i-1)];
     const curvature=abs(wrap(q.a-k.a))/max(.12,q.d-k.d);
     const width=roadRoom(p.x,p.z);
-    const cap=p.gear? (p.gear===-1?1.52:2.58) : width<1.26?4.25:width<2.05?6.8:10.83;
+    const cap=p.gear? (p.gear===-1?1.52:2.58) : width<1.26?4.25:width<2.05?6.8:brisk?60/3.6:10.83;
     ahead=p.limit=p.stop?0:min(cap,sqrt(1.96/max(.001,curvature)),sqrt(ahead*ahead+4.45*(q.d-p.d)));
   }
   return path;
@@ -355,7 +355,14 @@ function approachRamp(c,west=false){
 // and the positions of traffic can change the pace but never the road.
 let scheduled;
 export function shibuyaApproach(){
-  return scheduled??=Object.freeze(approachRamp(taxiStand()).map(Object.freeze));
+  if(!scheduled){
+    const route=approachRamp(taxiStand());
+    // Same exact line and original relaxed limits. Only the broad straight
+    // segments get a higher target, with the same bend/braking envelope.
+    const rapid=measure(route.map(p=>({...p})),0,0,true);
+    scheduled=Object.freeze(route.map((p,i)=>Object.freeze({...p,fastLimit:rapid[i].limit})));
+  }
+  return scheduled;
 }
 export function drivingPath(c,route,parked,taxi=false,toExpress=false,soft=0){
   if(!taxi&&toExpress&&dist(c,{x:102,z:11})<.1)return approachRamp(c,true);
