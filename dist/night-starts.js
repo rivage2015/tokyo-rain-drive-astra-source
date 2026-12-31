@@ -40,6 +40,8 @@ export const courseCopy={
 }
 // Localized sports-car callout in the third full course only.
 const sportCopy={"en":"Drive a sports car","ja":"スポーツカーで駆け抜ける","fr":"Au volant d’une sportive","zh":"驾驶跑车驰骋","tw":"駕駛跑車馳騁","ko":"스포츠카로 달리기","th":"ขับรถสปอร์ต","ms":"Pandu kereta sport","id":"Kendarai mobil sport","fil":"Magmaneho ng sports car","vi":"Lái xe thể thao","hi":"स्पोर्ट्स कार चलाएँ","es":"Conduce un deportivo","pt":"Dirija um carro esportivo","de":"Fahre einen Sportwagen","it":"Guida un’auto sportiva","nl":"Rijd in een sportwagen","nb":"Kjør en sportsbil","da":"Kør i en sportsvogn","fi":"Aja urheiluautolla","sv":"Kör en sportbil","et":"Sõida sportautoga","lt":"Vairuok sportinį automobilį","ru":"За рулём спорткара","tr":"Spor araba kullan","hu":"Vezess sportautót","sk":"Jazdi v športovom aute","cs":"Řiď sportovní vůz","pl":"Poprowadź sportowe auto","he":"נהיגה במכונית ספורט","ar":"قد سيارة رياضية","yue":"駕駛跑車飛馳","ptPT":"Conduz um carro desportivo"};
+// Localized expressway callout.
+const expressCopy={"en":"Through Tokyo after dark","ja":"東京の夜を駆け抜ける","fr":"Foncez dans Tokyo de nuit","zh":"驰骋东京夜色","tw":"馳騁東京夜色","ko":"도쿄의 밤을 달리기","th":"ขับฝ่าค่ำคืนแห่งโตเกียว","ms":"Susuri Tokyo pada waktu malam","id":"Melaju di Tokyo pada malam hari","fil":"Humataw sa gabi ng Tokyo","vi":"Lướt qua Tokyo về đêm","hi":"रात के टोक्यो में दौड़ें","es":"Recorre Tokio de noche","pt":"Percorra Tóquio à noite","de":"Durch Tokio bei Nacht fahren","it":"Sfreccia nella Tokyo notturna","nl":"Rijd door Tokio bij nacht","nb":"Kjør gjennom Tokyo om natten","da":"Kør gennem Tokyo om natten","fi":"Viiletä öisen Tokion halki","sv":"Far genom Tokyos natt","et":"Kihuta läbi öise Tokyo","lt":"Lėk per naktinį Tokiją","ru":"Промчитесь по ночному Токио","tr":"Gece Tokyo sokaklarında yol al","hu":"Száguldj az éjszakai Tokióban","sk":"Prežeň sa nočným Tokiom","cs":"Projeď se nočním Tokiem","pl":"Przemierzaj nocne Tokio","he":"דהירה בטוקיו בלילה","ar":"انطلق عبر طوكيو ليلاً","yue":"馳騁東京夜色","ptPT":"Percorre Tóquio à noite"};
 // Driving order. d is progress on the full route, in metres. Use the lane
 // pose, including heading, to disambiguate the two passes through Ginza.
 export const departures=[
@@ -85,6 +87,13 @@ export function makeNightStarts({pause,start}){
    row.insertBefore(content,row.querySelector('i'))
    const car=document.createElement('img');car.className='taxi-course-car';car.src='./taxi-course.webp';car.alt='';car.width=360;car.height=197;car.decoding='async';car.draggable=false;row.append(car)
   }
+  if(place?.route==='shibuya'){
+   row.classList.add('express-course')
+   const content=document.createElement('div');content.className='express-course-copy';content.append(row.querySelector('b'))
+   const pitch=document.createElement('div');pitch.className='express-course-pitch';pitch.dir='auto';content.append(pitch)
+   row.insertBefore(content,row.querySelector('i'))
+   const shot=document.createElement('img');shot.className='express-course-shot';shot.src='./express-course.webp';shot.alt='';shot.width=360;shot.height=203;shot.decoding='async';shot.draggable=false;row.append(shot)
+  }
   if(place?.route==='tower-park'){
    row.classList.add('liora-course')
    const content=document.createElement('div');content.className='liora-course-copy'
@@ -116,6 +125,7 @@ export function makeNightStarts({pause,start}){
   rows[0].querySelector('b').textContent=coursesOnly?ginzaTour:label('ginzaStart')
   rows[0].querySelector('em').textContent=recommended
   rows[0].querySelector('em').hidden=!coursesOnly
+  rows[1].querySelector('.express-course-pitch').textContent=expressCopy[localeKey]||expressCopy.en
   rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
   departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
  }

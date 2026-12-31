@@ -35,6 +35,7 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 - dist/koharu.webp
 - dist/liora-course.webp
 - dist/taxi-course.webp
+- dist/express-course.webp
 - dist/land.js
 - dist/moat-level.js
 - dist/pc-road-guide.json
@@ -67,6 +68,7 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 - dist/pc/koharu.webp
 - dist/pc/liora-course.webp
 - dist/pc/taxi-course.webp
+- dist/pc/express-course.webp
 - dist/pc/land.js
 - dist/pc/moat-level.js
 - dist/pc/pc-road-guide.json

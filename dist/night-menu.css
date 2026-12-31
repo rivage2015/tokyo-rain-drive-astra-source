@@ -305,3 +305,13 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 #nightStarts.courses-only .taxi-course i{display:none}
 #nightStarts.courses-only .taxi-course-car{display:block;width:clamp(70px,22vw,104px);height:auto;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
 @media(max-width:360px){#nightStarts.courses-only .taxi-course{gap:6px;padding-inline:8px}#nightStarts.courses-only .taxi-course-car{width:70px}}
+
+/* The second course shows a rendered in-game C1/expressway scene. */
+#nightStarts .express-course-copy{min-width:0}
+#nightStarts .express-course :is(.express-course-pitch,.express-course-shot){display:none}
+#nightStarts.courses-only .express-course{min-height:82px;gap:9px;padding:9px 10px}
+#nightStarts.courses-only .express-course-copy{display:flex;flex:1;flex-direction:column;gap:4px;line-height:1.25}
+#nightStarts.courses-only .express-course-pitch{display:block;color:#c3d7e7;font:500 11px/1.35 system-ui;overflow-wrap:anywhere}
+#nightStarts.courses-only .express-course i{display:none}
+#nightStarts.courses-only .express-course-shot{display:block;width:clamp(70px,22vw,104px);height:auto;flex:none;object-fit:cover;border-radius:7px;border:1px solid #8abeca70;pointer-events:none;box-shadow:0 3px 7px #0006}
+@media(max-width:360px){#nightStarts.courses-only .express-course{gap:6px;padding-inline:8px}#nightStarts.courses-only .express-course-shot{width:70px}}
