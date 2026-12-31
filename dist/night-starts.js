@@ -1,4 +1,4 @@
-import {guideFor} from './play-guide.js?v=71';
+import {guideFor,stepsFor} from './play-guide.js?v=72';
 import {towerTitle} from './tower-narration.js';
 import {localeKey} from './ui-locale.js?v=resume3';
 import {shibuyaTitle} from './shibuya-text.js';
@@ -76,7 +76,7 @@ export function makeNightStarts({pause,start}){
   <div id="courseGuide" hidden>
     <div class="courseSafety" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.8 21h20.4L12 3Z"/><path d="M12 9v5m0 3v.2"/></svg><strong id="courseSafetyText"></strong></div>
     <button type="button" id="courseGuideToggle" aria-expanded="false" aria-controls="courseGuideBody"><strong id="courseGuideLabel"></strong><i aria-hidden="true">+</i></button>
-    <div id="courseGuideBody" hidden><p class="guideIntro"></p><h3 class="guideCanTitle"></h3><ul class="guideCan"></ul><h3 class="guideLimitTitle"></h3><ul class="guideLimit"></ul></div>
+    <div id="courseGuideBody" hidden><p class="guideIntro"></p><h3 class="guideCanTitle"></h3><div class="guideMenuLocations"></div><div class="guideSteps"></div><h3 class="guideLimitTitle"></h3><ul class="guideLimit"></ul></div>
   </div>`
  document.body.append(dialog)
  const close=dialog.querySelector('header button'),list=dialog.querySelector('.startList')
@@ -93,9 +93,48 @@ export function makeNightStarts({pause,start}){
   guide.querySelector('#courseGuideLabel').textContent=label
   guide.querySelector('#courseSafetyText').textContent=safety
   guideBody.querySelector('.guideIntro').textContent=intro
-  guideBody.querySelector('.guideCanTitle').textContent=canTitle
+  const [stepsTitle,taxiLocation,lioraLocation,manual,sightseeing,driveControls,hideMap,showMap,mapLocation,shift,stopped,adjust,look]=stepsFor(localeKey)
+  guideBody.querySelector('.guideCanTitle').textContent=stepsTitle
+  const locations=guideBody.querySelector('.guideMenuLocations'),steps=guideBody.querySelector('.guideSteps')
+  const chip=(caption,id)=>{
+   const span=document.createElement('span');span.className='guideChip';span.dir='auto'
+   const icon=id&&document.getElementById(id)?.querySelector('svg')
+   if(icon){const svg=icon.cloneNode(true);svg.setAttribute('aria-hidden','true');span.append(svg)}
+   span.append(document.createTextNode(caption));return span
+  }
+  const menu=(id)=>chip(label('menu'),id)
+  const resume=()=>chip(label('resumeRide'),'settingsResume')
+  const auto=value=>chip(translate('オートパイロット')+' '+value,'settingsAuto')
+  const map=value=>chip(label('map')+' '+value,'settingsMap')
+  const place=(caption,id)=>{
+   const div=document.createElement('div');div.append(chip(label('menu'),id),document.createTextNode(' '+caption));return div
+  }
+  locations.replaceChildren(place(taxiLocation,'trayOpen'),place(lioraLocation,'lioraMenu'))
+  function task(title,...items){
+   const row=document.createElement('div');row.className='guideTask'
+   const h=document.createElement('h4');h.textContent=title;row.append(h)
+   const path=document.createElement('div');path.className='guidePath'
+   items.forEach((item,i)=>{
+    if(i){const arrow=document.createElement('span');arrow.className='guideArrow';arrow.setAttribute('aria-hidden','true');arrow.textContent=direction==='rtl'?'←':'→';path.append(arrow)}
+    const node=typeof item==='string'?document.createElement('span'):item
+    if(typeof item==='string'){node.textContent=item;node.dir='auto'}path.append(node)
+   })
+   row.append(path);return row
+  }
+  steps.replaceChildren(
+   task(label('switchFokus'),menu('trayOpen'),chip(label('switchFokus'),'settingsVehicle')),
+   task(label('switchTaxi'),menu('lioraMenu'),chip(label('switchTaxi'),'settingsVehicle')),
+   task(manual,menu(),auto('OFF'),resume(),driveControls),
+   task(sightseeing,menu(),auto('ON'),resume()),
+   task(label('changeView'),chip(label('changeView'),'camera'),look),
+   task(hideMap,mapLocation,chip('×')),
+   task(showMap,menu(),map('ON'),resume()),
+   task(shift,chip('AT / MT'),chip('− / + (MT)')),
+   task(translate('降りる'),stopped,chip('× '+translate('降りる'))),
+   task(adjust,menu(),[label('rain'),translate('BGM音量'),translate('画質'),label('language')].join(' / '),resume())
+  )
   guideBody.querySelector('.guideLimitTitle').textContent=limitTitle
-  fillList('.guideCan',can);fillList('.guideLimit',limits)
+  fillList('.guideLimit',limits)
  }
  let coursesOnly=false,opener=null
  const choices=[null,...departures]
