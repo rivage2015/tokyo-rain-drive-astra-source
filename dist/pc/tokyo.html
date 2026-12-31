@@ -35,6 +35,9 @@
 #drive.boarding #hud #mapBtn,#drive.boarding #hud #towerDash,#drive.hotel-exit #hud #towerDash,#drive.hotel-exit #hud #mapBtn{visibility:hidden}
 #drive.boarding #hud > :not(#rideBrief):not(#trayOpen):not(.credit){visibility:hidden}
 #drive.boarding #hud #rideBrief{visibility:visible;pointer-events:none}
+/* Only the Tokyo Tower / Shiba Park course: keep Koharu readable, reveal the scenery. */
+#drive.tower-drive #hud #rideBrief{background:linear-gradient(125deg,rgba(10,37,50,.30),rgba(6,17,35,.24));border-color:#f1d9a43d;box-shadow:none;backdrop-filter:none;opacity:1;text-shadow:0 1px 4px #000,0 0 3px #000}
+#drive.tower-drive #hud #rideBrief:active{background:rgba(10,37,50,.42)}
 #drive.boarding #hud #cabDistance{visibility:hidden}
 #drive.hotel-exit #hud > :not(#trayOpen):not(#note):not(.credit){visibility:hidden}
 #drive.hotel-exit #hud::after{content:'';position:absolute;inset:0;background:#061020;opacity:var(--hotel-fade,0);pointer-events:none;z-index:20}
@@ -179,7 +182,7 @@ if(new URLSearchParams(location.search).has('start'))document.querySelector('#ni
 onLanguageChange(showTitleLanguage);
 installLanguage();
 installRainMix(document.getElementById('rainMix'));
-import('./tokyo-main.js?v=ramp78').then(m=>m.boot()).catch(error=>{
+import('./tokyo-main.js?v=tower80').then(m=>m.boot()).catch(error=>{
  console.error(error);
  const errorText=document.getElementById('progress');
  errorText.dataset.copy='loadError';

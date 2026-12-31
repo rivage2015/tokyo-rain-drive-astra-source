@@ -401,7 +401,7 @@ export async function boot(){
     const next=fixedRide(courses.find(def=>def.tower));s.fokusCache??=carModule.createFokus();
     s.traffic=[];s.view=0;s.freeSteering=false;s.expressLanding=false;s.orbit=s.orbitLeft=s.pitch=lift=0;s.clock=0;noteEnd=-1;
     if(!drive.spawn(...next.origin)||!drive.navigate(next.path,true,false))throw Error('Tower route could not start');
-    s.towerRun=true;s.nightRun=true;s.stroll=true;s.reduce=reduced.matches;s.changeTime=0;s.hotelExit=false;s.towerScene=stage.transferScene;s.towerCamera=stage.stationShot;
+    s.towerRun=true;$('drive').classList.add('tower-drive');s.nightRun=true;s.stroll=true;s.reduce=reduced.matches;s.changeTime=0;s.hotelExit=false;s.towerScene=stage.transferScene;s.towerCamera=stage.stationShot;
     towerGear.reset();towerMapBefore=!passenger.mapHidden;passenger.setMap(true);
     trip=next;const cue=towerGuide(next);trip.towerCue=(left,clock,busy)=>s.changeTime==null?cue(left,clock,busy):null;
     s.scenicSpeed=null;wasAuto=true;s.camA=c.a;setHurry(true);
