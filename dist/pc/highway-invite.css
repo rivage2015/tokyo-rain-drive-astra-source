@@ -1,12 +1,12 @@
-/* A warm, restrained invitation: pulse briefly, then keep only the border. */
+/* Gentle golden pulse for at most 30 gameplay seconds. */
 #drive #hud:not(.quiet) #trayOpen.highwayInviteAttention{
  border:2px solid #ffe39a;color:#fff3cc;background:#533c18;
  box-shadow:0 0 0 3px #ffd26a42,0 0 18px #ffd26a80;
- animation:highwayInvitePulse 1.5s ease-in-out 4;
+ animation:highwayInvitePulse 1.5s ease-in-out 20;
 }
 @keyframes highwayInvitePulse{
  0%,100%{box-shadow:0 0 0 2px #ffd26a42,0 0 13px #ffd26a70}
- 50%{box-shadow:0 0 0 7px #ffd26a1a,0 0 28px #ffd26ac0}
+ 50%{background:#876329;box-shadow:0 0 0 7px #ffd26a1a,0 0 28px #ffd26ac0}
 }
 @media(prefers-reduced-motion:reduce){#drive #hud #trayOpen.highwayInviteAttention{animation:none}}
 #settingsVehicle .vehicleOfferModel,#settingsVehicle .vehicleOfferImage{display:none}

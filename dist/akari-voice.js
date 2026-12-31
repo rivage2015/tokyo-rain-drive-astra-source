@@ -1,5 +1,5 @@
 import {towerAudio} from './tower-narration.js';
-import {shibuyaAudio} from './shibuya-audio.js?v=modern77';
+import {shibuyaAudio} from './shibuya-audio.js?v=invite82';
 import {nightAudio} from './koharu-night.js';
 
 // Only Koharu's Japanese track ships in the contest edition. Changing the

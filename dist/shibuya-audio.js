@@ -6,3 +6,6 @@ export const westLanding="芝公園出口を下りました。まもなく、東
 export const westFarewell="ご乗車ありがとうございました。";
 
 for(const [line,take] of modernAudio)shibuyaAudio.set(line,take);
+
+// Dedicated highway invitation; audio is bundled with the playable game only.
+shibuyaAudio.set('あれ？左下がなんだか眩しくないですか？',{clip:['invite-0',0,27648],pause:.3,seconds:3.456});

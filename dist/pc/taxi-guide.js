@@ -1,6 +1,6 @@
 import {language,localeKey,direction,label,translate} from './ui-locale.js?v=resume3';
 import {lines} from './koharu-lines.js';
-import {driverText} from './tour-driver.js?v=modern77';
+import {driverText} from './tour-driver.js?v=invite82';
 
 // The trip clock governs movement; the Japanese voice clock governs subtitles.
 // A paused or resumed clip keeps its position even while the cab is parked.

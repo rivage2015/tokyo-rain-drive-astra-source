@@ -1,10 +1,10 @@
 import {modernCues} from './shibuya-modern-cues.js?v=77';
-import {makeHighwayInvite,bindHighwayInvite} from './highway-invite.js?v=73';
+import {makeHighwayInvite,bindHighwayInvite,HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS} from './highway-invite.js?v=invite82';
 import {drawDrive} from './shibuya/arcade-slide.js?v=sport65';
 import {towerAudio,towerLines,towerGuide,towerTitle,towerPlace} from './tower-narration.js';
 import {createTowerGear} from './tower-gear.js?v=liora64';
 import {makeFootTownCamera} from './tower-camera.js';
-import {shibuyaAudio,westOpening,westLanding,westFarewell} from './shibuya-audio.js?v=modern77';
+import {shibuyaAudio,westOpening,westLanding,westFarewell} from './shibuya-audio.js?v=invite82';
 import {shibuyaName,shibuyaTitle} from './shibuya-text.js';
 import {prepareRoads} from './road-guide.js'
 import {steeringEnabled,toggleAssist} from './manual-steering.js';
@@ -21,7 +21,7 @@ import {ground} from './altitude.js';
 import {makeExitDock} from './exit-dock.js';
 import {bindDriveButtons} from './manual-drive.js';
 import {makeStreetAT} from './street-at.js';
-import {makeGuide} from './taxi-guide.js?v=modern77';
+import {makeGuide} from './taxi-guide.js?v=invite82';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
@@ -31,7 +31,7 @@ import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
 import {courses} from './tokyo-tour.js';
 import {makeSound} from './sound.js?v=fokus389';
-import {decodeClip,prepareGuide} from './akari-voice.js?v=shutoko81';
+import {decodeClip,prepareGuide} from './akari-voice.js?v=invite82';
 import {musicControls} from './soundtrack.js?v=grand1';
 import {makePad} from './controller.js';
 import {makeCockpit} from './cockpit.js';
@@ -769,7 +769,7 @@ export async function boot(){
    lastMap=s.clock;
    if(west){
     if(!quiet&&!passenger.mapHidden)west.map($('mini'));
-    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration);
+    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||(inviteEligible()&&!quiet&&highwayInvite.reservesSpeech));
     text('area',shibuyaName(leg.area,localeKey));text('street',shibuyaName(leg.street,localeKey));
     text('going',shibuyaName(leg.name,localeKey));text('distance',metres(leg.distance));
     if(s.autoDrive)guide.update(s,null,shibuyaName(leg.name,localeKey),leg.distance,true,!!narration?.audible);
@@ -901,6 +901,7 @@ export async function boot(){
    }
    highwayInvite.tick(west?s.highway:null,!!(s.taxi&&!s.fokus),Math.max(0,interval/1000));
    syncHighwayOffer();
+   if(inviteEligible()&&!quiet&&!narration&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
    updateIndicators(s,u,dt);updateDash(s);
    draw(dt,u);
    if(meter&&!mode&&!document.hidden)meter(ms,west?.renderer||cityRenderer,scale,q.options[q.selectedIndex].text)
