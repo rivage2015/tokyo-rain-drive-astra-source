@@ -1,3 +1,4 @@
+import {guideFor} from './play-guide.js?v=71';
 import {towerTitle} from './tower-narration.js';
 import {localeKey} from './ui-locale.js?v=resume3';
 import {shibuyaTitle} from './shibuya-text.js';
@@ -71,9 +72,31 @@ export function makeNightStarts({pause,start}){
  dialog.setAttribute('aria-describedby','startsHint')
  dialog.innerHTML=`
   <header><div><small></small><h2 id="startsTitle"></h2></div><button type="button">×</button></header>
-  <p id="startsHint"></p><div class="startList"></div>`
+  <p id="startsHint"></p><div class="startList"></div>
+  <div id="courseGuide" hidden>
+    <div class="courseSafety" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.8 21h20.4L12 3Z"/><path d="M12 9v5m0 3v.2"/></svg><strong id="courseSafetyText"></strong></div>
+    <button type="button" id="courseGuideToggle" aria-expanded="false" aria-controls="courseGuideBody"><strong id="courseGuideLabel"></strong><i aria-hidden="true">+</i></button>
+    <div id="courseGuideBody" hidden><p class="guideIntro"></p><h3 class="guideCanTitle"></h3><ul class="guideCan"></ul><h3 class="guideLimitTitle"></h3><ul class="guideLimit"></ul></div>
+  </div>`
  document.body.append(dialog)
  const close=dialog.querySelector('header button'),list=dialog.querySelector('.startList')
+ const guide=dialog.querySelector('#courseGuide'),guideToggle=dialog.querySelector('#courseGuideToggle'),guideBody=dialog.querySelector('#courseGuideBody')
+ function setGuide(open){
+  guideToggle.setAttribute('aria-expanded',String(open));guideBody.hidden=!open
+  guideToggle.querySelector('i').textContent=open?'−':'+'
+  if(open)guideBody.scrollTop=0
+ }
+ guideToggle.onclick=()=>setGuide(guideBody.hidden)
+ function fillList(selector,copy){const list=guideBody.querySelector(selector);list.replaceChildren(...copy.split('|').map(line=>{const li=document.createElement('li');li.textContent=line;return li}))}
+ function localizeGuide(){
+  const [label,safety,intro,canTitle,can,limitTitle,limits]=guideFor(localeKey)
+  guide.querySelector('#courseGuideLabel').textContent=label
+  guide.querySelector('#courseSafetyText').textContent=safety
+  guideBody.querySelector('.guideIntro').textContent=intro
+  guideBody.querySelector('.guideCanTitle').textContent=canTitle
+  guideBody.querySelector('.guideLimitTitle').textContent=limitTitle
+  fillList('.guideCan',can);fillList('.guideLimit',limits)
+ }
  let coursesOnly=false,opener=null
  const choices=[null,...departures]
  const rows=choices.map((place,i)=>{
@@ -108,7 +131,7 @@ export function makeNightStarts({pause,start}){
   return row
  })
  function focus(i){
-  const available=coursesOnly?rows.slice(0,3):rows
+  const available=coursesOnly?[...rows.slice(0,3),guideToggle]:rows
   const row=available[(i+available.length)%available.length]
   row.focus({preventScroll:true})
   row.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -125,6 +148,7 @@ export function makeNightStarts({pause,start}){
   rows[0].querySelector('b').textContent=coursesOnly?ginzaTour:label('ginzaStart')
   rows[0].querySelector('em').textContent=recommended
   rows[0].querySelector('em').hidden=!coursesOnly
+  localizeGuide()
   rows[1].querySelector('.express-course-pitch').textContent=expressCopy[localeKey]||expressCopy.en
   rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
   departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
@@ -134,6 +158,7 @@ export function makeNightStarts({pause,start}){
   if(dialog.open)return
   coursesOnly=onlyCourses;opener=source
   dialog.classList.toggle('courses-only',coursesOnly)
+  guide.hidden=!coursesOnly;setGuide(false)
   rows.forEach((row,i)=>{row.hidden=coursesOnly&&i>2})
   localize()
   pause(true)
@@ -163,7 +188,13 @@ export function makeNightStarts({pause,start}){
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finish()
  }
  function move(key){
-  const available=coursesOnly?rows.slice(0,3):rows
+  const available=coursesOnly?[...rows.slice(0,3),guideToggle]:rows
+  if(coursesOnly&&document.activeElement===guideToggle&&!guideBody.hidden){
+   const amount=Math.max(52,guideBody.clientHeight*.75)
+   const bottom=guideBody.scrollHeight-guideBody.clientHeight
+   if(key==='ArrowDown'&&guideBody.scrollTop<bottom-1){guideBody.scrollTop+=amount;return true}
+   if(key==='ArrowUp'&&guideBody.scrollTop>1){guideBody.scrollTop-=amount;return true}
+  }
   const i=available.indexOf(document.activeElement)
   const stride=available[0].offsetTop===available[1].offsetTop?2:1
   const step={ArrowUp:-stride,ArrowDown:stride,ArrowLeft:-1,ArrowRight:1}[key]
