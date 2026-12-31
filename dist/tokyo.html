@@ -38,7 +38,7 @@
 #drive.hotel-exit #hud > :not(#trayOpen):not(#note):not(.credit){visibility:hidden}
 #drive.hotel-exit #hud::after{content:'';position:absolute;inset:0;background:#061020;opacity:var(--hotel-fade,0);pointer-events:none;z-index:20}
 @media(max-width:600px){#drive #hud #towerDash{right:8px;bottom:calc(var(--bt,0px) + 170px);width:133px;padding:6px}}
-</style><link rel="stylesheet" href="./liora-dash64.css?v=64b"></head>
+</style><link rel="stylesheet" href="./liora-dash64.css?v=menu67"></head>
 <body>
 <main id="drive" class="taxi">
 <canvas id="scene" aria-label="Night taxi tour of Tokyo"></canvas>
@@ -105,7 +105,7 @@
    <span id="cabLeg"><strong id="cabNext">銀座四丁目</strong><span id="cabDistance"></span></span>
    <span id="cabLine" role="status"></span></span>
  </button>
-<aside id="meter"><div><b id="gear">D</b> <strong id="km">0</strong> <span class="speedUnit">km/h</span></div><span id="taxiLimit">50 km/h</span><div id="tach" hidden role="meter" aria-label="Engine RPM, 9000 maximum"><i></i></div><span id="rpm" hidden>760 rpm</span><div id="towerDash" hidden data-native class="towerShift"><button type="button" id="towerDown" hidden aria-label="Shift down">−</button><button type="button" id="towerMT" aria-pressed="false">AT</button><button type="button" id="towerUp" hidden aria-label="Shift up">+</button></div></aside>
+<aside id="meter"><div><b id="gear">D</b> <strong id="km">0</strong> <span class="speedUnit">km/h</span></div><button type="button" id="lioraMenu" aria-haspopup="dialog" aria-controls="settings" aria-labelledby="lioraMenuLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="lioraMenuLabel" class="lioraMenuLabel" data-copy="menu">メニュー</span></button><span id="taxiLimit">50 km/h</span><div id="tach" hidden role="meter" aria-label="Engine RPM, 9000 maximum"><i></i></div><span id="rpm" hidden>760 rpm</span><div id="towerDash" hidden data-native class="towerShift"><button type="button" id="towerDown" hidden aria-label="Shift down">−</button><button type="button" id="towerMT" aria-pressed="false">AT</button><button type="button" id="towerUp" hidden aria-label="Shift up">+</button></div></aside>
  <div class="keys" id="wheel"><button data-key="ArrowLeft" aria-label="左"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="ArrowRight" aria-label="右"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
  <div class="keys" id="pedal"><button class="drift" data-key="Space" aria-label="Drift">Drift</button><button data-key="ArrowDown" aria-label="ブレーキ・停止後に後退">ブレーキ<small>後退</small></button><button data-key="ArrowUp" aria-label="アクセル">アクセル</button></div>
  <button id="rescue" hidden>折り返す ↶</button>
@@ -178,7 +178,7 @@ if(new URLSearchParams(location.search).has('start'))document.querySelector('#ni
 onLanguageChange(showTitleLanguage);
 installLanguage();
 installRainMix(document.getElementById('rainMix'));
-import('./tokyo-main.js?v=voice66').then(m=>m.boot()).catch(error=>{
+import('./tokyo-main.js?v=menu67').then(m=>m.boot()).catch(error=>{
  console.error(error);
  const errorText=document.getElementById('progress');
  errorText.dataset.copy='loadError';

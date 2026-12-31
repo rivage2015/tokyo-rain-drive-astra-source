@@ -19,3 +19,28 @@
 #drive #hud #meter :is(#tach,#rpm,#towerDash)[hidden]{display:none!important}
 @media(max-width:460px){#drive #hud.liora-dash #meter{gap:3px;padding:5px 8px}#drive #hud.liora-dash #meter #towerDash button{min-width:31px;padding:3px;font-size:13px}#drive #hud.liora-dash.manual-drive #meter #rpm{font-size:12px}}
 @media(orientation:landscape) and (max-height:480px){#drive #hud.scenery.liora-dash #meter{width:min(58vw,440px);justify-self:end}#drive #hud.liora-dash #meter #km{font-size:31px}#drive #hud.liora-dash #meter #tach{height:8px}}
+
+/* FoKus: move the menu hit target into the instrument panel, opposite AT/MT. */
+#lioraMenu{display:none}
+#drive #hud.liora-dash:not(.quiet) #trayOpen{display:none}
+#drive #hud.liora-dash:not(.quiet) #meter{grid-template-columns:44px minmax(0,1fr) auto}
+#drive #hud.liora-dash #meter>div:first-child{grid-area:1/2/2/3;min-width:0;white-space:nowrap}
+#drive #hud.liora-dash:not(.quiet) #meter #lioraMenu{
+ grid-area:1/1/2/2;display:flex;position:relative;align-self:center;justify-self:start;
+ width:44px;height:44px;min-height:44px;padding:0;gap:0;border-radius:8px;
+ color:#e8f6ff;background:#14364d;border:1px solid #a9c1d56c;pointer-events:auto;touch-action:manipulation;
+}
+#lioraMenu svg{width:20px;height:20px}
+#lioraMenu .lioraMenuLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#drive #hud #meter #lioraMenu:active{background:#21566b;border-color:var(--sea)}
+#drive.boarding #hud #meter #lioraMenu,#drive.hotel-exit #hud #meter #lioraMenu{visibility:hidden;pointer-events:none}
+@media(orientation:portrait) and (max-width:740px){
+ #drive #hud.liora-dash.manual-drive:not(.quiet) #meter{width:min(calc(100% - 2 * var(--l)),420px)}
+ #drive #hud.liora-dash.manual-drive #pedal{bottom:calc(var(--bt) + 112px)}
+ #drive #hud.liora-dash.manual-drive #wheel{bottom:calc(var(--bt) + 112px)}
+}
+@media(max-width:360px){
+ #drive #hud.liora-dash #meter #km{font-size:32px}
+ #drive #hud.liora-dash #meter>div:first-child{gap:4px}
+ #drive #hud.liora-dash #meter .speedUnit{font-size:11px}
+}

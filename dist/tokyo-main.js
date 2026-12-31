@@ -540,7 +540,7 @@ export async function boot(){
  }
  function recover(){if(s.towerRun&&s.changeTime!=null)return;if(west)west.controller.recover();else drive.recover();show();notify('Back on the road')}
  const camera=()=>{if(s.changeTime!=null)return;s.view=(s.view+1)%4;s.orbit=s.pitch=0;notify(['車の後ろ','広角','運転席','ボンネット'][s.view],1.1)};
- click('trayOpen',()=>show('settings'));click('mapBtn',()=>show('atlas'));click('nav',()=>show('atlas'));
+ click('trayOpen',()=>show('settings'));click('lioraMenu',()=>show('settings'));click('mapBtn',()=>show('atlas'));click('nav',()=>show('atlas'));
  click('auto',toggleAuto);click('settingsAuto',settingsAuto);click('camera',camera);click('clean',()=>clean(!quiet));
  click('rideBrief',()=>show('atlas'));
  click('assist',toggleSteering);
@@ -679,7 +679,7 @@ export async function boot(){
   if(s.towerRun&&s.changeTime!=null)return;
   if(e.code==='KeyE'){if(!e.repeat)exitCar();return}
   const k=aliases[e.code]||e.code;
-  if(k==='Space'&&(e.target===$('mapToggle')||e.target===$('mapClose')||e.target===$('trayOpen')||e.target===$('trayTitle')||e.target===$('trayDepartures')||e.target===$('captionToggle')))return;
+  if(k==='Space'&&(e.target===$('mapToggle')||e.target===$('mapClose')||e.target===$('trayOpen')||e.target===$('lioraMenu')||e.target===$('trayTitle')||e.target===$('trayDepartures')||e.target===$('captionToggle')))return;
   if(k.startsWith('Arrow')||k==='Space')e.preventDefault();
   keys.add(k);if(!e.repeat)({Comma:()=>toggleIndicator(s,-1),Period:()=>toggleIndicator(s,1),KeyJ:()=>hurry(!s.hurry),KeyN:()=>notify(bgm.toggle()),KeyP:toggleAuto,KeyR:recover,KeyC:camera,KeyH:()=>clean(!quiet),KeyG:toggleSteering}[k])?.()
  });
