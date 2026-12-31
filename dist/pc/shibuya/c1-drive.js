@@ -1,4 +1,4 @@
-import {TRAFFIC_GHOST_SECONDS,ghostEase} from './traffic-ghost.js?v=73';
+import {TRAFFIC_GHOST_SECONDS,ghostEase} from './traffic-ghost.js?v=fade83';
 import {tyres,traction} from './elise-pilot.js';
 import {takeWheel,steeringEnabled} from './manual-steering.js?v=362';
 import {comfort} from './driving-style.js?v=165'

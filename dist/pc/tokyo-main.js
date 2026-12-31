@@ -368,7 +368,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=ramp78'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=fade83'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');

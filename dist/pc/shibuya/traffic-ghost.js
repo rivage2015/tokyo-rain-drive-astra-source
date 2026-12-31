@@ -1,5 +1,5 @@
 // Render-only opacity: collision and traffic admission continue to use visible.
-export const TRAFFIC_GHOST_SECONDS=1.6;
+export const TRAFFIC_GHOST_SECONDS=3;
 export const ghostOpacity=actor=>actor.visible?1:Math.max(0,actor.ghostAlpha||0);
 export const ghostEase=t=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x)};
 const faded=new WeakMap();
