@@ -295,3 +295,13 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 #nightStarts.courses-only .liora-course-pitch{display:block;color:#c3d7e7;font:500 11px/1.35 system-ui;overflow-wrap:anywhere}
 #nightStarts.courses-only .liora-course-car{display:block;width:clamp(70px,22vw,104px);height:auto;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
 @media(max-width:360px){#nightStarts.courses-only .liora-course{gap:6px;padding-inline:8px}#nightStarts.courses-only .liora-course-car{width:70px}#nightStarts.courses-only .liora-course .liora-course-model{font-size:11px}}
+
+/* Match the third card with the actual Moonlit Indigo taxi on course one. */
+#nightStarts .taxi-course-copy{min-width:0}
+#nightStarts .taxi-course-car{display:none}
+#nightStarts.courses-only .taxi-course{min-height:82px;gap:9px;padding:9px 10px}
+#nightStarts.courses-only .taxi-course-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:5px}
+#nightStarts.courses-only .taxi-course .course-recommended{margin:0;align-self:flex-start;max-width:100%;padding:3px 8px}
+#nightStarts.courses-only .taxi-course i{display:none}
+#nightStarts.courses-only .taxi-course-car{display:block;width:clamp(70px,22vw,104px);height:auto;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0009)}
+@media(max-width:360px){#nightStarts.courses-only .taxi-course{gap:6px;padding-inline:8px}#nightStarts.courses-only .taxi-course-car{width:70px}}

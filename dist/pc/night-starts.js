@@ -78,7 +78,13 @@ export function makeNightStarts({pause,start}){
   const row=document.createElement('button')
   row.type='button'
   row.innerHTML='<span aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><b dir="auto"></b><i aria-hidden="true"></i>'
-  if(i===0){const badge=document.createElement('em');badge.className='course-recommended';badge.hidden=true;row.append(badge)}
+  if(i===0){
+   row.classList.add('taxi-course')
+   const content=document.createElement('div');content.className='taxi-course-copy';content.append(row.querySelector('b'))
+   const badge=document.createElement('em');badge.className='course-recommended';badge.hidden=true;content.append(badge)
+   row.insertBefore(content,row.querySelector('i'))
+   const car=document.createElement('img');car.className='taxi-course-car';car.src='./taxi-course.webp';car.alt='';car.width=360;car.height=197;car.decoding='async';car.draggable=false;row.append(car)
+  }
   if(place?.route==='tower-park'){
    row.classList.add('liora-course')
    const content=document.createElement('div');content.className='liora-course-copy'

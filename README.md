@@ -1,6 +1,6 @@
 # TOKYO RAIN DRIVE / 東京雨景
 
-**12 Days of Astra — contest edition, build 68 (2026-12-31 JST)**  
+**12 Days of Astra — contest edition, build 69 (2026-12-31 JST)**  
 A chill taxi ride through rainy Tokyo. Built by Rivage (Takashi Fukutomi) through iterative dialogue with ChatGPT and Codex, including Astra 6.3.
 
 - **[Play the complete game for free](https://tokyo-rain-astra.rivage2015.chatgpt.site/)** — desktop and mobile.
@@ -30,7 +30,7 @@ This is a **source-code release**, not a standalone packaged game. Standalone so
 
 ## Development tools
 
-ChatGPT and Codex (iterative natural-language development), JavaScript ES modules, HTML/CSS, Three.js/WebGL, Web Audio, Node.js, Git and GitHub. VOICEVOX was used for Japanese narration; see credits. This is derived from the actual contest build 65, plus the build 66 pronunciation-only hotfix for Toyoko Line (東横線). Build 67 adds a FoKus instrument-panel menu button for both profiles, with no changes to driving physics or audio. Build 68 highlights the Tokyo Tower & Shiba course with a localized FoKus sports-car callout and an image rendered from the approved in-game model. The voice recordings remain available only in the playable game, not redistributed here.
+ChatGPT and Codex (iterative natural-language development), JavaScript ES modules, HTML/CSS, Three.js/WebGL, Web Audio, Node.js, Git and GitHub. VOICEVOX was used for Japanese narration; see credits. This is derived from the actual contest build 65, plus the build 66 pronunciation-only hotfix for Toyoko Line (東横線). Build 67 adds a FoKus instrument-panel menu button for both profiles, with no changes to driving physics or audio. Build 68 highlights the Tokyo Tower & Shiba course with a localized FoKus sports-car callout and an image rendered from the approved in-game model. Build 69 adds a matching taxi thumbnail and retains the localized recommended badge for Tokyo Night Tour. The voice recordings remain available only in the playable game, not redistributed here.
 
 ## License and credits
 
