@@ -28,7 +28,7 @@ const vertexShader=`
   }`;
 const common=`
   uniform vec3 mist,hero;
-  uniform float density,rain,level,timer,braking,taxi;
+  uniform float density,rain,level,timer,braking,taxi,c1Fx;
   uniform sampler2D grain;
   varying vec4 v;
   varying vec3 w;
@@ -78,6 +78,12 @@ const paving=common+roadLight+wetFilmGLSL+`
       vec4 stone=texture2D(grain,uv*vec2(.185,.125)+vec2(0.,.084));
       powder+=nearPart*.27*(stone.w-.5);
       water=mix(water,smoothstep(.46,.53,film+.055*(stone.g-.5)),.51);
+    }
+    if(c1Fx>.5&&level>1.5){
+      // Finer aggregates and shallow longitudinal film variation, never new geometry.
+      float wetTrack=texture2D(grain,vec2(x*.68,d*.049)).r;
+      powder+=nearPart*.16*(rock.a-.5);
+      water=mix(water,smoothstep(.31,.69,film+.14*(wetTrack-.5)),.45);
     }
     vec3 lux=lightAt(d,incoming?-x:x,tunnel);
     float trackWear=1.-.14*tires-.32*verge-.12*roadWet*water;
@@ -143,6 +149,13 @@ const paving=common+roadLight+wetFilmGLSL+`
                 +amber*vec3(.48,.307,.141)+led*vec3(.23,.35,.47);
       spec+=vec3(.011,.018,.037)*water;
       // Elevated road has lamp reflections but no mirrored facade layer.
+      if(c1Fx>.5&&level>1.5){
+        float streak=1.0+.46*(rough.b-.5);
+        float wash=lobe((xMirror+3.03*u)/(spread*.65))*lobe(pulse(dMirror,48.*u)/(2.9+u*5.6));
+        float coldWash=lobe((xMirror-3.03*u)/(spread*.65))*lobe(pulse(dMirror-24.*u,48.*u)/(2.9+u*5.6));
+        spec+=streak*(wash*vec3(.23,.12,.04)+coldWash*vec3(.064,.14,.26))*water;
+        sheen*=1.24;
+      }
       vec3 lampFilm=wetFilm(spec*stroke*sheen,1.-paint,water,rough.g,nearPart);
       color+=lampFilm*wetFlashGain(lampFilm,roadWet*(1.-paint))*roadWet*(1.-paint*.58);
       color+=vec3(.091,.059,.033)*lobe((abs(xMirror)-3.6*u)/spread)*tunnel*stroke*sheen;
@@ -152,6 +165,10 @@ const paving=common+roadLight+wetFilmGLSL+`
     float tail=lobe(red*8.)*lobe(back*1.8);
     float trace=smoothstep(.08,.25,back)*(1.-smoothstep(.28,5.6,back))*lobe((red+.063*(rough.g-.5))/(.073+.054*taxi+.049*abs(back)));
     color+=vec3(.54,.006,.012)*(.52+.85*braking)*powder*(tail+.97*trace*roadWet*(.44+.64*water));
+    if(c1Fx>1.5&&level>1.5){
+      float trail=smoothstep(.1,.8,back)*(1.-smoothstep(1.4,11.,back));
+      color+=vec3(.19,.006,.014)*(.55+.45*braking)*trail*lobe(red/(.10+.046*abs(back)))*roadWet*water;
+    }
     color*=.48+.52*shadow;
     if(incoming&&tunnel<.5&&dist<175.){
       color+=headlights(d,roadWet,water,rock,rough,paint,xa)*(1.-smoothstep(128.,175.,dist));
@@ -667,7 +684,7 @@ export function makeDeck(scene){
   const group=new T.Group();group.name='首都高 • 高架とトンネル';scene.add(group);
   const uniforms={
     grain:{value:grainTexture()},hero:{value:new T.Vector3()},mist:{value:new T.Color(0x3d385e)},
-    density:{value:.0037},taxi:{value:0},rain:{value:0},timer:{value:0},braking:{value:0},level:{value:1}
+    density:{value:.0037},taxi:{value:0},rain:{value:0},timer:{value:0},braking:{value:0},level:{value:1},c1Fx:{value:0}
   };
   const lights=makeHeadlights(group,uniforms);
   const opaque=fragmentShader=>new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,
@@ -688,7 +705,8 @@ export function makeDeck(scene){
     uniforms.timer.value=s.reduce?0:(s.clock||0);
     uniforms.braking.value=s.brake?1:0;
     uniforms.rain.value=s.rain?1:0;
-    uniforms.taxi.value=s.taxi?1:0;
+    uniforms.taxi.value=s.virtualC1?0:(s.taxi?1:0);
+    uniforms.c1Fx.value=s.virtualC1?(s.c1Fx||0):0;
     uniforms.level.value=s.qualityLevel??1;
     if(scene.fog){
       uniforms.mist.value.copy(scene.fog.color);

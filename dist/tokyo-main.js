@@ -1,3 +1,4 @@
+import {guideFor} from './play-guide.js?v=72';
 import {modernCues} from './shibuya-modern-cues.js?v=77';
 import {makeHighwayInvite,bindHighwayInvite,HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS} from './highway-invite.js?v=invite82';
 import {drawDrive} from './shibuya/arcade-slide.js?v=sport65';
@@ -25,7 +26,7 @@ import {makeGuide} from './taxi-guide.js?v=invite82';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
-import {departures,makeNightStarts} from './night-starts.js?v=guide74';
+import {departures,makeNightStarts} from './night-starts.js?v=c1test1';
 import {nightRide} from './night-ride.js';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
@@ -107,7 +108,7 @@ export async function boot(){
  function clearTower(){if(!east.towerRun)return;towerCrew?.removeFromParent();towerCrew=null;towerGear.reset();east.changeTime=null;east.hotelExit=false;east.hotelAtDoor=null;east.towerRun=false;east.towerCamera=null;east.towerScene=null;
   $('drive').classList.remove('boarding','hotel-exit','tower-drive');$('drive').style.removeProperty('--hotel-fade');$('towerDash').hidden=true;
   if(towerMapBefore!==null){passenger.setMap(towerMapBefore);towerMapBefore=null}}
- let west=null,westWorld=null,loadingRoute=false,expressRide=false,towerArrival=null;
+ let west=null,westWorld=null,loadingRoute=false,expressRide=false,towerArrival=null,c1Title=false;
  const approach=$('approach');
  const drive=makeTokyoDrive(net,east,boundary);
  const maps=makeMaps(net,east,pick),pad=makePad(navigator);
@@ -159,7 +160,23 @@ export async function boot(){
   }
  };
  syncQuality();tq.disabled=false;onLanguageChange(syncQuality);
- const settings=()=>{syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
+ const cameraDistances=[85,100,115];
+ let cameraDistance=Number(read('c1CameraDistance','85'));
+ if(!cameraDistances.includes(cameraDistance))cameraDistance=85;
+ const camPanel=$('c1CameraDistance');
+ function syncC1Camera(){
+   camPanel.hidden=!s.virtualC1;
+   $('c1CameraLabel').textContent=localeKey==='ja'?'カメラの距離':'Camera distance';
+   const labels=localeKey==='ja'?['近','標準','遠']:['Near','Normal','Far'];
+   [...camPanel.querySelectorAll('button')].forEach((button,i)=>{
+     button.textContent=labels[i];
+     button.setAttribute('aria-pressed',String(Number(button.value)===cameraDistance));
+   });
+ }
+ for(const button of camPanel.querySelectorAll('button')){
+   button.onclick=()=>{cameraDistance=Number(button.value);s.c1CameraDistance=cameraDistance/100;save('c1CameraDistance',String(cameraDistance));syncC1Camera()}
+ }
+ const settings=()=>{syncC1Camera();syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
  const quality=frameQuality();
  const startingScale=()=>gl?(profile==='high'?initialScale(innerWidth,innerHeight,globalThis.devicePixelRatio):.85):1;
  let scale=startingScale();
@@ -185,12 +202,13 @@ export async function boot(){
  let returnVeil=null
  function syncVehicleButton(){
    const button=$('settingsVehicle');
-   button.disabled=switchingVehicle||!!pendingVisit||!!onFoot||!!s.visit||!!(s.towerRun&&(s.changeTime!=null||s.hotelExit));
+   button.disabled=!!s.virtualC1||switchingVehicle||!!pendingVisit||!!onFoot||!!s.visit||!!(s.towerRun&&(s.changeTime!=null||s.hotelExit));
+   button.hidden=!!s.virtualC1;
    button.querySelector('.vehicleLabel').textContent=label(s.fokus?'switchTaxi':'switchFokus');
    button.setAttribute('aria-pressed',String(!!s.fokus));
  }
  async function switchVehicle(){
-   if(mode!=='settings'||switchingVehicle||pendingVisit||onFoot||s.visit||s.towerRun&&(s.changeTime!=null||s.hotelExit))return;
+   if(s.virtualC1||mode!=='settings'||switchingVehicle||pendingVisit||onFoot||s.visit||s.towerRun&&(s.changeTime!=null||s.hotelExit))return;
    switchingVehicle=true;syncVehicleButton();
    try{
      const selected=await setFokus(s,!s.fokus);
@@ -227,7 +245,7 @@ export async function boot(){
    $('atlas').hidden=mode!=='atlas';
    $('settings').hidden=mode!=='settings';
    syncHighwayOffer(mode==='settings');
-   if(mode==='settings'){$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
+   if(mode==='settings'){$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
    if(mode==='atlas'){
      $('zoom').hidden=!!west;$('mapMenu').hidden=!!west;$('big').style.pointerEvents=west?'none':'';
      if(west)west.map($('big'),true);else {maps.show();text('detail','Ginza   /   Tokyo Station   /   Nihonbashi   /   Rainy Night Café')}
@@ -342,13 +360,15 @@ export async function boot(){
    guide.reset();pausedLine=null;
    if(s.towerRun)clearTower();
    if(west)west.controller.endRoute();else drive.navigate(null);trip=null;s.scenicSpeed=null;s.stroll=false;s.nightRun=false;
-   $('drive').classList.remove('panorama','riding');lastMap=-1;
+   $('drive').classList.remove('panorama','riding','virtual-c1');lastMap=-1;
  }
  function returnToTitle(veil){
    const natural=veil?.id==='lastChord'
    const tail=natural&&audioOn&&unlocked&&s.rain!==false&&audio.running()&&!document.hidden
    pendingVisit=false;onFoot?.close();quitGuide();release();setFokus(s,false);
+   const fromC1=!!s.virtualC1;
    if(west)bindWorld(null);expressRide=false;
+   setC1Title(fromC1);
    titleButton.hidden=true;cockpit({active:false});
    s.view=0;wasAuto=false;s.expressLanding=false;
    show('routes');$('depart').focus({preventScroll:true});
@@ -362,12 +382,42 @@ export async function boot(){
  }
  titleButton.onclick=returnToTitle;
  click('trayTitle',returnToTitle);click('settingsTitle',returnToTitle);
+ function setC1Title(on){
+   c1Title=!!on;
+   $('nightMenu').classList.toggle('c1-title',c1Title);
+   $('c1Safety').textContent=(localeKey==='ja'?'このゲームは架空の道路を舞台としたシミュレーションです。':'This game takes place on fictional roads. ')+' '+guideFor(localeKey)[1];
+   $('c1Tag').textContent=localeKey==='ja'?'雨の夜を、駆け抜ける。':'Drive through the rainy night.';
+   $('c1SignSub').textContent=localeKey==='ja'?'仮想都心環状線':'Virtual city loop';
+   $('c1Hero').hidden=!c1Title;
+   $('c1Hero').setAttribute('aria-hidden',String(!c1Title));
+   $('chooseStart').textContent=c1Title?(localeKey==='ja'?'コースを選ぶ':'Choose a course'):translate('Choose a starting point');
+   $('c1Safety').hidden=!c1Title;
+ }
+ async function startC1(){
+   if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);titleButton.hidden=true;
+   show('routes');$('loading').hidden=false;$('startError').hidden=true;
+   try{
+     const [mod,carModule]=await Promise.all([import('./shibuya/night-west.js?v=c1test3'),import('./fokus/index.js?v=liora84')]);
+     const previous=s;westWorld??=mod.westDrive(approach,notify);
+     const fokus=previous.fokusCache??carModule.createFokus();
+     const fx=entry.searchParams.get('c1fx')==='old'?0:entry.searchParams.get('c1fx')==='road'?1:2;
+     const param=Number(entry.searchParams.get('c1at'));const d=param>=4900&&param<19300?param:4900;
+     if(!westWorld.beginC1(fokus,s.qualityLevel,s.assist,fx,d))throw Error('Virtual C1 could not start');
+     bindWorld(westWorld);expressRide=true;
+     $('drive').classList.add('virtual-c1');s.nightRun=true;s.stroll=false;s.rain=true;s.view=0;s.c1CameraDistance=cameraDistance/100;s.reduce=reduced.matches;s.railCover=0;
+     s.fokusTransmission=null;s.towerGearCap=null;s.sportBox=null;wasAuto=s.autoDrive;s.camA=c.a;
+     trip=null;noteEnd=-1;lift=0;setHurry(false);
+     $('trayDepartures').hidden=false;clean(false);show();draw(.016,{up:0});
+   }catch(error){console.error('Virtual C1:',error);if(west){quitGuide();bindWorld(null)}expressRide=false;setC1Title(true);show('routes');$('startError').hidden=false}
+   finally{$('loading').hidden=true;loadingRoute=false}
+ }
  async function startWest(){
+   setC1Title(false);
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=liora84'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=c1test3'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -394,6 +444,7 @@ export async function boot(){
    if(!narration)tourVoice(westLanding,8);else trip.landingCue=true;
  }
  async function startTowerRoute(){
+   setC1Title(false);
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);if(west)bindWorld(null);expressRide=false;titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;if(audioOn&&!document.hidden)audio.enable(true);
    try{
@@ -411,6 +462,8 @@ export async function boot(){
  }
  function startRide(place){
    if(loadingRoute)return;
+   if(place?.route==='virtual-c1'){if(s.virtualC1)return startC1();if(west){quitGuide();bindWorld(null)}setC1Title(true);show('routes');return}
+   setC1Title(false);
    if(place?.route==='tower-park')return startTowerRoute();
    if(place?.route==='shibuya')return startWest();
    unlock();release();quitGuide();setFokus(s,false);if(west)bindWorld(null);expressRide=false;titleButton.hidden=true;
@@ -566,7 +619,7 @@ export async function boot(){
  document.querySelectorAll('.close').forEach(b=>b.onclick=()=>show());
  $('dialog').onclick=e=>{if(e.target===$('dialog'))show()};
  bindDriveButtons(document.querySelectorAll('[data-key]'),holds,'key','held');
- click('reset',()=>startRide(s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
+ click('reset',()=>startRide(s.virtualC1?departures.find(p=>p.route==='virtual-c1'):s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
  click('hurry',()=>hurry(!s.hurry));
  const starts=makeNightStarts({
    pause:paused=>{
@@ -577,23 +630,25 @@ export async function boot(){
    },
    start:startRide
  });
- click('trayDepartures',()=>starts.open(trip?trip.distance-s.left:0,false,$('trayDepartures')));
- click('chooseStart',()=>starts.open(0,false,$('chooseStart')));
+ click('trayDepartures',()=>s.virtualC1?starts.openCourses($('trayDepartures'),3):starts.open(trip?trip.distance-s.left:0,false,$('trayDepartures')));
+ click('chooseStart',()=>c1Title?starts.openCourses($('chooseStart'),3):starts.open(0,false,$('chooseStart')));
  const initial=departures.find(p=>p.id===entry.searchParams.get('start'));
  function localizeRide(){
    for(const [id,source] of visibleText)text(id,source);
-   if(initial)$('depart').textContent=initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):label('startNear').replace('{place}',translate(initial.name));
+   setC1Title(c1Title);
+   if(initial&&initial.route!=='virtual-c1')$('depart').textContent=initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):label('startNear').replace('{place}',translate(initial.name));
    $('autoText').setAttribute('data-short',label('auto'));
    $('auto').setAttribute('aria-label',translate('オートパイロット'));
    $('note').lang=language;$('note').dir=direction;
    titleButton.textContent=label('returnTitle');
    settings();lastMap=-1;
    if(mode==='atlas'){if(west)west.map($('big'),true);else maps.full()}
-   if(mode==='settings')document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi');
+   if(mode==='settings')document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi');
  }
  onLanguageChange(localizeRide);
  localizeRide();
- click('depart',()=>initial?startRide(initial):starts.openCourses($('depart')));
+ if(initial?.route==='virtual-c1')setC1Title(true);
+ click('depart',()=>c1Title?startC1():initial&&initial.route!=='virtual-c1'?startRide(initial):starts.openCourses($('depart')));
  const captions=$('captionToggle');
  function captionMode(on){
    captions.setAttribute('aria-pressed',String(on));
@@ -673,6 +728,7 @@ export async function boot(){
  // One level of Back, not a reset or a change of route. A native select,
  // a cinematic/foot scene, and normal driving are not navigation panels.
  window.addEventListener('contextmenu',e=>{
+  if(mode==='routes'&&c1Title&&!starts.active&&!(e.target instanceof HTMLSelectElement)){e.preventDefault();setC1Title(false);return}
   if(e.defaultPrevented||starts.active||e.target instanceof HTMLSelectElement)return;
   if(mode==='settings'||mode==='atlas'){e.preventDefault();show();return}
   if(!mode&&quiet){e.preventDefault();clean(false)}
@@ -772,7 +828,7 @@ export async function boot(){
     const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||(inviteEligible()&&!quiet&&highwayInvite.reservesSpeech));
     text('area',shibuyaName(leg.area,localeKey));text('street',shibuyaName(leg.street,localeKey));
     text('going',shibuyaName(leg.name,localeKey));text('distance',metres(leg.distance));
-    if(s.autoDrive)guide.update(s,null,shibuyaName(leg.name,localeKey),leg.distance,true,!!narration?.audible);
+    if(s.autoDrive&&!s.virtualC1)guide.update(s,null,shibuyaName(leg.name,localeKey),leg.distance,true,!!narration?.audible);
    }else{
     if(!quiet&&!passenger.mapHidden)maps.mini(forceMap);
     const where=nearestSpot(c.x,c.z);

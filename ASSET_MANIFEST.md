@@ -111,3 +111,7 @@ Three.js r160 is available from the [upstream MIT-licensed project](https://gith
 - dist/signal-positions.js
 - dist/taxi-night.jpg
 - dist/three.js
+
+## Build 85 title and course image assets (not redistributed)
+
+For both `dist/` and `dist/pc/`: `liora-title-landscape-v5.png`, `liora-title-portrait-v4.png`, `liora-title-portrait-rear-v6.png`, `liora-title-portrait-rear-v7.png`, `liora-title-portrait-rear-v8.png`, `virtual-c1-card.webp`. The existing taxi title WebP assets are higher-resolution versions of the approved original composition. The hosted build contains the artwork; the source-code release does not grant asset rights.

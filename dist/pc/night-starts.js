@@ -48,6 +48,7 @@ const expressCopy={"en":"Through Tokyo after dark","ja":"東京の夜を駆け�
 export const departures=[
  {id:'shibuya',name:'渋谷発・首都高の夜',route:'shibuya',d:-1},
  {id:'tower-park',name:'東京タワーと芝公園',route:'tower-park',d:-2},
+ {id:'virtual-c1',name:'VIRTUAL C1',route:'virtual-c1',d:-3},
  {id:'six',name:'GINZA 0',n:23,d:120,origin:[5963.918,-1215.966,-2.42498]},
  {id:'ginza',name:'銀座 夜光の時計塔',n:44,d:414,origin:[5922.856,-1179.219,0.71478]},
  {id:'yurakucho',name:'有楽町の高架',n:14,d:738,origin:[5880.283,-1408.799,-0.85153]},
@@ -156,21 +157,21 @@ export function makeNightStarts({pause,start}){
    row.insertBefore(content,row.querySelector('i'))
    const shot=document.createElement('img');shot.className='express-course-shot';shot.src='./express-course.webp';shot.alt='';shot.width=360;shot.height=203;shot.decoding='async';shot.draggable=false;row.append(shot)
   }
-  if(place?.route==='tower-park'){
+  if(place?.route==='tower-park'||place?.route==='virtual-c1'){
    row.classList.add('liora-course')
    const content=document.createElement('div');content.className='liora-course-copy'
    content.append(row.querySelector('b'))
    const model=document.createElement('strong');model.className='liora-course-model';model.textContent='FoKus Liora 1.6';model.dir='ltr'
    const pitch=document.createElement('div');pitch.className='liora-course-pitch';pitch.dir='auto'
    content.append(model,pitch);row.insertBefore(content,row.querySelector('i'))
-   const car=document.createElement('img');car.className='liora-course-car';car.src='./liora-course.webp';car.alt='';car.width=360;car.height=204;car.decoding='async';car.draggable=false;row.append(car)
+   const car=document.createElement('img');car.className='liora-course-car';car.src=place.route==='virtual-c1'?'./virtual-c1-card.webp':'./liora-course.webp';car.alt='';car.width=360;car.height=204;car.decoding='async';car.draggable=false;row.append(car)
   }
   row.onclick=()=>finish(place)
   list.append(row)
   return row
  })
  function focus(i){
-  const available=coursesOnly?[...rows.slice(0,3),...(guide.hidden?[]:[guideToggle])]:rows
+  const available=coursesOnly?[...rows.slice(0,4),...(guide.hidden?[]:[guideToggle])]:rows
   const row=available[(i+available.length)%available.length]
   row.focus({preventScroll:true})
   row.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -189,25 +190,26 @@ export function makeNightStarts({pause,start}){
   rows[0].querySelector('em').hidden=!coursesOnly
   rows[1].querySelector('.express-course-pitch').textContent=expressCopy[localeKey]||expressCopy.en
   rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
-  departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
+  rows[3].querySelector('.liora-course-pitch').textContent=localeKey==='ja'?'仮想都心環状線・自由周回':'Virtual loop · Free drive'
+  departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='virtual-c1'?'VIRTUAL C1':place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
   if(coursesOnly){
    try{localizeGuide();guide.hidden=false}
    catch(error){console.error('Optional play guide:',error);guide.hidden=true}
   }
  }
  onLanguageChange(()=>{if(dialog.open)localize()})
- function open(progress=0,onlyCourses=false,source=null){
+ function open(progress=0,onlyCourses=false,source=null,selected=0){
   if(dialog.open)return
   coursesOnly=onlyCourses;opener=source
   dialog.classList.toggle('courses-only',coursesOnly)
   guide.hidden=!coursesOnly;setGuide(false)
-  rows.forEach((row,i)=>{row.hidden=coursesOnly&&i>2})
+  rows.forEach((row,i)=>{row.hidden=coursesOnly&&i>3})
   localize()
   pause(true)
   dialog.showModal()
   list.scrollTop=0
   // On a repeat visit surface the most recent approach, so one press replays it.
-  let current=0
+  let current=coursesOnly?selected:0
   if(!coursesOnly&&progress>0)while(current<departures.length&&departures[current].d<=progress+1)current++
   focus(current)
  }
@@ -230,7 +232,7 @@ export function makeNightStarts({pause,start}){
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finish()
  }
  function move(key){
-  const available=coursesOnly?[...rows.slice(0,3),...(guide.hidden?[]:[guideToggle])]:rows
+  const available=coursesOnly?[...rows.slice(0,4),...(guide.hidden?[]:[guideToggle])]:rows
   if(coursesOnly&&document.activeElement===guideToggle&&!guideBody.hidden){
    const amount=Math.max(52,guideBody.clientHeight*.75)
    const bottom=guideBody.scrollHeight-guideBody.clientHeight
@@ -246,7 +248,7 @@ export function makeNightStarts({pause,start}){
   return true
  }
  dialog.onkeydown=e=>{if(move(e.key))e.preventDefault()}
- return {open,openCourses:source=>open(0,true,source),get active(){return dialog.open},input(pad){
+ return {open,openCourses:(source,selected=0)=>open(0,true,source,selected),get active(){return dialog.open},input(pad){
   if(pad.tap(1))finish()
   else if(pad.tap(0)&&dialog.contains(document.activeElement))document.activeElement.click()
   else for(const [i,key] of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].entries()){

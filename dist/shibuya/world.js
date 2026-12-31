@@ -10,7 +10,7 @@ import {towerInFrame} from './tower-hud.js';
 import {towerView} from './c1-tower.js?v=ramp78';
 import {prepareMotorway} from './c1-soft.js?v=ramp78';
 import {prepareExpressCity,startSkyline} from './c1-city.js?v=ramp78';
-import {makeDeck} from './c1-deck.js?v=ramp78';
+import {makeDeck} from './c1-deck.js?v=c1test1';
 import {makeSigns} from './c1-signs.js?v=ramp78';
 import {at,shibaTour} from './c1-path.js?v=ramp78';
 import {budokanSite} from './c1-budokan.js?v=ramp78';
@@ -209,6 +209,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
       if(next.done){express=next.value;preparation=null;break}
     }while(immediate||(++steps<4&&performance.now()<deadline));
   }
+  let c1Arm=null;
   function render(dt,s,pose=null){
     const highway=s.highway;
     s.towerVisible=false;
@@ -226,6 +227,8 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     if(renderer&&highway&&!express.rain)express.rain=rainSystem(express.root);
     const root=highway?express.root:scene;
     cam.far=highway?2240:260;
+    // C1 chase position is several metres from the car. Increase depth precision without altering the body.
+    cam.near=s.virtualC1&&s.view===0?.32:.075;
     if(highway&&highway.tunnel)s={...s,rain:false};
     // Static, paused street view. The driver, route and mission stay put.
     if(pose)s={...s,man:pose,car:null,destination:null,shake:0,mission:null,orbit:0,pitch:0,camA:pose.a};
@@ -259,6 +262,13 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
       if(inside||hood){height=inside?.952:.81;dist=inside?.096:-.95}
       else if(s.view===0){dist-=portrait?1.09:1.02;height-=portrait?.395:.354}
     }
+    // Chase distance changes only on the C1 course, not the vehicle,
+    // steering, cockpit, or other tours. Ease to the next setting.
+    if(s.virtualC1&&driving&&!inside&&!hood){
+      const target=Math.max(.85,Math.min(1.15,s.c1CameraDistance??.85));
+      c1Arm=c1Arm==null||s.reduce?target:c1Arm+(target-c1Arm)*(1-Math.exp(-dt*7));
+      dist*=c1Arm;height*=c1Arm;
+    }else c1Arm=null;
     if(s.reveal&&!inside&&!hood){
       dist+=((portrait?6.35:4.72)-dist)*s.reveal;
       height+=((portrait?1.83:1.53)-height)*s.reveal;
@@ -338,6 +348,12 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
       e.edge.color.set(0x83bfff).lerp(warm,e.tint);
       const pulse=(1+Math.cos(highway.d*(Math.PI*2/(highway.tunnel?13:31))))*.5;
       e.edge.intensity=.78+pulse*(.81+.51*e.tint);
+      if(s.virtualC1&&s.c1Fx>1.5&&level>1.5){
+        const p=.5+.5*Math.cos(highway.d*(Math.PI*2/(highway.tunnel?8:48)));
+        e.edge.color.set(0x83bfff).lerp(warm,highway.tunnel?1:p*.55);
+        e.edge.intensity+=.33+.5*p;
+        e.lamp.intensity+=.13+.31*p;
+      }
       // Reuse the existing model cache but keep the two traffic simulations separate.
       const count=highway.traffic.length,opposite=highway.oncoming||[];
       for(let i=-1;i<count+opposite.length;i++){

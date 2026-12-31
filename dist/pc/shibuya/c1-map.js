@@ -137,7 +137,7 @@ export function expressMap(canvas,h,large=false){
     }
     box(9,9,100,28,7,'#061727ed');text(tourRoad&&h.lap?(d>branchStart-960?exitName:'C1 外回り'):h.lap?'C1　'+h.lap+' 周目':'3号 渋谷線',59,24,15,'#bcfff4');
     box(187,8,24,24,12,'#071325df');text('N',199,21,13,'#ffffff');
-    box(9,184,105,27,7,'#061728e8');text(tourRoad&&d>branchStart-960?'残り '+Math.max(0,Math.round(branchEnd-d))+' m':(d/1000).toFixed(2)+' km',61,199,16,'#ffdf83');
+    const kmX=tourRoad?9:106;box(kmX,184,105,27,7,'#061728e8');text(tourRoad&&d>branchStart-960?'残り '+Math.max(0,Math.round(branchEnd-d))+' m':(d/1000).toFixed(2)+' km',kmX+52,199,16,'#ffdf83');
   }
   g.translate(X(p.x),Y(p.z));g.rotate(p.a);g.shadowColor='#5fffee';g.shadowBlur=11;
   g.beginPath();g.moveTo(0,-13);g.lineTo(-9,10);g.lineTo(0,6);g.lineTo(9,10);g.closePath();

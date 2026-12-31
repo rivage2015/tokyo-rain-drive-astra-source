@@ -345,3 +345,104 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 #nightStarts .guideChip{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;background:#0a1b29;border:1px solid #67909f;border-radius:5px;color:#e4f4f5;font-weight:650;max-width:100%;min-width:0;overflow-wrap:anywhere}
 #nightStarts .guideChip svg{width:19px;height:19px;min-width:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;color:#f0d29a}
 #nightStarts .guideArrow{color:#9ee1dc;font-weight:800}
+
+#nightMenu.c1-title{--art:url('./liora-title-landscape-v5.png')}
+#nightMenu.c1-title .titleFrame{--w:100cqw;--h:100cqh;--x:0px;--y:0px}
+#nightMenu.c1-title .poster{inset:0;width:100%;height:100%}
+#nightMenu.c1-title .artwork{background-size:contain;mask-image:none}
+#nightMenu.c1-title .artwork::before{inset:0;height:100%;background:linear-gradient(90deg,#030912b0,transparent 48%),linear-gradient(0deg,#030912dc,transparent 26%);mask-image:none}
+#nightMenu.c1-title .artwork::after,#nightMenu.c1-title .artwork i,#nightMenu.c1-title .invitation{display:none}
+#nightMenu.c1-title .ticket{left:6.5cqw;right:auto;bottom:8.8cqh;top:auto;width:min(32cqw,325px);font-size:1rem}
+#nightMenu.c1-title #depart,#nightMenu.c1-title #chooseStart{width:100%;margin:3px 0}
+#nightMenu.c1-title #chooseStart{font-size:15px}
+#nightMenu.c1-title footer{bottom:2.5cqh;right:3cqw}
+#c1Hero{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 12px #000}
+#c1Hero[hidden],#c1Safety[hidden]{display:none}
+#c1Sign{position:absolute;top:17%;right:7%;border:1px solid #b0d1bd;border-radius:6px;background:#174737e9;display:flex;align-items:center;gap:9px;font:600 15px system-ui;letter-spacing:.1em;padding:8px 12px;color:#e7ffef}
+#c1Sign i{font:700 19px system-ui;font-style:normal;border:1.5px solid;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+#c1Sign small{display:block;font-size:12px;letter-spacing:.05em}
+.c1Heading{position:absolute;left:6.5cqw;bottom:28cqh;max-width:43cqw;display:flex;flex-direction:column;gap:5px}
+.c1Heading b{font-size:clamp(42px,7.2cqw,118px);line-height:1.02;letter-spacing:.05em;white-space:nowrap}
+.c1Heading strong{font-size:clamp(21px,3.4cqw,48px);letter-spacing:.13em}
+.c1Heading small{font-size:clamp(12px,1.45cqw,19px);letter-spacing:.15em}
+.c1Heading p{font-size:clamp(15px,1.8cqw,26px);margin:4px 0}
+#c1Safety{position:absolute;bottom:2cqh;left:6.5cqw;right:22cqw;font:12px/1.45 system-ui;color:#e6e5df;text-shadow:0 1px 5px #000}
+@container(max-aspect-ratio:4/5){
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-v4.png')}
+ #nightMenu.c1-title .artwork{background-size:cover;background-position:70% 34%}
+ #nightMenu.c1-title .artwork::before{background:linear-gradient(0deg,#030912f5,transparent 40%);height:100%}
+ #nightMenu.c1-title .ticket{left:7cqw;right:7cqw;width:auto;bottom:10cqh}
+ #nightMenu.c1-title #depart,#nightMenu.c1-title #chooseStart{max-width:310px}
+ .c1Heading{left:7cqw;bottom:29cqh;max-width:90cqw}
+ .c1Heading b{font-size:clamp(45px,11cqw,60px)}
+ .c1Heading strong{font-size:26px}
+ .c1Heading p{font-size:19px}
+ #c1Sign{transform:scale(.88);transform-origin:top right;top:15%;right:6%}
+ #c1Safety{left:7cqw;right:7cqw;bottom:2.7cqh;font-size:12px}
+ #nightMenu.c1-title footer{display:none}
+}
+
+#nightMenu.c1-title .ticket{position:absolute;transform:none;align-items:flex-start}
+#nightMenu.c1-title .ticket #depart{min-height:48px;width:100%;font-size:clamp(18px,2cqw,26px);padding:10px 12px}
+#nightMenu.c1-title .ticket #chooseStart{min-height:36px;font-size:16px}
+#nightMenu.c1-title .c1Heading b{font-family:var(--serif);font-size:clamp(43px,7cqw,108px);letter-spacing:.05em}
+#nightMenu.c1-title .titleFrame{display:block}
+#drive.virtual-c1 #rideBrief,#drive.virtual-c1 #hurry,#drive.virtual-c1 #settingsVehicle{display:none!important}
+@media(orientation:portrait){
+ #nightMenu.c1-title .preferences{position:absolute;inset:0 0 auto}
+ #nightMenu.c1-title .poster{display:block;position:absolute;inset:0;width:100%;height:100%}
+ #nightMenu.c1-title .artwork{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+ #nightMenu.c1-title .artwork::before{display:block}
+}
+@container(max-aspect-ratio:4/5){
+ #nightMenu.c1-title .c1Heading b{font-size:clamp(45px,11cqw,60px)}
+ #nightMenu.c1-title .ticket #depart{width:min(100%,280px)}
+ #nightMenu.c1-title .ticket #chooseStart{width:min(100%,280px)}
+}
+
+#drive.virtual-c1 #cabProfile{display:none!important}
+
+/* C1 only: a smaller top-left minimap, keeping tap targets accessible. */
+#drive.virtual-c1 #hud:not(.scenery) #mapBtn{
+ width:calc(var(--m) * .7);height:calc(var(--m) * .7)
+}
+#drive.virtual-c1 #hud.scenery:not(.quiet){
+ --side:calc(clamp(168px,min(55vw,32dvh),268px) * .7)
+}
+#drive.virtual-c1 #hud:not(.scenery):not(.quiet) #mapClose{
+ top:calc(var(--top) + var(--m) * .7 - 44px)
+}
+#drive.virtual-c1 #hud:not(.scenery) #where{
+ top:calc(var(--top) + var(--m) * .7 + 6px);
+ max-width:calc(var(--m) * .7)
+}
+
+/* Portrait: pull the approved still back substantially, not the vehicle itself. */
+@media (orientation:portrait){
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-v4.png')}
+ #nightMenu.c1-title .artwork{
+  background-size:min(100%,40.5cqh) auto;
+  background-position:center 18%;
+ }
+ #nightMenu.c1-title .artwork::before{
+  background:linear-gradient(90deg,#07111d99 0%,transparent 13%,transparent 87%,#07111d99 100%),linear-gradient(0deg,#030912f5 0%,#030912b8 19%,transparent 44%,transparent 86%,#03091228 100%);
+ }
+}
+
+#c1CameraDistance{padding:10px 12px;background:#0b2135;border:1px solid #aac6e745;border-radius:12px}
+#c1CameraLabel{display:block;font-size:14px;margin-bottom:8px;color:#e9f7fc}
+.c1-camera-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.c1-camera-choices button{min-height:44px;padding:4px;line-height:1.2;font-size:14px;box-shadow:none}
+.c1-camera-choices button[aria-pressed=true]{color:#05242a;background:var(--sea);border-color:#c1fff5;font-weight:800}
+
+/* Poster v6: rear-follow angle, natural road perspective and car safely clear of title. */
+@media (orientation:portrait){
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-rear-v8.png')}
+ #nightMenu.c1-title .artwork{
+  background-size:max(100%,52.3125cqh) auto;
+  background-position:center top;
+ }
+ #nightMenu.c1-title .artwork::before{
+  background:linear-gradient(0deg,#030912f5 0%,#030912b8 20%,transparent 40%,transparent 86%,#03091228 100%);
+ }
+}

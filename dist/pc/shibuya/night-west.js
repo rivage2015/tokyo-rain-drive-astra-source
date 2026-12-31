@@ -1,12 +1,12 @@
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
-import {world} from './world.js?v=liora84';
+import {world} from './world.js?v=c1test3';
 import {createState,attach} from './game.js?v=fade83';
 import {place} from './routes.js';
 import {planRoute} from './routing.js';
 import {drawMap,mapPoint} from './map.js';
-import {expressMap,nextSection} from './c1-map.js?v=ramp78';
+import {expressMap,nextSection} from './c1-map.js?v=c1test2';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {setTourRoad,branchStart,branchEnd,shibaTour,shibaLanding,entryLength} from './c1-path.js?v=ramp78';
 
@@ -24,6 +24,7 @@ export function westDrive(canvas,notify){
  // The car leaves eastbound, with the 106 cylinder behind it. Frame the
  // facade over the bonnet, then swing around without steering the car.
  let opening=false;
+ let dedicated=false;
  function intro(portrait,take=false){
    if(!opening)return null;
    const s=state;
@@ -36,7 +37,7 @@ export function westDrive(canvas,notify){
    return {yaw:(a-s.camA)*w,pitch:-(portrait?.19:.23)*w}
  }
  function begin(taxi,quality,assist){
-   setTourRoad(true,taxi);
+   dedicated=false;state.virtualC1=false;state.c1Fx=0;setTourRoad(true,taxi);
    controller.reset();
    // Board at the 106 kerb without requiring a separate walk or tap.
    const fresh=createState();
@@ -47,6 +48,13 @@ export function westDrive(canvas,notify){
    guide=expressGuide();streetGuide=shibuyaGuide();modernGuide=modernShibuyaGuide();
    opening=taxi;
    return !taxi||controller.pilotC1()
+ }
+ function beginC1(fokus,quality,assist,fx=2,atDistance=4900){
+   dedicated=true;opening=false;setTourRoad(false);
+   controller.reset();
+   Object.assign(state,{clock:0,taxi:false,hurry:false,midnight:false,fokus,fokusCache:fokus,qualityLevel:quality,assist,virtualC1:true,c1Fx:fx,view:0,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches});
+   controller.express(true,18,atDistance);
+   return !!state.highway&&state.highway.emptyRoad&&state.autoDrive;
  }
  function map(canvas,large=false){
    if(state.highway)expressMap(canvas,state.highway,large);
@@ -68,6 +76,10 @@ export function westDrive(canvas,notify){
        name:n?.toExpress?'首都高 渋谷入口':n?.next?.name||'渋谷の街めぐり',distance:n?.remaining||0}
    }
    const d=h.d;
+   if(dedicated){
+     const section=nextSection(h);
+     return {area:section.current.name,street:'VIRTUAL C1',name:section.next.name,distance:section.left};
+   }
    if(shibaTour&&state.taxi&&state.autoDrive&&!busy){
      const line=guide(d,state.tourPack);
      if(line)announce(line,16);
@@ -85,8 +97,8 @@ export function westDrive(canvas,notify){
     const vmax=taxiLimitKmh(state)/3.6;
     state.car.speed=Math.max(-vmax,Math.min(vmax,state.car.speed))
    }
-   return state.highway?.d>=branchEnd
+   return !dedicated&&state.highway?.d>=branchEnd
  }
- return {state,controller,renderer,begin,advance,info,map,pin,intro,
+ return {state,controller,renderer,begin,beginC1,advance,info,map,pin,intro,
    get landing(){return shibaTour?shibaLanding:null}}
 }

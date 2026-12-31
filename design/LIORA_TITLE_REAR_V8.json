@@ -1,0 +1,52 @@
+{
+  "title": "VIRTUAL C1 portrait rear v8",
+  "status": "trial",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "camera": {
+    "position": [
+      -2.65,
+      -10.5,
+      2.36
+    ],
+    "target": [
+      0,
+      -0.03,
+      0.61
+    ],
+    "widthRatio": 0.52,
+    "centerX": 0.665,
+    "centerYFromBottom": 0.56,
+    "fitLog": "FRAME portrait bbox (0.4050000011920929, 0.925000011920929, 0.4682998061180115, 0.6517001986503601) lens 74.29380798339844 shift -0.13618549704551697 -0.13319893181324005"
+  },
+  "carGeometry": {
+    "source": "liora-studio-v3-exact.json.gz",
+    "sha256": "95ea24637ff411d89a3217d61e240fd01f350d2c288445036f6a82a13e231af7",
+    "changed": false
+  },
+  "background": {
+    "file": "plate-portrait-rear-v6.png",
+    "sha256": "00562e52aeb8b1540d765dc73847859cf40a128712f15fdce27655a9290643a0"
+  },
+  "portrait": {
+    "file": "dist/liora-title-portrait-rear-v8.png",
+    "sha256": "5a3dbc549d79b139eec39b8855b9a2cdbe49526ef4ec1dd43bf2c306d05a4280"
+  },
+  "landscape": {
+    "file": "dist/liora-title-landscape-v5.png",
+    "sha256": "3a9ee71cf3760a2cdc4547cef15a58d9e66589cf5eb1d27d4df2ed2ac6830d06",
+    "changed": false
+  },
+  "ui": {
+    "minimapScale": 0.7,
+    "chaseCameraDistanceChoices": [
+      0.85,
+      1,
+      1.15
+    ],
+    "chaseCameraDistanceDefault": 0.85
+  },
+  "changeFromV7": "Car and reflections +17.5% frame width right (approximately 1m projected lateral shift), unchanged scale, height, background, geometry, landscape, driving."
+}
