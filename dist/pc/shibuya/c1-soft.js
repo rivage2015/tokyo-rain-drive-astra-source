@@ -1,14 +1,14 @@
 import {ghostOpacity} from './traffic-ghost.js?v=73';
 import {wetSpotCut} from './wet-contrast.js'
 import {softClouds} from './rain-sky.js'
-import {OPPOSITE,hasOpposite,splitDeck,leftScreen,section} from './c1-opposite.js';
+import {OPPOSITE,hasOpposite,splitDeck,leftScreen,section} from './c1-opposite.js?v=ramp78';
 import {glazing} from './garden-night.js';
-import {drawBudokan,budokanClearing} from './c1-budokan.js';
-import {drawKasumi,kasumiClearing} from './c1-kasumi.js';
-import {drawTower,roofLimit,towerWindow} from './c1-tower.js';
+import {drawBudokan,budokanClearing} from './c1-budokan.js?v=ramp78';
+import {drawKasumi,kasumiClearing} from './c1-kasumi.js?v=ramp78';
+import {drawTower,roofLimit,towerWindow} from './c1-tower.js?v=ramp78';
 // Highway panorama and perspective-correct wet pavement for the CPU renderer.
-import {gateAt,paintGate} from './c1-signs.js';
-import {at,cycle,KASUMI_OPEN,CHIYODA_START,cut,auxiliary,exitAt,tourRoad,loopAt,laneSplit,branchStart,branchEnd,entryLength,loopLength,sections} from './c1-path.js';
+import {gateAt,paintGate} from './c1-signs.js?v=ramp78';
+import {at,cycle,KASUMI_OPEN,CHIYODA_START,cut,auxiliary,exitAt,tourRoad,loopAt,laneSplit,branchStart,branchEnd,entryLength,loopLength,sections} from './c1-path.js?v=ramp78';
 const {sin,cos,min,max,abs,floor,PI}=Math, sat=x=>min(1,max(0,x)),mod=(x,m)=>x-m*floor(x/m);
 const rand=n=>{let u=Math.imul(n^0x1abd03,0x7feb352d);u=Math.imul(u^u>>>16,0x846ca68b);return ((u^u>>>16)>>>0)/4294967296};
 const tiles=new Map();

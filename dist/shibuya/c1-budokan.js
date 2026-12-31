@@ -3,7 +3,7 @@
 import * as T from './three.js';
 import {budokan} from './budokan.js';
 import {masonry,treeArt} from './garden-night.js';
-import {cycle,loopAt} from './c1-path.js';
+import {cycle,loopAt} from './c1-path.js?v=ramp78';
 
 const {PI,sin,cos,hypot,min,max,abs}=Math;
 // Ground elevation sampled from the district DEM at the arena centre.

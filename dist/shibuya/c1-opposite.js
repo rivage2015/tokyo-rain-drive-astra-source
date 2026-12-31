@@ -1,8 +1,8 @@
 // Side is measured to the right of the outer carriageway, on the same
 // distance axis. Both directions continue on the loop when the taxi exits.
-import {cycle,loopAt} from './c1-path.js';
+import {cycle,loopAt} from './c1-path.js?v=ramp78';
 export const OPPOSITE=9.6;
-export {branchStart as OPPOSITE_PORTAL} from './c1-path.js';
+export {branchStart as OPPOSITE_PORTAL} from './c1-path.js?v=ramp78';
 export const hasOpposite=d=>true;
 
 // Takebashi, outer loop above inner loop. Approximate tie-ins: establish

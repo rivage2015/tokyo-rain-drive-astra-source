@@ -1,14 +1,14 @@
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
-import {world} from './world.js?v=ghost73';
-import {createState,attach} from './game.js?v=brisk76';
+import {world} from './world.js?v=ramp78';
+import {createState,attach} from './game.js?v=ramp78';
 import {place} from './routes.js';
 import {planRoute} from './routing.js';
 import {drawMap,mapPoint} from './map.js';
-import {expressMap,nextSection} from './c1-map.js';
+import {expressMap,nextSection} from './c1-map.js?v=ramp78';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
-import {setTourRoad,branchStart,branchEnd,shibaTour,shibaLanding,entryLength} from './c1-path.js';
+import {setTourRoad,branchStart,branchEnd,shibaTour,shibaLanding,entryLength} from './c1-path.js?v=ramp78';
 
 import {shibuyaGuide} from './shibuya-guide.js?v=89';
 import {modernShibuyaGuide} from './modern-guide.js?v=77';

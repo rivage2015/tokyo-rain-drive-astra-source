@@ -1,3 +1,4 @@
+import {exitLink} from './shibuya/ramp-link.js?v=78';
 import {pcGuide} from './road-guide.js'
 import {northInk} from './north-lines.js?v=33-road1'
 import {stores,storefrontIndex,paintStore} from './storefront.js';
@@ -82,6 +83,7 @@ function texture(t){
 const vtx=()=>({x:0,y:0,z:0,u:0,v:0,px:0,py:0,iz:0,r:0,g:0,b:0});
 export function makeTokyoSoft(canvas,net){
  const lens=driveLens(),suspend=bodyMotion();
+ const expressLink=exitLink(true);expressLink.updateMatrixWorld(true);
  let tilt;
  const ctx=canvas.getContext('2d',{alpha:false}),cam=new T.PerspectiveCamera(59,1,.09,308);
  let w,h,cx,cy,f,rgba,im,depth,roadID,U,V;
@@ -1523,7 +1525,7 @@ export function makeTokyoSoft(canvas,net){
   cachedPortrait=null;depth.fill(0);roadID.fill(0);
   scenery(c);backdrop(s.streetWalk?-cam.rotation.y:angle,s);scene(s);others(s);eveningCity.paint(o=>draw(o,cam));
   for(const pt of halos)halo(...pt);
-  streets(s,signal);moatLight();stationReflection(s);if(slabBottom>=0)clearGranite();if(!s.sight)navigation(s);if(!s.sight||s.visit||s.streetWalk)hero(s,dt,angle,pitch,signal)
+  streets(s,signal);if(s.expressLanding&&Math.hypot(c.x-4220.9,c.z-524.55)<180)expressLink.traverseVisible(o=>{if(o.isMesh)draw(o,cam)});moatLight();stationReflection(s);if(slabBottom>=0)clearGranite();if(!s.sight)navigation(s);if(!s.sight||s.visit||s.streetWalk)hero(s,dt,angle,pitch,signal)
   if(level>0&&slow<2)lightsOnly();
   staticFrame=key;staticRoute=s.route;
   }

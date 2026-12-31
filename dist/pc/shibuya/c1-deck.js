@@ -1,11 +1,11 @@
 import {wetFilmGLSL} from './wet-contrast.js'
-import {towerWindow} from './c1-tower.js';
+import {towerWindow} from './c1-tower.js?v=ramp78';
 // Shuto expressway • all dimensions and road markings are in metres.
 // Recycle nine slots across both directions. No extra render targets.
-import {OPPOSITE,OPPOSITE_PORTAL,hasOpposite,splitDeck,leftScreen,section} from './c1-opposite.js';
-import {makeHeadlights,medianLight,roadLight} from './c1-headlights.js';
+import {OPPOSITE,OPPOSITE_PORTAL,hasOpposite,splitDeck,leftScreen,section} from './c1-opposite.js?v=ramp78';
+import {makeHeadlights,medianLight,roadLight} from './c1-headlights.js?v=ramp78';
 import * as T from './three.js';
-import {at,KASUMI_OPEN,CHIYODA_START,shibaTour,exitAt,cycle,cut,auxiliary,loopAt,laneSplit,branchStart,branchEnd} from './c1-path.js';
+import {at,KASUMI_OPEN,CHIYODA_START,shibaTour,exitAt,cycle,cut,auxiliary,loopAt,laneSplit,branchStart,branchEnd} from './c1-path.js?v=ramp78';
 
 const length=80, slots=9;
 function grainTexture(){

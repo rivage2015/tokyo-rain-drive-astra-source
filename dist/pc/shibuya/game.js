@@ -31,8 +31,8 @@ import {slide} from './arcade-slide.js?v=sport65';
 import {beginMT,mtForce,finishMT} from './elise-mt.js';
 import {besidePlayer} from './summon.js?v=56';
 import {sights} from './sights.js';
-import {loopAt as motorwayPoint} from './c1-path.js';
-import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=ghost73';
+import {loopAt as motorwayPoint} from './c1-path.js?v=ramp78';
+import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=ramp78';
 import {createAuto,trafficSignal} from './autodrive.js?v=sport65';
 import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=brisk76';
 import {createGlide,parkingSpace} from './glide.js';
@@ -203,9 +203,11 @@ export function attach(s,fx,notice,planRoute){
  }
  function express(auto,rolling=0,atDistance=0){
    const view=s.view,manual=s.freeSteering&&!auto;
-   reset();startExpress(s,auto,atDistance);if(rolling>0)s.view=view;
+   const moving=rolling>0&&!atDistance&&!!s.car, camera={camA:s.camA,orbit:s.orbit,orbitLeft:s.orbitLeft,pitch:s.pitch};
+   reset();startExpress(s,auto,atDistance);
+   if(moving)Object.assign(s,camera,{view});
    if(manual)takeWheel(s);
-   s.car.speed=Math.max(0,(s.fokus?rolling:Math.min(rolling,s.highway.lanes[0].cars.find(c=>c.d>0)?.speed||26)));
+   s.car.speed=Math.max(0,(s.fokus||moving?rolling:Math.min(rolling,s.highway.lanes[0].cars.find(c=>c.d>0)?.speed||26)));
    if(!atDistance)notice(auto?'首都高　オートドライブで周回します':'首都高　アクセルで出発',2.1);
  }
  // This is a start command, not a toggle. It may replace another

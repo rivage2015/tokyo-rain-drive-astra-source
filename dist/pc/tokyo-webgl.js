@@ -1,3 +1,4 @@
+import {exitLink} from './shibuya/ramp-link.js?v=78';
 import {lampMist} from './lamp-mist.js?v=31'
 import {cutCamera,rampLens} from './hibiya-cut.js'
 import {shibaLens,shibaBed} from './shiba-underpass.js'
@@ -481,6 +482,7 @@ export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(traffi
   const renderer=new T.WebGLRenderer({canvas,context,precision:'highp',alpha:false,stencil:false});
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.12,960);
   scene.background=new T.Color(0x0a1226);
+  const expressLink=exitLink(true);expressLink.visible=false;scene.add(expressLink);
   scene.fog=new T.FogExp2(0x262d48,.005);
   const {dome,hemi,sun,rim}=nightSky(scene);
   const stationMirror=makeStationMirror(),wet=makeWetCity(),updateJunctions=junctionView(scene,net);
@@ -510,6 +512,7 @@ export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(traffi
     configured=-1;
   }
   function render(dt,s){
+    expressLink.visible=!!s.expressLanding&&Math.hypot(s.car.x-4220.9,s.car.z-524.55)<180;
     const level=clamp(s.qualityLevel??1,0,3)|0;
     if(level!==configured)configure(level);
     const paving=roads(s,dt),building=blocks(s,dt,paving||s.mapDue||wet.due(s,dt,level,scale));updateJunctions(s);

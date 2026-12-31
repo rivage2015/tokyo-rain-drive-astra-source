@@ -8,8 +8,8 @@ import {slide} from './arcade-slide.js?v=sport65';
 // Expressway traffic works in metres measured along the same centreline as
 // the road mesh. Distances remain unwrapped at the loop seam.
 import {expressTaxiKmh} from './taxi-speed.js';
-import {at,cycle,entryLength,loopLength,branchStart,branchEnd,tourRoad,shibaTour} from './c1-path.js';
-import {OPPOSITE,hasOpposite,opposingAt,section} from './c1-opposite.js';
+import {at,cycle,entryLength,loopLength,branchStart,branchEnd,tourRoad,shibaTour} from './c1-path.js?v=ramp78';
+import {OPPOSITE,hasOpposite,opposingAt,section} from './c1-opposite.js?v=ramp78';
 import {beginMT,mtForce,finishMT} from './elise-mt.js';
 import {sportAT,selectGear,driveForce} from './c1-at.js';
 
@@ -454,6 +454,15 @@ export function updateExpress(s,dt,u){
   h.yaw=damp(h.yaw,clamp(yaw,-.17,.17),sport?7.6:9,dt);
   c.steer=damp(c.steer,clamp(h.curve*6+(auto?rate*.22:steer)*.86,-1,1),8,dt);
   c.slip=damp(c.slip,s.drift?h.yaw*.66:0,9,dt);
+  // The exit becomes a single continuation lane. Narrow gradually,
+  // rather than snapping the vehicle from the passing lane at handoff.
+  if(tourRoad&&shibaTour&&h.d>branchEnd-100){
+    const u=clamp((h.d-(branchEnd-100))/100,0,1),f=u*u*(3-2*u);
+    const lo=-EDGE+(-LANE+EDGE)*f,hi=EDGE+(-LANE-EDGE)*f;
+    h.side=clamp(h.side,lo,hi);
+    if(auto)h.target=-LANE;
+    h.yaw*=1-f;
+  }
   position(s);
   if(h.change&&abs(h.change.lane-h.side)<.075&&abs(h.lateral)<.16)h.change=null;
   if(auto)setSignal(c,h.change?.side||rampSignal(c),s.clock);

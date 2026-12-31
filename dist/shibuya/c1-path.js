@@ -1,4 +1,6 @@
 import {leftLane} from './taxi-lane.js'
+// Measured local street grade at the shared Shibuya entrance.
+const entranceHeight=33.365015, entranceGrade=.044;
 // Clockwise Tokyo C1, metre coordinates about 35.6596 N 139.6985 E.
 // OSM-derived C1 corridor (ODbL, see tokyo-data.html) and the local
 // PLATEAU 2025 viaduct. Bypass the polygon extensions around the Budokan
@@ -145,9 +147,16 @@ export function loopAt(d,lane=0,shiba=shibaTour){
   const span=shiba&&d>=16670&&d<17900
   const j=indexAt(profile,span?16670:d),m=profile[j],n=profile[j+(span?2:1)]
   const h=n[0]-m[0],t=Math.max(0,(d-m[0])/h)
+  // Meet the surface lane at its measured height and grade; then
+  // ease into the existing viaduct profile over the first 120 m.
+  let y=mix(m[1],n[1],smooth(t)),grade=(n[1]-m[1])*30*t*t*(1-t)*(1-t)/h;
+  if(d<0){y=entranceHeight+entranceGrade*d;grade=entranceGrade}
+  else if(d<120){const u=d/120,v=1-u,offset=entranceHeight-profile[0][1];
+    y+=offset*v*v*(1+2*u)+entranceGrade*d*v*v;
+    grade+=offset*6*u*(u-1)/120+entranceGrade*v*(1-3*u)}
   return {x:mix(p[0],q[0],b)+p[4]*c+q[4]*e+lane*right+back*dx,
-    y:mix(m[1],n[1],smooth(t)),z:mix(p[1],q[1],b)+p[5]*c+q[5]*e+lane*dx-back*right,
-    a,grade:(n[1]-m[1])*30*t*t*(1-t)*(1-t)/h,curve,
+    y,z:mix(p[1],q[1],b)+p[5]*c+q[5]*e+lane*dx-back*right,
+    a,grade,curve,
     tunnel:tunnels.some(([begin,end])=>d>=begin&&d<end),name:labels[indexAt(labels,d)][1]}
 }
 
@@ -199,14 +208,15 @@ function makeExit(shiba){
   for(let d=start;d<=end;d+=step){
     const p=loopAt(d,laneSplit(d,shiba),shiba)
     const [x,z]=d<bend?[p.x,p.z]:rounded[(d-bend)/step]
-    const y=mix(p.y,shiba?4.767289400100709:4.07,smooth(Math.max(0,Math.min(1,(d-start-120)/(shiba?380:310)))))
-    points.push({x,z,y})
+    const y=mix(p.y,shiba?4.767289400100709:4.07,smooth(Math.max(0,Math.min(1,(d-start-120)/(shiba?720:310)))))
+    const tail=shiba?Math.max(0,1-(end-d)/40):0;
+    points.push({x,z,y:y-.006282877*(end-d)*tail*tail})
   }
   const first=loopAt(start)
   for(let i=0;i<points.length;i++){
     const p=points[i],l=points[i-1],r=points[i+1]
     p.a=!l?first.a:!r?angle:turn+Math.atan2(r.x-l.x,l.z-r.z)
-    p.grade=!l?first.grade:!r?0:(r.y-l.y)/(step*2)
+    p.grade=!l?first.grade:!r?(shiba?.006282877:0):(r.y-l.y)/(step*2)
   }
   for(let i=0;i<points.length;i++)points[i].curve=!i?first.curve:
     i===points.length-1?0:(points[i+1].a-points[i-1].a)/(step*2)

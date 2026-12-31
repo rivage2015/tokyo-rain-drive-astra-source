@@ -2,7 +2,7 @@
 // to the tangent at each open section. Keep the western bank clear of the
 // carriageway and the eastern bank clear of the moat on the second bend.
 import * as T from './three.js';
-import {loopAt,cycle,KASUMI_OPEN,CHIYODA_START} from './c1-path.js';
+import {loopAt,cycle,KASUMI_OPEN,CHIYODA_START} from './c1-path.js?v=ramp78';
 import {glazing} from './garden-night.js';
 
 const {min,max,abs,sin,cos,round,ceil,exp}=Math;

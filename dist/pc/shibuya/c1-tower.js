@@ -2,7 +2,7 @@ import {lattice} from './shiba-steel.js?v=109'
 // World axes and origin match the city map. This landmark belongs to the
 // skyline, not a piece of road mesh. Its bearing must survive the lap seam.
 import * as T from './three.js';
-import {at,entryLength,loopLength,shibaTour,branchEnd} from './c1-path.js';
+import {at,entryLength,loopLength,shibaTour,branchEnd} from './c1-path.js?v=ramp78';
 const {cos,sin,abs,hypot,min,max,atan2,PI}=Math;
 export const towerSite={x:4247,z:113,y:18,height:333};
 const {x:X,z:Z,y:Y,height:H}=towerSite;

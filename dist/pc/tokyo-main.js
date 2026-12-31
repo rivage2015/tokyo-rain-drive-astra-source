@@ -85,7 +85,7 @@ export async function boot(){
  const canvas=$('scene'),attr={alpha:false,antialias:true,powerPreference:'high-performance',stencil:false};
  const gl=canvas.getContext('webgl2',attr)||canvas.getContext('webgl',attr);
  const [data,lib]=await Promise.all([fetch('./inner.bin?v=363').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),
-   gl?import('./tokyo-webgl.js?v=ped65'):import('./tokyo-soft.js?v=ped65'),prepareRoads()]);
+   gl?import('./tokyo-webgl.js?v=ramp78'):import('./tokyo-soft.js?v=ramp78'),prepareRoads()]);
  const net=network(data);
  let c={kind:2,color:0x103b40,x:0,z:0,y:0,grade:0,a:0,speed:0,slip:0,door:0,steer:0};
  const passenger=passengerView($('hud'),()=>{lastMap=-1});
@@ -351,7 +351,7 @@ export async function boot(){
    pendingVisit=false;onFoot?.close();quitGuide();release();setFokus(s,false);
    if(west)bindWorld(null);expressRide=false;
    titleButton.hidden=true;cockpit({active:false});
-   s.view=0;wasAuto=false;
+   s.view=0;wasAuto=false;s.expressLanding=false;
    show('routes');$('depart').focus({preventScroll:true});
    if(natural){
      returnVeil=veil
@@ -368,7 +368,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=modern77'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=ramp78'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -385,11 +385,12 @@ export async function boot(){
  function enterTower(){
    const next=fixedRide(courses[1]),prev=s,rolling=c.speed;
    const selected=prev.fokus,cache=prev.fokusCache;
+   const auto=prev.autoDrive,view=prev.view,camA=prev.camA,orbit=prev.orbit,orbitLeft=prev.orbitLeft,pitch=prev.pitch,free=prev.freeSteering;
    west.controller.endRoute();bindWorld(null);
    s.clock=prev.clock;s.fokus=selected;s.fokusCache=cache;s.fokusTransmission=prev.fokusTransmission;s.towerGearCap=prev.towerGearCap;s.sportBox=null;prev.fokus=null;
-   s.traffic=[];s.taxi=true;s.hurry=prev.hurry;s.view=0;s.freeSteering=false;s.orbit=s.orbitLeft=s.pitch=lift=0;
-   if(!drive.spawn(...next.origin)||!drive.navigate(next.path,true,true)){quitGuide();expressRide=false;show('routes');$('startError').hidden=false;return}
-   c.speed=Math.min(selected?14:9,Math.max(0,rolling));s.camA=c.a;s.stroll=true;s.nightRun=true;wasAuto=true;trip=next;
+   s.traffic=[];s.taxi=true;s.hurry=prev.hurry;s.expressLanding=true;lift=0;
+   if(!drive.spawn(...next.origin)||!drive.navigate(next.path,auto,true)){quitGuide();expressRide=false;show('routes');$('startError').hidden=false;return}
+   c.speed=Math.max(0,rolling);Object.assign(s,{view,camA,orbit,orbitLeft,pitch,freeSteering:free});s.stroll=true;s.nightRun=true;wasAuto=auto;trip=next;
    s.scenicSpeed=null;lastMap=-1;
    if(!narration)tourVoice(westLanding,8);else trip.landingCue=true;
  }
@@ -399,7 +400,7 @@ export async function boot(){
    try{
     const [stage,carModule]=await Promise.all([import('./tower-transfer.js?v=original63b'),import('./fokus/index.js?v=liora64')]);towerStageModule=stage;
     const next=fixedRide(courses.find(def=>def.tower));s.fokusCache??=carModule.createFokus();
-    s.traffic=[];s.view=0;s.freeSteering=false;s.orbit=s.orbitLeft=s.pitch=lift=0;s.clock=0;noteEnd=-1;
+    s.traffic=[];s.view=0;s.freeSteering=false;s.expressLanding=false;s.orbit=s.orbitLeft=s.pitch=lift=0;s.clock=0;noteEnd=-1;
     if(!drive.spawn(...next.origin)||!drive.navigate(next.path,true,false))throw Error('Tower route could not start');
     s.towerRun=true;s.nightRun=true;s.stroll=true;s.reduce=reduced.matches;s.changeTime=0;s.hotelExit=false;s.towerScene=stage.transferScene;s.towerCamera=stage.stationShot;
     towerGear.reset();towerMapBefore=!passenger.mapHidden;passenger.setMap(true);
@@ -415,7 +416,7 @@ export async function boot(){
    if(place?.route==='shibuya')return startWest();
    unlock();release();quitGuide();setFokus(s,false);if(west)bindWorld(null);expressRide=false;titleButton.hidden=true;
    const next=fixedRide(courses[0]);
-   s.traffic=[];s.view=0;s.freeSteering=false;
+   s.traffic=[];s.view=0;s.freeSteering=false;s.expressLanding=false;
    s.orbit=s.orbitLeft=s.pitch=lift=0;noteEnd=-1;
    if(!drive.spawn(...(place?.origin||next.origin))||!drive.navigate(next.path,true,true)){
      show('routes');$('startError').hidden=false;return

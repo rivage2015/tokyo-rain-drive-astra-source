@@ -2,11 +2,11 @@ import {paintSkyline,W,H} from './c1-skyline.js?v=340';
 // C1 at night. Scenery is built in short, deterministic sections of chainage.
 // Roadside architecture is illustrative and does not enter the driving surface.
 import * as T from './three.js';
-import {makeTower,towerWindow,roofLimit} from './c1-tower.js';
-import {prepareBudokan,budokanClearing} from './c1-budokan.js';
-import {prepareKasumi,kasumiClearing} from './c1-kasumi.js';
-import {at,exitAt,loopAt,tourRoad,branchStart,GINZA_START,GINZA_END,SHIBA_START,SHIBA_END,KASUMI_OPEN,CHIYODA_START,entryLength,loopLength} from './c1-path.js';
-import {OPPOSITE,hasOpposite} from './c1-opposite.js';
+import {makeTower,towerWindow,roofLimit} from './c1-tower.js?v=ramp78';
+import {prepareBudokan,budokanClearing} from './c1-budokan.js?v=ramp78';
+import {prepareKasumi,kasumiClearing} from './c1-kasumi.js?v=ramp78';
+import {at,exitAt,loopAt,tourRoad,branchStart,GINZA_START,GINZA_END,SHIBA_START,SHIBA_END,KASUMI_OPEN,CHIYODA_START,entryLength,loopLength} from './c1-path.js?v=ramp78';
+import {OPPOSITE,hasOpposite} from './c1-opposite.js?v=ramp78';
 const {sin,cos,abs,max,min,floor,ceil,hypot,PI}=Math;
 const seed=n=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
 const point=(p,l=0,d=0)=>[p.x+cos(p.a)*l+sin(p.a)*d,p.z+sin(p.a)*l-cos(p.a)*d];

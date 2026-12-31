@@ -1,5 +1,5 @@
 import * as T from './three.js';
-import {at,tourRoad,shibaTour,branchStart,GINZA_START,SHIBA_START,SHIBA_END,entryLength,loopLength,sections} from './c1-path.js';
+import {at,tourRoad,shibaTour,branchStart,GINZA_START,SHIBA_START,SHIBA_END,entryLength,loopLength,sections} from './c1-path.js?v=ramp78';
 
 // Free driving keeps the continuous loop. Each itinerary has its own ramp signs.
 const W=1024,H=224;

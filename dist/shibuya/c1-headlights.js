@@ -3,8 +3,8 @@ import {ghostOpacity} from './traffic-ghost.js?v=73';
 // Keep the four nearest pairs for shading. More distant lenses are drawn
 // together in a single depth-tested batch, without a render target per car.
 import * as T from './three.js';
-import {tourRoad} from './c1-path.js';
-import {OPPOSITE_PORTAL} from './c1-opposite.js';
+import {tourRoad} from './c1-path.js?v=ramp78';
+import {OPPOSITE_PORTAL} from './c1-opposite.js?v=ramp78';
 
 const pairs=4,capacity=20;
 const nose=[2.296,2.016,2.29,2.30], height=[.606,.656,.640,.776];

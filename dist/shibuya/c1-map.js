@@ -1,5 +1,5 @@
 // One alignment feeds both maps, the vehicles, signs and the road mesh.
-import {at,loopAt,tourRoad,shibaTour,branchStart,branchEnd,GINZA_START,GINZA_END,SHIBA_START,SHIBA_END,sections,entryLength,loopLength} from './c1-path.js';
+import {at,loopAt,tourRoad,shibaTour,branchStart,branchEnd,GINZA_START,GINZA_END,SHIBA_START,SHIBA_END,sections,entryLength,loopLength} from './c1-path.js?v=ramp78';
 const end=entryLength+loopLength;
 const plan=Array.from({length:end/20+1},(_,i)=>({...loopAt(i*20),d:i*20}));
 const marks=sections.slice(0,-1).map(p=>({...loopAt(p.d),...p}));
