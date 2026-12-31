@@ -29,7 +29,7 @@ import {taxiLimitKmh} from './taxi-speed.js';
 import {fixedRide} from './course-book.js';
 import {courses} from './tokyo-tour.js';
 import {makeSound} from './sound.js?v=fokus389';
-import {decodeClip,prepareGuide} from './akari-voice.js?v=d92c0688';
+import {decodeClip,prepareGuide} from './akari-voice.js?v=toyoko66';
 import {musicControls} from './soundtrack.js?v=grand1';
 import {makePad} from './controller.js';
 import {makeCockpit} from './cockpit.js';

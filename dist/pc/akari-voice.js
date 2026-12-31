@@ -27,7 +27,7 @@ function cached(cache,id,limit,read){
 async function compressed(line){
  const tower=towerAudio.get(line);if(tower){const [id,start,end]=tower.clip;return (await cached(bundles,'tower-'+id+'.bin?v=port1',nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete tower voice pack');return b})).slice(start,end)}
  const western=shibuyaAudio.get(line);
- if(western){const [id,start,end]=western.clip;return (await cached(bundles,'shibuya-'+id+'.bin?v=port1',nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete Shibuya voice pack');return b})).slice(start,end)}
+ if(western){const [id,start,end]=western.clip;return (await cached(bundles,'shibuya-'+id+'.bin?v=toyoko66',nightVersions.length,async r=>{const b=await r.arrayBuffer();if(b.byteLength<end)throw Error('Incomplete Shibuya voice pack');return b})).slice(start,end)}
  const take=nightAudio.get(line);
  if(!take)throw Error('Unknown night tour cue');
  const [id,start,end]=take.clip;
