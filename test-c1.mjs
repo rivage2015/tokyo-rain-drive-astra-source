@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {setTourRoad,loopLength,entryLength,at} from './dist/shibuya/c1-path.js?v=ramp78';
-import {createState,attach} from './dist/shibuya/game.js?v=fade83';
+import {createState,attach} from './dist/shibuya/game.js?v=c1left87';
 const state=createState();
 const ctl=attach(state,()=>{},()=>{},()=>null);
 state.fokus={};state.taxi=false;state.virtualC1=true;state.rain=true;

@@ -397,7 +397,7 @@ export async function boot(){
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    try{
-     const [mod,carModule]=await Promise.all([import('./shibuya/night-west.js?v=c1test3'),import('./fokus/index.js?v=liora84')]);
+     const [mod,carModule]=await Promise.all([import('./shibuya/night-west.js?v=c1left87'),import('./fokus/index.js?v=liora84')]);
      const previous=s;westWorld??=mod.westDrive(approach,notify);
      const fokus=previous.fokusCache??carModule.createFokus();
      const fx=entry.searchParams.get('c1fx')==='old'?0:entry.searchParams.get('c1fx')==='road'?1:2;
@@ -417,7 +417,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=c1test3'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=c1left87'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');

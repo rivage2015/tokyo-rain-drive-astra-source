@@ -32,7 +32,7 @@ import {beginMT,mtForce,finishMT} from './elise-mt.js';
 import {besidePlayer} from './summon.js?v=56';
 import {sights} from './sights.js';
 import {loopAt as motorwayPoint} from './c1-path.js?v=ramp78';
-import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=fade83';
+import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=c1left87';
 import {createAuto,trafficSignal} from './autodrive.js?v=sport65';
 import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=brisk76';
 import {createGlide,parkingSpace} from './glide.js';

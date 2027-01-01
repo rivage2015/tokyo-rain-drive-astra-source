@@ -378,6 +378,7 @@ export function updateExpress(s,dt,u){
   const mt=s.fokus?s.fokusTransmission:beginMT(s,dt,pedal),transmission=mt||h.at,grade=h.grade;
   // Read the same upcoming bend that sets the pilot's braking target.
   const taxi=s.taxi&&!s.fokus,soft=taxi?comfort(s):0,sport=!!s.fokus||!s.taxi&&c.kind===4&&h.emptyRoad;
+  if(auto&&s.virtualC1){h.target=-LANE;h.change=null;}
   const planned=auto?cruise(h,v,dt,taxi,soft,sport,tyres(s)):v;
   const approaching=auto&&h.bend>10&&h.cruise<v-.45&&h.accel<-.65;
   selectGear(h.at,v,grade,dt,taxi,approaching||(!taxi&&!auto&&pedal<0),auto?clamp((h.cruise-v)*.75+grade*3,0,1):max(0,pedal));
@@ -388,7 +389,11 @@ export function updateExpress(s,dt,u){
     // Keep the same car-following envelope. The driver opens the throttle
     // on a climb even when cruising at a constant speed.
     transmission.throttle=clamp(((next-v)/dt+grade*9.81+.5)/max(1,thrust+.5),0,1);
-    if(sport&&!tourRoad){
+    if(s.virtualC1){
+      // Dedicated free drive: stay in the left lane, not a racing apex line.
+      // A manual takeover can still steer across the whole simulated road.
+      rate=clamp((-LANE-h.side)*1.7,-1.82,1.82);
+    }else if(sport&&!tourRoad){
       // Offset the apex toward the inside, opening the entry before
       // the next bend. Smooth the target even at short curve joins.
       const curvature=d=>at(h.d+d).curve
