@@ -17,7 +17,7 @@ export function makeTamagawaGuardrail(){
  // Distinct rail on either side of the gap. Leave real road junction openings.
  for(let x=-608;x<395;x+=2.8){
    const A=rowAt(x),B=rowAt(x+2.8);
-   if(joinAt(x)<.97||joinAt(x+2.8)<.97||A[2]<65)continue;
+   if(joinAt(x)<.97||joinAt(x+2.8)<.97||A[2]<65||A[5]-A[4]<.85||B[5]-B[4]<.85)continue;
    for(const k of [4,5]){
     const a=A[k]+(k===4?.22:-.22),b=B[k]+(k===4?.22:-.22);
     const [px,pz]=pointAt(x,a);if(isBuilding(px,pz))continue;

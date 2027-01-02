@@ -37,8 +37,23 @@ export const controls=[
 ];
 // Only known intersections can open the curb. Old raster is retained across
 // the narrow connection itself, not used as arbitrary roadway width.
-export const junctions=[[216,7,1],[-105,6,1],[-330,7,1],[-480,7,1],[-762,18,2]];
+export const junctions=[[216,7,1],[-105,6,1],[-330,7,1],[-480,7,1],[-800,11,1],[-763,13,2]];
 const min=Math.min,max=Math.max,abs=Math.abs,clamp=v=>max(0,min(1,v)),sm=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
+// Fixed local section survey of the existing surface NPC bypass (not real-world measurements).
+// X, inner edge of the eastbound through lane. Keep outer kerbs fixed.
+export const shinsenInner=[[-870,3.3],[-785,3.3],[-740,3.3],[-720,3.25],
+ [-710,2.9],[-700,2.0],[-690,1.25],[-680,.55],[-670,.4],[-660,.65],
+ [-650,.8],[-640,.85],[-630,.8],[-620,.7],[-610,.55],[-600,.3],
+ [-590,-.05],[-580,-.4],[-570,-.75],[-560,-1.25],[-550,-1.75],
+ [-540,-2.3],[-530,-2.8],[-520,-3.3],[-510,-3.6],[-500,-2.9],
+ [-490,-.7],[-480,1.1],[-470,1.1]];
+function shinsenAt(x,I,J){
+ if(x< -870||x> -470)return [I,J];
+ let k=0;while(k<shinsenInner.length-2&&x>shinsenInner[k+1][0])k++;
+ const A=shinsenInner[k],B=shinsenInner[k+1],t=sm((x-A[0])/(B[0]-A[0]));
+ const j=min(J,mix(A[1],B[1],t));
+ return [min(I,j-.13),j];
+}
 export function section(d){
  let i=0;while(i<controls.length-2&&d>controls[i+1][0])i++;
  const A=controls[i],B=controls[i+1],t=sm((d-A[0])/(B[0]-A[0]));
@@ -54,11 +69,12 @@ for(let x=lo;x<=hi;x++){
   let a=0,b=route.length-1;while(b-a>1){let i=(a+b)>>1;if(route[i].x>x)a=i;else b=i}
   const A=route[a],B=route[b],u=(x-A.x)/(B.x-A.x);const pd=mix(A.d,B.d,u);p={...sample(route,pd),d:pd};
  }
- const V=section(p.d),i=x-lo,inner=V[1],left=inner-V[2],eInner=V[3],right=eInner+V[4];
- rows.push([p.z,p.a,p.d,left,inner,eInner,right,V[5],V[6]]);
+ const V=section(p.d),i=x-lo,left=V[1]-V[2],right=V[3]+V[4];
+ const [inner,eInner]=shinsenAt(x,V[1],V[3]);
+ rows.push([p.z,p.a,p.d,left,inner,eInner,right,V[5],V[6],V[1],V[3]]);
  tamagawaPixels.set([p.z,p.a,p.d,left],i*4);
  tamagawaPixels.set([inner,eInner,right,V[5]],(N+i)*4);
- tamagawaPixels.set([V[6],0,0,0],(N*2+i)*4);
+ tamagawaPixels.set([V[6],V[1],V[3],0],(N*2+i)*4);
 }
 export function rowAt(x){
  const v=max(0,min(N-1.000001,x-lo)),i=Math.floor(v),u=v-i;
@@ -77,23 +93,33 @@ function smax(a,b,k){return -smin(-a,-b,k)}
 export function tamagawaAt(x,z,old){
  out.edge=old;out.gate=out.median=out.red=0;out.white=out.yellow=-1;
  if(!enabled||x<=lo||x>=hi||z<110||z>865)return out;
- const [c,a,d,L,I,J,R,redL,redR]=rowAt(x),b=(z-c)*Math.sin(a),s=d-(z-c)*Math.cos(a);
+ const [c,a,d,L,I,J,R,redL,redR,oldI,oldJ]=rowAt(x),b=(z-c)*Math.sin(a),s=d-(z-c)*Math.cos(a);
  const g=sm((x-lo)/40)*sm((413-x)/16)*sm((b+48)/7)*sm((38-b)/7)*sm((z-145-20*sm((x-390)/15))/12);
  if(g<.001)return out;
  const j=joinAt(x),e=min(b-L,R-b);
  // Actual side streets remain open, but only within their finite intersection.
  // No more wholesale restoration of the old oversized road polygon.
- let branch=-100;for(const [at,w,kind] of junctions){if(at===-105||kind!==1)continue;const t=w-abs(x-at);branch=max(branch,smin(smin(t,old,2.4),3-max(L-b,b-R),1.5))}
+ let branch=-100;for(const [at,w,kind] of junctions){if(at===-105||kind!==1)continue;const t=w-abs(x-at);branch=max(branch,at===-800?smin(t,old,3):smin(smin(t,old,2.4),3-max(L-b,b-R),1.5))}
  const road=smax(e,branch,4.8);
  out.edge=mix(old,road,g);out.gate=g;
  const dash=2.0-abs(((s%9)+9)%9-4.5),broken=v=>min(.085-abs(v),dash);
  const bay=max(1-sm((d-45)/80),sm((d-725)/80));
  const eastBay=sm((d-1090)/80)*sm((1290-d)/30);
- let white=max(broken(b-(I-3.25)),mix(broken(b-(I-6.5)),band(b-(I-6.5),.086),bay),mix(broken(b-(J+3.25)),band(b-(J+3.25),.085),eastBay),broken(b-(J+6.5)),band(b-I,.081),band(b-J,.081));
+ const split=sm((I-L-7.2)/1.6);
+ const westLane=max(min(broken(b-(I-3.25)),(split*2-1)*.085),mix(broken(b-(L+3.25)),band(b-(L+3.25),.086),bay));
+ const eastLane=max(mix(broken(b-(J+3.25)),band(b-(J+3.25),.085),eastBay),broken(b-mix(J+6.5,R-3.25,sm((oldJ-J)/.8))));
+ let white=max(westLane,eastLane,band(b-I,.081),band(b-J,.081));
  // Outer shoulders remain equal-width continuous strips except side-street openings.
  const lineJ=max(j,sm((17-abs(x+105))/8));white=min(white,(lineJ*2-1)*.09);
- const hatch=max(sm((d+48)/15)*sm((65-d)/20),sm((d-1190)/15)*sm((1277-d)/20)),h=min(b-I,J-b);
+ const hatch=sm((d+48)/15)*sm((65-d)/20),h=min(b-I,J-b);
  out.white=max(white,min(band(e-.49,.073),(lineJ*2-1)*.09),min(h-.12,band(((s+b-I)%3.6+3.6)%3.6-1.8,.10),(hatch*2-1)*.09));out.yellow=-1;
+ // Short broken turning guide in the reserved gap, not a continuous centreline.
+ // The arc stops before the through lanes so the cross traffic remains readable.
+ if(x>-777&&x< -752&&z>722&&z<750){
+  const dx=x+762,dz=z-736.25,a=Math.atan2(-dz,-dx),r=Math.hypot(dx,dz),along=(a+1.90922)*9.0;
+  const u=min(a+1.90922-.27,1.23237-a-.27);
+  if(u>0)out.white=max(out.white,min(.075-abs(r-9.0),.65-abs(((along%2.6)+2.6)%2.6-1.3),u*9.0));
+ }
  out.median=sm((b-I)/.18)*sm((J-b)/.18)*j*g;
  out.red=g*j*max(redL*sm((b-L-.2)/.2)*sm((L+3.15-b)/.25),redR*mix(sm((b-I+3.15)/.25)*sm((I-b-.2)/.2),sm((b-R+3.15)/.25)*sm((R-b-.2)/.2),sm((d-1090)/80)));
  return out;
@@ -105,7 +131,7 @@ struct Tamagawa {float edge;float gate;float white;float median;float red;};
 float ts(float v){return smoothstep(0.,1.,v);}
 vec4 tRow(float i,float row){return texture2D(tamagawaProfile,vec2((i+.5)/1296.,(row+.5)/3.));}
 float tBand(float v,float w,float aa){return 1.-smoothstep(w-aa,w+aa,abs(v));}
-float tJoin(float x){return ts((abs(x-216.)-7.)/6.)*ts((abs(x+105.)-6.)/6.)*ts((abs(x+330.)-7.)/6.)*ts((abs(x+480.)-7.)/6.)*ts((abs(x+762.)-18.)/6.);}
+float tJoin(float x){return ts((abs(x-216.)-7.)/6.)*ts((abs(x+105.)-6.)/6.)*ts((abs(x+330.)-7.)/6.)*ts((abs(x+480.)-7.)/6.)*ts((abs(x+800.)-11.)/6.)*ts((abs(x+763.)-13.)/6.);}
 float tSmin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float tSmax(float a,float b,float k){return -tSmin(-a,-b,k);}
 Tamagawa tamagawaAt(vec2 q,float old,float aa){
@@ -118,16 +144,21 @@ Tamagawa tamagawaAt(vec2 q,float old,float aa){
  if(g<.001)return r;
  float L=P.w,I=B.x,J=B.y,R=B.z,e=min(b-L,R-b),j=tJoin(q.x);
  float branch=max(tSmin(7.-abs(q.x-216.),old,2.4),max(tSmin(7.-abs(q.x+330.),old,2.4),tSmin(7.-abs(q.x+480.),old,2.4)));
- branch=tSmin(branch,3.-max(L-b,b-R),1.5);
+ branch=max(tSmin(branch,3.-max(L-b,b-R),1.5),tSmin(11.-abs(q.x+800.),old,3.));
  r.edge=mix(old,tSmax(e,branch,4.8),g);r.gate=g;
  float dash=1.-smoothstep(1.8,2.2,abs(mod(s,9.)-4.5));
- float div=min(abs(b-I+3.25),abs(b-J-6.5));
+ float div=abs(b-mix(J+6.5,R-3.25,ts((C.z-J)/.8)));
  float eastBay=ts((P.z-1090.)/80.)*ts((1290.-P.z)/30.);
  float eastLine=tBand(b-J-3.25,.085,aa)*mix(dash,1.,eastBay);
  float bay=max(1.-ts((P.z-45.)/80.),ts((P.z-725.)/80.));
- float outer=tBand(b-I+6.5,.085,aa)*mix(dash,1.,bay);
- float hatch=max(ts((P.z+48.)/15.)*ts((65.-P.z)/20.),ts((P.z-1190.)/15.)*ts((1277.-P.z)/20.))*ts((b-I-.12)/.12)*ts((J-b-.12)/.12);
+ float outer=max(tBand(b-I+3.25,.085,aa)*dash*ts((I-L-7.2)/1.6),tBand(b-L-3.25,.085,aa)*mix(dash,1.,bay));
+ float hatch=ts((P.z+48.)/15.)*ts((65.-P.z)/20.)*ts((b-I-.12)/.12)*ts((J-b-.12)/.12);
  r.white=max(max(max(max(tBand(div,.085,aa)*dash,eastLine),outer),max(tBand(b-I,.081,aa),tBand(b-J,.081,aa))),max(tBand(e-.49,.073,aa),hatch*tBand(mod(s+b-I,3.6)-1.8,.10,aa)))*max(j,ts((17.-abs(q.x+105.))/8.));
+ if(q.x> -777.&&q.x< -752.&&q.y>722.&&q.y<750.){
+  vec2 v=q-vec2(-762.,736.25);float a=atan(-v.y,-v.x),along=(a+1.90922)*9.;
+  float u=min(a+1.90922-.27,1.23237-a-.27);
+  r.white=max(r.white,tBand(length(v)-9.,.075,aa)*(1.-smoothstep(.65-aa,.65+aa,abs(mod(along,2.6)-1.3)))*smoothstep(0.,.08,u));
+ }
  r.median=ts((b-I)/.18)*ts((J-b)/.18)*j*g;
  r.red=g*j*max(B.w*ts((b-L-.2)/.2)*ts((L+3.15-b)/.25),C.x*mix(ts((b-I+3.15)/.25)*ts((I-b-.2)/.2),ts((b-R+3.15)/.25)*ts((R-b-.2)/.2),ts((P.z-1090.)/80.)));
  return r;

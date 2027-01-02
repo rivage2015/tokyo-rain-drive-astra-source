@@ -283,8 +283,13 @@
       1
     ],
     [
-      -762,
-      18,
+      -800,
+      11,
+      1
+    ],
+    [
+      -763,
+      13,
       2
     ]
   ],
@@ -323,8 +328,157 @@
       "remainingM": 48,
       "date": "2025-03",
       "source": "prior Shinsen approach visual check; game references only"
+    },
+    {
+      "name": "首都高 渋谷出入口案内",
+      "source": "https://www.shutoko.jp/driving/route/entrance-exit/shibuya/",
+      "notes": "Entrance identification only."
+    },
+    {
+      "name": "大橋JCT付近 玉川通り",
+      "date": "2025-03",
+      "heading": 248,
+      "pano": "https://www.google.com/maps/@35.6530693,139.690076,30a,90y,248h,90t/data=!3m5!1e1!3m3!1sz6UsCuEIZFdtiMp4uZXJbQ!2e0!7i16384",
+      "notes": "Street View visually reviewed: red left-side lane, median guardrails and consistent lane widths. Exact game U-turn not corroborated; route remains fictional."
+    },
+    {
+      "name": "大橋JCT付近 玉川通り",
+      "date": "2025-03",
+      "heading": 68,
+      "pano": "https://www.google.com/maps/@35.6530693,139.690076,30a,90y,68h,90t/data=!3m5!1e1!3m3!1sz6UsCuEIZFdtiMp4uZXJbQ!2e0!7i16384",
+      "notes": "Street View visually reviewed: red left-side lane, median guardrails and consistent lane widths. Exact game U-turn not corroborated; route remains fictional."
     }
   ],
-  "notes": "Existing accepted game profile retained through d1018; western continuation follows immutable guide[6] and both taxi traversals. All widths are gameplay estimates. Side street joins rounded via smooth signed-distance union, U-turn has no median/marking, no lane geometry or ramp mesh changes.",
-  "revision": "v98-surface-continuation"
+  "notes": "Existing accepted game profile retained through d1018; western continuation follows immutable guide[6] and both taxi traversals. All widths are gameplay estimates. Side street joins rounded via smooth signed-distance union, U-turn has no median/marking, no lane geometry or ramp mesh changes. v100: fixed local divider alignment to NPC bypass; original cross-street raster restored at Shinsen; U-turn opening shortened. Gameplay profile, not actual survey.",
+  "revision": "v100-shinsen-surface-lane",
+  "shinsenInner": [
+    [
+      -870,
+      3.3
+    ],
+    [
+      -785,
+      3.3
+    ],
+    [
+      -740,
+      3.3
+    ],
+    [
+      -720,
+      3.25
+    ],
+    [
+      -710,
+      2.9
+    ],
+    [
+      -700,
+      2.0
+    ],
+    [
+      -690,
+      1.25
+    ],
+    [
+      -680,
+      0.55
+    ],
+    [
+      -670,
+      0.4
+    ],
+    [
+      -660,
+      0.65
+    ],
+    [
+      -650,
+      0.8
+    ],
+    [
+      -640,
+      0.85
+    ],
+    [
+      -630,
+      0.8
+    ],
+    [
+      -620,
+      0.7
+    ],
+    [
+      -610,
+      0.55
+    ],
+    [
+      -600,
+      0.3
+    ],
+    [
+      -590,
+      -0.05
+    ],
+    [
+      -580,
+      -0.4
+    ],
+    [
+      -570,
+      -0.75
+    ],
+    [
+      -560,
+      -1.25
+    ],
+    [
+      -550,
+      -1.75
+    ],
+    [
+      -540,
+      -2.3
+    ],
+    [
+      -530,
+      -2.8
+    ],
+    [
+      -520,
+      -3.3
+    ],
+    [
+      -510,
+      -3.6
+    ],
+    [
+      -500,
+      -2.9
+    ],
+    [
+      -490,
+      -0.7
+    ],
+    [
+      -480,
+      1.1
+    ],
+    [
+      -470,
+      1.1
+    ]
+  ],
+  "turnGuide": {
+    "center": [
+      -762,
+      736.25
+    ],
+    "innerRadiusM": 9,
+    "startHeadingRad": -1.90922,
+    "endHeadingRad": 1.23237,
+    "dashM": 1.3,
+    "gapM": 1.3,
+    "status": "game-only pavement guide; not a surveyed marking"
+  }
 }
