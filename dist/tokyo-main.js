@@ -1,3 +1,5 @@
+import {boost,nitroView,claimCue,cueReady,unlockNitro,NITRO_LINE} from './shibuya/taxi-nitro.js';
+import {makeRewindPrompt,canRewind,REWIND_LINE,REWIND_LABEL} from './shibuya/highway-rewind.js';
 import {exitStatus,exitCopy} from './exit-guidance.js?v=exit90';
 import {atlasCopy} from './map-guidance.js?v=map89';
 import {guideFor} from './play-guide.js?v=72';
@@ -198,10 +200,27 @@ export async function boot(){
  function clearControls(){keys.clear();holds.clear();drag=null;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
  function release(){clearControls();pad.release(true)}
 
- const highwayInvite=makeHighwayInvite();
+ const highwayInvite=makeHighwayInvite(),rewindPrompt=makeRewindPrompt();
  const highwayOffer=bindHighwayInvite(highwayInvite,{menu:$('trayOpen'),settings:$('settings'),vehicle:$('settingsVehicle'),error:$('vehicleError'),navigation:$('settingsActions'),normalAnchor:$('settingsMap')});
  const inviteEligible=()=>!!(west&&s.highway&&s.taxi&&!s.fokus&&!switchingVehicle&&!pendingVisit&&!onFoot);
- function syncHighwayOffer(entering=false){highwayOffer.update(inviteEligible(),entering)}
+ function rewindEligible(){return !!(west&&canRewind(s)&&!switchingVehicle&&!pendingVisit&&!onFoot)}
+ function syncHighwayOffer(entering=false){
+   highwayOffer.update(inviteEligible(),entering);
+   const enabled=rewindEligible(),button=$('settingsRewind');
+   button.hidden=!enabled;button.disabled=!enabled;
+   button.querySelector('span').textContent=localeKey==='ja'?REWIND_LABEL:'Restart from Shibuya expressway entrance';
+   if(entering)rewindPrompt.open();
+   $('trayOpen').classList.toggle('highwayRewindAttention',enabled&&inviteEligible()&&rewindPrompt.attention());
+ }
+ function restartHighway(){
+   if(mode!=='settings'||!rewindEligible())return;
+   release();silenceNarrator();pausedLine=null;guide.reset();
+   if(!west.rewind())return;
+   rewindPrompt.used();highwayInvite.reset();c=s.car;
+   wasAuto=s.autoDrive;lastMap=-1;lift=0;noteEnd=-1;towerGear.tick(0);
+   show();draw(.016,{up:0,right:0,drift:false});
+ }
+ click('settingsRewind',restartHighway);
  let returnVeil=null
  function syncVehicleButton(){
    const button=$('settingsVehicle');
@@ -367,7 +386,7 @@ export async function boot(){
    quality.reset();scale=startingScale();resize();last=0;lastMap=-1;
  }
  function quitGuide(keepVoice=false){
-   highwayInvite.reset();highwayOffer.update(false);
+   highwayInvite.reset();rewindPrompt.reset();highwayOffer.update(false);$('trayOpen').classList.remove('highwayRewindAttention');
    if(!keepVoice)silenceNarrator();
    guide.reset();pausedLine=null;
    if(s.towerRun)clearTower();
@@ -412,7 +431,7 @@ export async function boot(){
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    try{
-     const [mod,carModule]=await Promise.all([import('./shibuya/night-west.js?v=c1left87'),import('./fokus/index.js?v=liora84')]);
+     const [mod,carModule]=await Promise.all([import('./shibuya/night-west.js?v=rewind92'),import('./fokus/index.js?v=liora84')]);
      const previous=s;westWorld??=mod.westDrive(approach,notify);
      const fokus=previous.fokusCache??carModule.createFokus();
      const fx=entry.searchParams.get('c1fx')==='old'?0:entry.searchParams.get('c1fx')==='road'?1:2;
@@ -432,7 +451,7 @@ export async function boot(){
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
    if(audioOn&&!document.hidden)audio.enable(true);
    try{
-     const modules=await Promise.all([import('./shibuya/night-west.js?v=c1left87'),import('./shibuya/tower-arrival.js?v=port1')]);
+     const modules=await Promise.all([import('./shibuya/night-west.js?v=rewind92'),import('./shibuya/tower-arrival.js?v=port1')]);
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
@@ -600,6 +619,14 @@ export async function boot(){
    $('settingsAutoStatus').hidden=true;
    toggleAuto();syncExitGuidance();
  }
+ function syncNitro(){
+   const n=nitroView(s),b=$('nitro'),ja=localeKey==='ja';
+   b.hidden=!(n.visible&&!mode&&!quiet&&!switchingVehicle);
+   b.disabled=!n.ready;b.dataset.active=String(n.active);
+   const status=n.active?'ON '+n.seconds+'s':n.charge>0?(ja?'充電 ':'Charge ')+n.seconds+'s':(ja?'使用可':'Ready');
+   if($('nitroStatus').textContent!==status)$('nitroStatus').textContent=status;
+   b.setAttribute('aria-pressed',String(n.active));b.setAttribute('aria-label',ja?'ニトロ '+status:'Nitro '+status);
+ }
  function capTaxi(){
   if(s.fokus)return;
   const max=taxiLimitKmh(s);
@@ -636,6 +663,7 @@ export async function boot(){
  bindDriveButtons(document.querySelectorAll('[data-key]'),holds,'key','held');
  click('reset',()=>startRide(s.virtualC1?departures.find(p=>p.route==='virtual-c1'):s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
  click('hurry',()=>hurry(!s.hurry));
+ click('nitro',()=>{if(boost(s)){syncNitro();notify('NITRO ON · 180 km/h',2)} });
  const starts=makeNightStarts({
    pause:paused=>{
      release();last=0;
@@ -848,6 +876,7 @@ export async function boot(){
   $('tach').classList.toggle('redline',rpm>=8600);$('tach').classList.toggle('warm',rpm>=6880);$('tach').querySelector('i').style.width=Math.min(100,rpm/90)+'%';
  }
  function hud(scenic){
+  syncNitro();
   const manual=!!s.car&&!s.autoDrive&&s.changeTime==null;
   const hudEl=$('hud');
   if(manual&&quiet&&!hudEl.classList.contains('manual-drive'))clean(false);
@@ -862,7 +891,7 @@ export async function boot(){
    lastMap=s.clock;
    if(west){
     if(!quiet&&!passenger.mapHidden)west.map($('mini'));
-    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||(inviteEligible()&&!quiet&&highwayInvite.reservesSpeech));
+    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||(inviteEligible()&&!quiet&&(highwayInvite.reservesSpeech||rewindPrompt.reserve||cueReady(s))));
     text('area',shibuyaName(leg.area,localeKey));text('street',shibuyaName(leg.street,localeKey));
     text('going',shibuyaName(leg.name,localeKey));text('distance',metres(leg.distance));
     if(s.autoDrive&&!s.virtualC1)guide.update(s,null,shibuyaName(leg.name,localeKey),leg.distance,true,!!narration?.audible);
@@ -993,8 +1022,12 @@ export async function boot(){
     if(pendingVisit||s.hotelExit)break
    }
    highwayInvite.tick(west?s.highway:null,!!(s.taxi&&!s.fokus),Math.max(0,interval/1000));
-   syncHighwayOffer();
-   if(inviteEligible()&&!quiet&&!narration&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
+   rewindPrompt.tick(west?s.highway:null,inviteEligible(),Math.min(1,Math.max(0,interval/1000)));
+   syncHighwayOffer();unlockNitro(s,narration?.line===NITRO_LINE);syncNitro();
+   const nitroCue=inviteEligible()&&!quiet&&!narration&&claimCue(s);
+   if(nitroCue)tourVoice(NITRO_LINE,10);
+   if(!nitroCue&&inviteEligible()&&!quiet&&!narration&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
+   else if(!nitroCue&&inviteEligible()&&!quiet&&!narration&&rewindPrompt.claim())tourVoice(REWIND_LINE,10);
    updateIndicators(s,u,dt);updateDash(s);
    // Resizing a WebGL drawing buffer clears its previous frame. Resize before
    // the draw in the same animation callback so the final frame is rendered

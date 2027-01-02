@@ -7,7 +7,8 @@ import {setSignal} from './turn-signals.js';
 import {slide} from './arcade-slide.js?v=sport65';
 // Expressway traffic works in metres measured along the same centreline as
 // the road mesh. Distances remain unwrapped at the loop seam.
-import {expressTaxiKmh} from './taxi-speed.js';
+import {taxiLimitKmh} from './taxi-speed.js';
+import {active as nitroActive,tickNitro,returnToLeft,finishReturn} from './taxi-nitro.js';
 import {at,cycle,entryLength,loopLength,branchStart,branchEnd,tourRoad,shibaTour} from './c1-path.js?v=ramp78';
 import {OPPOSITE,hasOpposite,opposingAt,section} from './c1-opposite.js?v=ramp78';
 import {beginMT,mtForce,finishMT} from './elise-mt.js';
@@ -16,7 +17,6 @@ import {sportAT,selectGear,driveForce} from './c1-at.js';
 const {abs,min,max,sqrt,sin,cos,atan2,exp,sign}=Math;
 const LANE=1.78, EDGE=3.34, LENGTH=6.6, WIDTH=2.75;
 const SIGNAL_LEAD=3;
-const CAB_LIMIT=expressTaxiKmh/3.6;
 const NPC_LIMIT=70/3.6;
 const clamp=(v,lo,hi)=>max(lo,min(hi,v));
 const damp=(v,t,hz,dt)=>v+(t-v)*(1-exp(-hz*dt));
@@ -252,8 +252,8 @@ function room(h,v,side,wait=0){
 }
 // Keep following the current lane while indicating. Only reserve the
 // destination lane once the driver has checked the gap again.
-function requestLane(h,v,lane){
-  if(room(h,v,lane,SIGNAL_LEAD))h.change={lane,side:sign(lane-h.side),since:h.elapsed};
+function requestLane(h,v,lane,lead=SIGNAL_LEAD){
+  if(room(h,v,lane,lead))h.change={lane,side:sign(lane-h.side),since:h.elapsed,lead};
 }
 function rampSignal(c){
   if(!tourRoad)return 0;
@@ -264,14 +264,14 @@ function rampSignal(c){
   if(shibaTour&&c.d>=branchEnd-108-lead&&c.d<branchEnd-20)return 1;
   return 0;
 }
-function cruise(h,v,dt,taxi,soft,sport,tyre){
+function cruise(h,v,dt,taxi,soft,sport,tyre,cabLimit,nitro,returnLeft){
   // Sample bends far enough ahead to shed speed before the apex. Refresh
   // this envelope every 0.13 s, independent of the physics substep rate.
   h.autoTime-=dt;
   if(h.autoTime<=0){
     h.autoTime=.13;
     // Brake for the selected exit, keeping through traffic at cruise speed.
-    let goal=taxi?CAB_LIMIT:Infinity;
+    let goal=taxi?cabLimit:Infinity;
     if(taxi&&tourRoad){
       // The long straight off-ramp allows a two-stage slowdown. Reach
       // city speed at the split and ease down again for Akabanebashi.
@@ -279,7 +279,7 @@ function cruise(h,v,dt,taxi,soft,sport,tyre){
       goal=min(goal,rampSpeed+max(0,branchStart-h.d)*.036,
         9+max(0,branchEnd-135-h.d)*.045);
     }
-    const lookAhead=taxi?180:max(180,v*v/5.5+36);
+    const lookAhead=taxi&&!nitro?180:max(180,v*v/5.5+36);
     if(sport&&tourRoad)goal=sqrt(1.55*tyre.brake*max(0,branchEnd-h.d)+100);
     h.bend=0;
     for(let d=0;d<=lookAhead;d+=12){
@@ -294,6 +294,14 @@ function cruise(h,v,dt,taxi,soft,sport,tyre){
       if(tourRoad&&h.d>branchStart-420){
         // Leave ample time to signal and settle before the exit taper.
         if(h.target>0&&h.d<branchEnd-250)requestLane(h,v,-LANE);
+      }else if(nitro&&h.target<0&&v>4){
+        // Boost always requests the passing lane; the gap check remains mandatory.
+        requestLane(h,v,LANE,1.2);
+      }else if(nitro&&h.target>0){
+        // Keep the passing lane until boost expires, except at the exit.
+      }else if(returnLeft){
+        // After boost, request the left travel lane as soon as there is room.
+        if(h.target>0&&v>1)requestLane(h,v,-LANE,1.2);
       }else if(h.cool<=0&&v>15){
         const left=nearestAhead(h,-LANE),right=nearestAhead(h,LANE);
         const pass=left&&left.d-h.d<53+max(0,v-left.speed)*5&&left.speed<goal-1-2.4*soft;
@@ -316,7 +324,7 @@ function cruise(h,v,dt,taxi,soft,sport,tyre){
     }
   }
   const change=h.change;
-  if(change&&change.lane!==h.target&&h.elapsed-change.since>=SIGNAL_LEAD){
+  if(change&&change.lane!==h.target&&h.elapsed-change.since>=(change.lead??SIGNAL_LEAD)){
     if(room(h,v,change.lane)&&v>1){
       h.target=change.lane;h.cool=(h.target>0?4:3.4)+soft*7;
     }else{
@@ -331,7 +339,7 @@ function cruise(h,v,dt,taxi,soft,sport,tyre){
   }
   const grip=sport?traction(tyre,v,h.curve||0):0;
   h.accel=sport?damp(h.accel,clamp((target-v)*3,-min(grip,tyre.brake),min(grip,tyre.pull)),11,dt):
-    damp(h.accel,clamp((target-v)*1.21,-4.3,2.48-.42*soft),4.6-soft,dt);
+    damp(h.accel,clamp((target-v)*1.21,-4.3,(nitro?4.2:2.48)-.42*soft),4.6-soft,dt);
   return max(0,v+dt*h.accel);
 }
 function nearestLane(side){return side>0?LANE:-LANE}
@@ -357,7 +365,7 @@ export function updateExpress(s,dt,u){
   const h=s.highway,c=s.car;
   if(!h||!c||!(dt>0))return;
   syncExpressTraffic(s);
-  h.elapsed+=dt;
+  h.elapsed+=dt;tickNitro(s,dt);
   if(h.ghostRemaining>0){
     h.ghostRemaining=max(0,h.ghostRemaining-dt)
     const alpha=ghostEase(h.ghostRemaining/TRAFFIC_GHOST_SECONDS)
@@ -377,15 +385,18 @@ export function updateExpress(s,dt,u){
   const v=c.speed,auto=s.autoDrive;
   const mt=s.fokus?s.fokusTransmission:beginMT(s,dt,pedal),transmission=mt||h.at,grade=h.grade;
   // Read the same upcoming bend that sets the pilot's braking target.
-  const taxi=s.taxi&&!s.fokus,soft=taxi?comfort(s):0,sport=!!s.fokus||!s.taxi&&c.kind===4&&h.emptyRoad;
+  const taxi=s.taxi&&!s.fokus,boosted=taxi&&nitroActive(s),soft=taxi&&!boosted?comfort(s):0,sport=!!s.fokus||!s.taxi&&c.kind===4&&h.emptyRoad;
   if(auto&&s.virtualC1){h.target=-LANE;h.change=null;}
-  const planned=auto?cruise(h,v,dt,taxi,soft,sport,tyres(s)):v;
+  const cabLimit=taxiLimitKmh(s)/3.6,nitro=boosted;
+  const returning=taxi&&returnToLeft(s);
+  if(returning&&(!auto||h.target<0&&abs(h.side+LANE)<.09))finishReturn(s);
+  const planned=auto?cruise(h,v,dt,taxi,soft,sport,tyres(s),cabLimit,nitro,returning):v;
   const approaching=auto&&h.bend>10&&h.cruise<v-.45&&h.accel<-.65;
   selectGear(h.at,v,grade,dt,taxi,approaching||(!taxi&&!auto&&pedal<0),auto?clamp((h.cruise-v)*.75+grade*3,0,1):max(0,pedal));
-  const thrust=mt?mtForce(mt,v):driveForce(transmission,v,grade,taxi);
+  const thrust=(mt?mtForce(mt,v):driveForce(transmission,v,grade,taxi))+(nitro?3.2:0);
   let rate,next;
   if(auto){
-    next=min(taxi?CAB_LIMIT:Infinity,planned,v+dt*max(0,thrust-grade*9.81));
+    next=min(taxi?cabLimit:Infinity,planned,v+dt*max(0,thrust-grade*9.81));
     // Keep the same car-following envelope. The driver opens the throttle
     // on a climb even when cruising at a constant speed.
     transmission.throttle=clamp(((next-v)/dt+grade*9.81+.5)/max(1,thrust+.5),0,1);
@@ -402,7 +413,7 @@ export function updateExpress(s,dt,u){
       const line=clamp(apex-entry,-2.12,2.12)
       rate=clamp((line-h.side)*1.7,-2.85,2.85)
     }else{
-      const cap=1.82-(shibaTour&&s.taxi ? .96 : .53)*soft
+      const cap=nitro||returning?2.25:1.82-(shibaTour&&s.taxi ? .96 : .53)*soft
       rate=clamp((h.target-h.side)*1.6,-cap,cap)
     }
     s.autoStatus=sport?'自動走行中':abs(h.target-h.side)>.12?(h.target>0?'追い越し中':'走行車線へ'):
@@ -438,7 +449,7 @@ export function updateExpress(s,dt,u){
     if(abs(gap)<LENGTH+1+margin){side=h.side;h.lateral=0;break}
   }
   h.side=side;
-  if(taxi)next=min(CAB_LIMIT,next);
+  if(taxi)next=min(cabLimit,next);
   const oldD=h.d,unobstructed=next;
   for(const lane of h.lanes){
     if(abs(lane.side-side)>=WIDTH)continue;

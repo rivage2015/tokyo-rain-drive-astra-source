@@ -9,3 +9,7 @@ for(const [line,take] of modernAudio)shibuyaAudio.set(line,take);
 
 // Dedicated highway invitation; audio is bundled with the playable game only.
 shibuyaAudio.set('あれ？左下がなんだか眩しくないですか？',{clip:['invite-0',0,27648],pause:.3,seconds:3.456});
+
+shibuyaAudio.set("あれ？ また左下が光ってますね。メニューを開くと、首都高に乗ったところからやり直せますよ。",{clip:["rewind-0",0,60333],pause:.3,seconds:7.536});
+
+shibuyaAudio.set("お急ぎでしたら、少し急ぎますよ。……もしかして、お手洗いですか？ ここだけの秘密にしてくださるなら、ニトロも使えますよ。",{clip:["nitro-0",0,75501],pause:.3,seconds:9.432});

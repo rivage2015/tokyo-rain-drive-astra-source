@@ -1,3 +1,4 @@
+import {rewindHighway} from './highway-rewind.js';
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
@@ -91,6 +92,10 @@ export function westDrive(canvas,notify){
     name:d<entryLength?'谷町JCT':d<branchStart?exit+(shibaTour?' 19':' 15'):street,
     distance:Math.max(0,(d<entryLength?entryLength:d<branchStart?branchStart:branchEnd)-d)}
  }
+ function rewind(){
+   if(dedicated||!rewindHighway(state,controller))return false;
+   guide=expressGuide();streetGuide=shibuyaGuide();modernGuide=modernShibuyaGuide();opening=false;return true;
+ }
  function advance(dt,u){
    controller.update(dt,u);
    if(state.taxi&&!state.fokus){
@@ -99,6 +104,6 @@ export function westDrive(canvas,notify){
    }
    return !dedicated&&state.highway?.d>=branchEnd
  }
- return {state,controller,renderer,begin,beginC1,advance,info,map,pin,intro,
+ return {state,controller,renderer,begin,beginC1,advance,rewind,info,map,pin,intro,
    get landing(){return shibaTour?shibaLanding:null}}
 }
