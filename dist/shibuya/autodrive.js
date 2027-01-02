@@ -7,7 +7,7 @@ import {taxiBrake} from './traffic-flow.js?v=122';
 import {green,greenPace,continueOnAmber,redApproach,approach} from './junctions.js?v=132';
 // Hands-free driving along the selected in-game route.
 import {clip,wrap,drivingPath,separation} from './drive-path.js?v=56';
-import {taxiGap,taxiWait,stopLines,signalState,signalPhase,prioritiseRoute} from './lights.js';
+import {taxiGap,taxiWait,stopLines,signalState,signalPhase,prioritiseRoute} from './lights.js?v=gridlock98';
 import {setSignal} from './turn-signals.js';
 import {sample} from './routes.js';
 import {isBuilding,ground} from './geo.js';
@@ -85,6 +85,12 @@ function signalGap(lines,d,time,car,speed){
   }
   return Infinity;
 }
+// Spawn only before the stop bar or beyond the far side. Otherwise an
+// NPC appears inside the intersection without ever earning right of way.
+const crossingLength=stop=>stop.group===6?56:32;
+export function clearTrafficSpawn(b){
+  return !pathSignals(b.path).bars.some(stop=>b.d>=stop.d-6&&b.d<=stop.d+crossingLength(stop));
+}
 export function trafficSignal(b,time,vehicles=[]){
   const {bars,turns}=pathSignals(b.path);
   indicate(b,turns,b.d,time);
@@ -99,7 +105,7 @@ export function trafficSignal(b,time,vehicles=[]){
     const nose=2.56*abs(heading)+1.06*abs(fx*cos(b.a)+fz*sin(b.a));
     const front=d<14&&heading>.62?(px-b.x)*fx+(pz-b.z)*fz-nose:d+3.1-nose;
     if(front<0){
-      b.commit=stop;b.crossUntil=b.d+32;b.crossing=stop.group;
+      b.commit=stop;b.crossUntil=b.d+crossingLength(stop);b.crossing=stop.group;
       continue
     }
     const gap=max(0,front-.94);
@@ -112,7 +118,7 @@ export function trafficSignal(b,time,vehicles=[]){
       for(const other of vehicles){
         if(other===b||other.away)continue;
         const x=other.x-px,z=other.z-pz,along=x*fx+z*fz;
-        if(along<0||along>45)continue;
+        if(along<0||along>(stop.group===6?60:45))continue;
         if(abs(cos(b.a-other.a))<.72&&other.crossing===stop.group&&other.d<other.crossUntil){wait=true;break}
         if(other.speed<1.5&&abs(x*fz-z*fx)<2.25&&cos(b.a-other.a)>.75){wait=true;break}
       }

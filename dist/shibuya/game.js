@@ -1,7 +1,7 @@
 import {roadForce} from './c1-at.js';
 import {takeWheel,steeringEnabled} from './manual-steering.js?v=362';
-import {safeStop,westZones} from './npc-safety.js?v=194'
-import {manualTaxiStop,taxiGap,prioritiseStreet} from './lights.js';
+import {safeStop,westZones} from './npc-safety.js?v=gridlock98'
+import {manualTaxiStop,taxiGap,prioritiseStreet} from './lights.js?v=gridlock98';
 import {near,protectMoves,driveArc,sightDistance,progress,planFleet,roll,taxiLeader,taxiPace} from './traffic-flow.js?v=122'
 // Sample the same route distances used for the signal and navigation
 // markers. Interpolate the tangents as well as the centre positions.
@@ -33,7 +33,7 @@ import {besidePlayer} from './summon.js?v=56';
 import {sights} from './sights.js';
 import {loopAt as motorwayPoint} from './c1-path.js?v=ramp78';
 import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=npcreturn95';
-import {createAuto,trafficSignal} from './autodrive.js?v=sport65';
+import {createAuto,trafficSignal,clearTrafficSpawn} from './autodrive.js?v=gridlock98';
 import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=brisk76';
 import {createGlide,parkingSpace} from './glide.js';
 import {isRoad,ground,isBuilding} from './geo.js';
@@ -78,8 +78,12 @@ export function attach(s,fx,notice,planRoute){
    syncExpressTraffic(s)
    if(empty===emptyRoad)return
    emptyRoad=empty;trafficRefresh=0
+   // Activation is a spawn, not a movement. Never activate a vehicle
+   // in a signal-controlled crossing or overlapping an already active one.
+   const placed=[];
    for(const a of s.traffic){
-     a.away=empty||!!s.car&&dist(a,s.car)<13
+     a.away=empty||!!s.car&&dist(a,s.car)<13||!clearTrafficSpawn(a)||placed.some(b=>dist(a,b)<6.6||near(a,b,.35))
+     if(!a.away)placed.push(a)
      a.autoYield=Infinity;a.taxiBoost=0
    }
    for(const a of s.cars)a.away=empty&&a!==s.car
@@ -591,10 +595,10 @@ export function attach(s,fx,notice,planRoute){
    const p=s.car||s.man,active=[]
    if(!emptyRoad)for(const b of s.traffic){
      if(b.away){
-       if(dist(b,p)<=98||!isRoad(b.x,b.z)){
+       if(dist(b,p)<=98||!isRoad(b.x,b.z)||!clearTrafficSpawn(b)){
          b.d=(b.d+dt*10)%b.total;Object.assign(b,streetPose(b,b.d));continue
        }
-       if(s.traffic.some(t=>!t.away&&dist(t,b)<12))continue
+       if(s.traffic.some(t=>!t.away&&dist(t,b)<12)){b.d=(b.d+dt*10)%b.total;Object.assign(b,streetPose(b,b.d));continue}
        b.away=false;b.commit=b.heldAt=b.coast=b.redAt=b.queuedAt=b.releaseAt=null;b.launchLeft=0;b.crossUntil=0;b.taxiBoost=0;trafficRefresh=0
      }
      active.push(b)

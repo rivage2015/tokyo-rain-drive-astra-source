@@ -1,4 +1,4 @@
-import {westPositions} from './signal-positions.js?v=138';
+import {westPositions} from './signal-positions.js?v=gridlock98';
 import {green,amber,cycle,localPhase,light,priority,manualRequest} from './junctions.js?v=132';
 // Shibuya signal heads, poles and stop bars in game coordinates.
 // [pole x, pole z, rotation in degrees, initial phase group, sign district]
@@ -26,6 +26,8 @@ export const signals = [
   [-485.24,579.71,30.7,0,6],[-639.11,302.35,23.3,0,6],[752.19,794.25,-22.3,0,6],[816.33,321.13,-25.9,0,6],[801.59,303.05,-126.0,1,3],[817.11,294.32,146.6,0,2],
   [761.97,255.69,145.2,0,2],[772.63,272.47,51.4,1,4],[748.0,270.58,-117.9,1,3],[-589.09,418.21,12.3,0,6],[951.53,-47.94,1.6,0,6],[937.91,-68.77,-170.0,0,2],
   [776.07,201.61,-174.2,0,2],[788.15,220.27,-1.7,0,6],
+  // Westbound Miyamasuzaka: the other three arms already have heads.
+  [371.25,15.25,-81,1,4],
 ];
 
 // Indices of the first lamp in each intersection. Opposing approaches share
@@ -55,9 +57,10 @@ gates[71]=[225,-91,7];gates[72]=[210,-78,10];gates[73]=[210,-111,10];
 gates[75]=[-253,-55,7];gates[76]=[-287,-40,7];
 gates[79]=[160,129,9];
 gates[86]=[261,-563,9];gates[87]=[261,-533,9];
+gates[128]=[382,3,10];
 const controls=junctions.map(()=>({shift:0,last:-Infinity,lock:-Infinity}));
 const heads=signals.map(([x,z,deg,main],id)=>{
-  const group=junctions.findIndex((k,i)=>k<=id&&id<junctions[i+1]);
+  const group=id===128?6:junctions.findIndex((k,i)=>k<=id&&id<junctions[i+1]);
   const a=deg*Math.PI/180,fx=Math.sin(a),fz=Math.cos(a);
   const [px,pz,width]=gates[id]||[x-4.93*fz-13*fx,z+4.93*fx-13*fz,6.7];
   // Offset neighbouring junctions to avoid a wave of simultaneous changes.

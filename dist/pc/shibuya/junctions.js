@@ -1,5 +1,5 @@
 import {sharesPath} from './queue.js?v=194'
-import {cityPositions} from './signal-positions.js?v=138';
+import {cityPositions} from './signal-positions.js?v=gridlock98';
 // Game seconds. Local clocks never start or reset at the edge of the view.
 // Green, amber, all red, crossing green, amber, all red.
 export const green=10,amber=2,clearance=.5;

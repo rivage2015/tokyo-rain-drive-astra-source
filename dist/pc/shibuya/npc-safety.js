@@ -1,7 +1,7 @@
 import {exitDistance} from './queue.js?v=194'
 // Store the intervals of a driver's curved path which overlap painted crossings.
 // Stop targets live on that path too, even when the stop line is on a prior link.
-import {stopLines} from './lights.js'
+import {stopLines} from './lights.js?v=gridlock98'
 import {stripes} from './crosswalks.js'
 import {tourPaint} from './tour-paint.js'
 import {near} from './traffic-flow.js?v=122'

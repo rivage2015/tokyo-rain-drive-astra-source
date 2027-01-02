@@ -2,8 +2,8 @@ import {rewindHighway} from './highway-rewind.js';
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
 import {taxiStand} from './drive-path.js?v=56';
-import {world} from './world.js?v=c1test3';
-import {createState,attach} from './game.js?v=c1left87';
+import {world} from './world.js?v=gridlock98';
+import {createState,attach} from './game.js?v=gridlock98';
 import {place} from './routes.js';
 import {planRoute} from './routing.js';
 import {drawMap,mapPoint} from './map.js';

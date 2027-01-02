@@ -22,7 +22,7 @@ import {makeGuidance} from './guidance.js?v=67';
 import {makeSakura} from "./sakura.js?roads=54";
 import {software} from "./soft.js?v=ramp78";
 import * as T from './three.js';
-import {makeStreets} from './streets.js?garden=51';
+import {makeStreets} from './streets.js?v=gridlock98';
 import {makeCity} from './city.js?garden=59';
 import {makeCrowd,makePlayer} from './people.js?v=ped65';
 import {makeCar,distantCar,prepareCars} from './cars.js';

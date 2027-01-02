@@ -6,8 +6,8 @@
 import {tint as leds} from './led-head.js';
 import {ground} from './geo.js';
 import {place} from './routes.js';
-import {signals,signalState,westStopPaint} from './lights.js';
-import {westPositions} from './signal-positions.js?v=138';
+import {signals,signalState,westStopPaint} from './lights.js?v=gridlock98';
+import {westPositions} from './signal-positions.js?v=gridlock98';
 import * as T from './three.js';
 
 const PI=Math.PI, white=0xffffff;
