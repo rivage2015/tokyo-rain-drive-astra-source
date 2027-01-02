@@ -7,7 +7,7 @@ for(const root of ['dist','dist/pc']){
  const lane=1.78,dt=1/90,step=()=>({up:0,right:0,drift:false});
  const side=b=>{const p=at(b.d);return (b.x-p.x)*Math.cos(p.a)+(b.z-p.z)*Math.sin(p.a)};
  function configure({actors=[{side:lane,d:70,speed:58}],playerSpeed=0,playerSide=-lane,auto=false,start=3250}={}){
-   setTourRoad(false);const s=createState();s.taxi=true;s.fokus=null;s.hurry=false;s.virtualC1=false;s.clock=0;
+   setTourRoad(false);const s=createState();s.taxi=true;s.fokus=null;s.hurry=playerSpeed>60;s.virtualC1=false;s.clock=0;
    startExpress(s,auto,start);s.car.speed=playerSpeed/3.6;s.highway.side=s.highway.target=playerSide;
    const h=s.highway;h.lanes.forEach(l=>l.cars=[]);
    const cars=actors.map((v,i)=>{
@@ -54,7 +54,7 @@ for(const root of ['dist','dist/pc']){
  setTourRoad(true,true);const s=createState();s.taxi=true;s.hurry=true;s.virtualC1=false;s.fokus=null;s.clock=0;
  startExpress(s,true,1000);s.car.speed=80/3.6;
  const {boost,tickNitro,claimCue,unlockNitro}=await import('./'+root+'/shibuya/taxi-nitro.js');
- tickNitro(s,30);claimCue(s);tickNitro(s,10);unlockNitro(s);assert(boost(s));
+ tickNitro(s,20);claimCue(s);tickNitro(s,10);unlockNitro(s);assert(boost(s));
  let mergeCount=0,physical=0,playerOverlap=0,badLane=0,minGap=Infinity,peak=0;
  const observed=new Set();
  advance(s,75,()=>{const h=s.highway,actors=h.traffic.filter(b=>b.visible);peak=Math.max(peak,s.car.speed*3.6);

@@ -1,3 +1,4 @@
+import {tamagawaPixels,bounds,tamagawaEnabled,tamagawaGLSL} from './tamagawa-profile.js';
 import {fullWidth,fullHeight,fullEnabled,edgePixels,lanePixels,fullRoadGLSL} from './full-road-field.js';
 import {naturalPixels,naturalWidth,naturalHeight,naturalEnabled,naturalGLSL} from './natural-junctions.js';
 import {designPhase,corridorPixels,corridorWidth,corridorHeight,streetDesignGLSL} from './street-design.js?v=natural93';
@@ -83,11 +84,12 @@ export function road(scene){
   field.minFilter=field.magFilter=T.LinearFilter;field.generateMipmaps=false;field.needsUpdate=true;
   const boundary=new T.DataTexture(roadVisualPixels,roadVisualCount,1,T.RGBAFormat);boundary.minFilter=boundary.magFilter=T.NearestFilter;boundary.generateMipmaps=false;boundary.needsUpdate=true;
   const fullE=new T.DataTexture(edgePixels,fullEnabled?fullWidth:1,fullEnabled?fullHeight:1,T.RGBAFormat,T.UnsignedByteType),fullL=new T.DataTexture(lanePixels,fullEnabled?fullWidth:1,fullEnabled?fullHeight:1,T.RGBAFormat,T.UnsignedByteType);for(const tx of [fullE,fullL]){tx.minFilter=tx.magFilter=T.LinearFilter;tx.generateMipmaps=false;tx.needsUpdate=true;}
+  const tama=new T.DataTexture(tamagawaPixels,bounds.count,3,T.RGBAFormat,T.FloatType);tama.minFilter=tama.magFilter=T.NearestFilter;tama.generateMipmaps=false;tama.needsUpdate=true;
   const natural=new T.DataTexture(naturalPixels,naturalWidth,naturalHeight,T.RGBAFormat,T.UnsignedByteType);natural.minFilter=natural.magFilter=T.LinearFilter;natural.generateMipmaps=false;natural.needsUpdate=true;
   const streets=new T.DataTexture(corridorPixels,corridorWidth,corridorHeight,T.RGBAFormat,T.FloatType);streets.minFilter=streets.magFilter=T.NearestFilter;streets.generateMipmaps=false;streets.needsUpdate=true;
   const rt=new T.WebGLRenderTarget(640,360,{minFilter:T.LinearFilter,depthBuffer:true});
   const uniforms={
-    fullEdge:{value:fullE},fullLane:{value:fullL},fullOn:{value:fullEnabled?1:0},naturalField:{value:natural},naturalOn:{value:naturalEnabled?1:0},streetProfile:{value:streets},streetPhase:{value:designPhase},visualBoundary:{value:boundary},visualBoundaryEnabled:{value:visualEnabled?1:0},roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
+    tamagawaProfile:{value:tama},tamagawaOn:{value:tamagawaEnabled?1:0},fullEdge:{value:fullE},fullLane:{value:fullL},fullOn:{value:fullEnabled?1:0},naturalField:{value:natural},naturalOn:{value:naturalEnabled?1:0},streetProfile:{value:streets},streetPhase:{value:designPhase},visualBoundary:{value:boundary},visualBoundaryEnabled:{value:visualEnabled?1:0},roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
     roadNoise:{value:tex},roadField:{value:field},worldSpan:{value:new T.Vector2(W*.5,H*.5)},
     reflection:{value:rt.texture},reverseVP:{value:new T.Matrix4()},hero:{value:new T.Vector3()},
     car:{value:0},brake:{value:0},wet:{value:1},quality:{value:1}
@@ -122,6 +124,7 @@ export function road(scene){
     ${streetDesignGLSL}
     ${naturalGLSL}
     ${fullRoadGLSL}
+    ${tamagawaGLSL}
     ${wetFilmGLSL}
     void main(){
       vec2 q=w.xz;float d=distance(cameraPosition,w);
@@ -142,7 +145,7 @@ export function road(scene){
         laneAA=max(laneAA,min(.27,.61*fwidth(sideDist)));
         footprint=max(length(dFdx(q)),length(dFdy(q)));
       #endif
-      StreetDesign design=designStreet(q,edge,laneAA);vec2 naturalFix=fixNatural(q,design.edge,laneAA);FullRoad full=fullRoadAt(q,naturalFix.x,laneAA);edge=full.edge;
+      StreetDesign design=designStreet(q,edge,laneAA);vec2 naturalFix=fixNatural(q,design.edge,laneAA);FullRoad full=fullRoadAt(q,naturalFix.x,laneAA);Tamagawa tama=tamagawaAt(q,full.edge,laneAA);edge=tama.edge;
       float pavement=1.-smoothstep(-.1,.08,edge);
       vec4 p=reverseVP*vec4(w,1.);
       vec2 uv=p.xy/max(.01,p.w)*.5+.5;
@@ -280,11 +283,13 @@ export function road(scene){
       }
       float white=visibility*max(max(max(sidePaint,mix(mix(dash,design.white,design.weight),full.white,full.gate)),naturalFix.y*(1.-full.gate+full.gate*(1.-step(.05,full.white)))),zebra);
       float yellow=visibility*mix(mix(orange,design.yellow,design.weight),full.yellow,full.gate)*(1.-zebra);
+      white=mix(white,visibility*max(tama.white,zebra),tama.gate);yellow*=1.-tama.gate;
       // Dark, textured paved separator rather than a flat grey slab.
       float medJoint=1.-smoothstep(.025,.13,abs(fract((q.x+q.y*.32)*.25)-.5));
-      col=mix(col,vec3(.037,.048,.051)*(.64+.44*grain+.19*gravel-.22*medJoint),mix(design.median,full.median,full.gate));
-      bounce*=1.-.52*mix(design.median,full.median,full.gate);
-      col+=vec3(.078,.020,.010)*design.bus*(.6+.4*grain);
+      col=mix(col,vec3(.037,.048,.051)*(.64+.44*grain+.19*gravel-.22*medJoint),mix(mix(design.median,full.median,full.gate),tama.median,tama.gate));
+      bounce*=1.-.52*mix(mix(design.median,full.median,full.gate),tama.median,tama.gate);
+      col+=vec3(.078,.020,.010)*design.bus*(1.-tama.gate)*(.6+.4*grain);
+      col+=vec3(.072,.018,.010)*tama.red*(.6+.4*grain);
       float marking=max(white,yellow);
       // Road markings share the same water film and illumination as the
       // asphalt, with worn glass beads and subdued reflections in the paint.

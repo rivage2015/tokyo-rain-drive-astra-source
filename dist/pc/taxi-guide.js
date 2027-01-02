@@ -31,6 +31,13 @@ export function makeGuide(onCue){
    return s.clock<captionEnd?driverText(said,s.clock-captionStart):'';
  }
 
+ // Audio may be disabled, missing, paused or still decoding. In each case
+ // the current guide caption remains a separate reservation until done.
+ function busy(s,line=null){
+   if(!said||(line!==null&&said!==line))return false;
+   if(playback&&!playback.finished)return true;
+   caption(s);return s.clock<captionEnd;
+ }
  function update(s,step,name,distance,tour,audible=null,guideCue=null,busy=false){
    if(guideCue){
      const cue=guideCue(s.left,s.clock,busy||s.clock<until,s.columnView);
@@ -94,7 +101,7 @@ export function makeGuide(onCue){
  function reset(){
    clearCaption();endArrival(parkedJob);near=null;until=0;
  }
- return {update,speak,clearCaption,arrival,endArrival,silentArrival,reset,pause:reset,
+ return {update,speak,busy,clearCaption,arrival,endArrival,silentArrival,reset,pause:reset,
    resume(voice){playback=voice},
    endCaption(s,line){if(line===said){captionEnd=s.clock+.45;playback=null}}
  };

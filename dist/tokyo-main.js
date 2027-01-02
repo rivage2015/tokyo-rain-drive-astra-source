@@ -1,3 +1,5 @@
+import {makeRideSafetyNotice} from './ride-safety-notice.js?v=safetyLegal1';
+import {syncNitroSpeed} from './nitro-speed-hud.js?v=1';
 import {boost,nitroView,claimCue,cueReady,unlockNitro,NITRO_LINE} from './shibuya/taxi-nitro.js';
 import {makeRewindPrompt,canRewind,REWIND_LINE,REWIND_LABEL} from './shibuya/highway-rewind.js';
 import {exitStatus,exitCopy} from './exit-guidance.js?v=exit90';
@@ -26,11 +28,11 @@ import {ground} from './altitude.js';
 import {makeExitDock} from './exit-dock.js';
 import {bindDriveButtons} from './manual-drive.js';
 import {makeStreetAT} from './street-at.js';
-import {makeGuide} from './taxi-guide.js?v=invite82';
+import {makeGuide} from './taxi-guide.js?v=highwayPace1';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
-import {departures,makeNightStarts} from './night-starts.js?v=entry20';
+import {departures,makeNightStarts} from './night-starts.js?v=safetyLegal1';
 import {nightRide} from './night-ride.js';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
@@ -193,7 +195,7 @@ export async function boot(){
  window.addEventListener('resize',resize);
  function notify(t,seconds=2.3){$('note').lang=language;$('note').dir=direction;$('note').classList.remove('arrived');$('note').classList.remove('badge');text('note',t);noteEnd=s.clock+seconds;$('note').hidden=false}
  function clean(value){
-  quiet=value;$('hud').classList.toggle('quiet',quiet);
+  quiet=value;$('hud').classList.toggle('quiet',quiet);syncNitro();
   $('clean').title=quiet?'操作表示を戻す':'景色だけに切り替え';
   $('clean').setAttribute('aria-pressed',String(quiet));$('clean').setAttribute('aria-label',quiet?'操作表示を戻す':'景色だけに切り替え')
  }
@@ -270,7 +272,7 @@ export async function boot(){
    if(mode)$('towerDash').hidden=true;
    $('nightMenu').hidden=mode!=='routes';
    $('hud').hidden=mode==='sight'||mode==='routes';
-   $('hud').inert=!!mode;
+   $('hud').inert=!!mode;syncNitro();
    $('dialog').hidden=mode!=='settings'&&mode!=='atlas';
    $('atlas').hidden=mode!=='atlas';
    $('settings').hidden=mode!=='settings';
@@ -459,7 +461,7 @@ export async function boot(){
      const previous=s;bindWorld(westWorld);expressRide=true;
      s.fokus=null;s.fokusCache=previous.fokusCache;s.view=0;s.nightRun=true;s.stroll=true;s.reduce=reduced.matches;
      s.railCover=0;wasAuto=s.autoDrive;s.camA=c.a;
-     trip=null;noteEnd=-1;lift=0;setHurry(true);
+     trip=null;noteEnd=-1;lift=0;setHurry(!fromHighway);
      $('trayDepartures').hidden=false;clean(false);show();
      if(!fromHighway){if(audioOn)prepareGuide(modernCues[0].line);tourVoice(westOpening,8)}
      draw(.016,{up:0});
@@ -624,6 +626,7 @@ export async function boot(){
  function syncNitro(){
    const n=nitroView(s),b=$('nitro'),ja=localeKey==='ja';
    b.hidden=!(n.visible&&!mode&&!quiet&&!switchingVehicle);
+   syncNitroSpeed($('nitroSpeed'),$('nitroSpeedKmh'),n,s,!!(mode||quiet||switchingVehicle));
    b.disabled=!n.ready;b.dataset.active=String(n.active);
    const status=n.active?'ON '+n.seconds+'s':n.charge>0?(ja?'充電 ':'Charge ')+n.seconds+'s':(ja?'使用可':'Ready');
    if($('nitroStatus').textContent!==status)$('nitroStatus').textContent=status;
@@ -635,9 +638,14 @@ export async function boot(){
   c.speed=limit(c.speed,-max/3.6,max/3.6);
   text('taxiLimit','上限 '+max+' km/h');
  }
+ function syncHurry(){
+  const pressed=String(!!(s.taxi&&s.hurry));
+  if($('hurry').getAttribute('aria-pressed')!==pressed)$('hurry').setAttribute('aria-pressed',pressed);
+  text('hurryState',pressed==='true'?'ON':'OFF');
+ }
  function setHurry(value){
   s.hurry=s.taxi&&value;
-  $('hurry').setAttribute('aria-pressed',String(s.hurry));text('hurryState',s.hurry?'ON':'OFF');
+  syncHurry();
   if(s.taxi)capTaxi();
  }
  function hurry(value){
@@ -666,14 +674,21 @@ export async function boot(){
  click('reset',()=>startRide(s.virtualC1?departures.find(p=>p.route==='virtual-c1'):s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
  click('hurry',()=>hurry(!s.hurry));
  bindNitroButton($('nitro'),()=>{if(boost(s)){passenger.close();syncNitro();notify('NITRO ON · 180 km/h',2)}});
+ const safetyNotice=makeRideSafetyNotice({getLanguage:()=>localeKey,before:()=>{unlock();release();last=0;interruptGuide()},after:()=>{release();last=0}});
+ function safeStart(callback){if(!loadingRoute&&!safetyNotice.active)safetyNotice.open(callback)}
+ function startSelected(place){
+   // The special C1 course first opens its own title; warn once only at actual departure.
+   if(place?.route==='virtual-c1'&&!s.virtualC1)return startRide(place);
+   safeStart(()=>startRide(place));
+ }
  const starts=makeNightStarts({
    pause:paused=>{
      release();last=0;
-     if(paused){passenger.close();interruptGuide()}
+     if(paused){passenger.close();interruptGuide();const speedMeter=$('nitroSpeed');if(speedMeter)speedMeter.hidden=true}
      if(mode!=='routes'&&unlocked)audio.enable(!paused&&!mode&&audioOn&&!document.hidden);
-     if(!paused)resumeGuide();
+     if(!paused){resumeGuide();syncNitro()}
    },
-   start:startRide
+   start:startSelected
  });
  click('trayDepartures',()=>s.virtualC1?starts.openCourses($('trayDepartures'),3):starts.open(trip?trip.distance-s.left:0,false,$('trayDepartures')));
  click('chooseStart',()=>c1Title?starts.openCourses($('chooseStart'),3):starts.open(0,false,$('chooseStart')));
@@ -694,7 +709,7 @@ export async function boot(){
  onLanguageChange(localizeRide);
  localizeRide();
  if(initial?.route==='virtual-c1')setC1Title(true);
- click('depart',()=>c1Title?startC1():initial&&initial.route!=='virtual-c1'?startRide(initial):starts.openCourses($('depart')));
+ click('depart',()=>c1Title?safeStart(startC1):initial&&initial.route!=='virtual-c1'?startSelected(initial):starts.openCourses($('depart')));
  const captions=$('captionToggle');
  function captionMode(on){
    captions.setAttribute('aria-pressed',String(on));
@@ -795,6 +810,7 @@ export async function boot(){
  // One level of Back, not a reset or a change of route. A native select,
  // a cinematic/foot scene, and normal driving are not navigation panels.
  window.addEventListener('contextmenu',e=>{
+  if(safetyNotice.active){e.preventDefault();return}
   if(mode==='routes'&&c1Title&&!starts.active&&!(e.target instanceof HTMLSelectElement)){e.preventDefault();setC1Title(false);return}
   if(e.defaultPrevented||starts.active||e.target instanceof HTMLSelectElement)return;
   if(mode==='settings'||mode==='atlas'){e.preventDefault();show();return}
@@ -802,7 +818,7 @@ export async function boot(){
  });
 
  window.addEventListener('keydown',e=>{
-  if(starts.active||e.target instanceof HTMLSelectElement||e.ctrlKey||e.metaKey||e.altKey||onFoot)return;
+  if(safetyNotice.active||starts.active||e.target instanceof HTMLSelectElement||e.ctrlKey||e.metaKey||e.altKey||onFoot)return;
   if(mode==='routes')return;
   if(e.code==='Escape'&&!e.repeat){if(quiet)clean(false);else show(mode?'':'settings');return}
   if(e.code==='KeyM'&&!e.repeat){show(mode==='atlas'?'':'atlas');return}
@@ -878,7 +894,7 @@ export async function boot(){
   $('tach').classList.toggle('redline',rpm>=8600);$('tach').classList.toggle('warm',rpm>=6880);$('tach').querySelector('i').style.width=Math.min(100,rpm/90)+'%';
  }
  function hud(scenic){
-  syncNitro();
+  syncNitro();syncHurry();
   const manual=!!s.car&&!s.autoDrive&&s.changeTime==null;
   const hudEl=$('hud');
   if(manual&&quiet&&!hudEl.classList.contains('manual-drive'))clean(false);
@@ -893,7 +909,7 @@ export async function boot(){
    lastMap=s.clock;
    if(west){
     if(!quiet&&!passenger.mapHidden)west.map($('mini'));
-    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||(inviteEligible()&&!quiet&&(highwayInvite.reservesSpeech||rewindPrompt.reserve||cueReady(s))));
+    const leg=west.info((line,seconds)=>tourVoice(line,seconds),!!narration||guide.busy(s)||(inviteEligible()&&!quiet&&(highwayInvite.reservesSpeech||rewindPrompt.reserve||cueReady(s))));
     text('area',shibuyaName(leg.area,localeKey));text('street',shibuyaName(leg.street,localeKey));
     text('going',shibuyaName(leg.name,localeKey));text('distance',metres(leg.distance));
     if(s.autoDrive&&!s.virtualC1)guide.update(s,null,shibuyaName(leg.name,localeKey),leg.distance,true,!!narration?.audible);
@@ -987,6 +1003,7 @@ export async function boot(){
   if(!last)quality.reset();
   const dt=last?limit(interval/1000,.001,(s.taxi&&!s.fokus)&&s.autoDrive ? .35:.11):.016;last=ms;
   onFoot?.setPaused?.(starts.active||mode!=='sight'||pausedForTab);
+  if(safetyNotice.active){if(!pausedForTab)pad.read(true);requestAnimationFrame(frame);return}
   if(starts.active){if(!pausedForTab){pad.read(true);starts.input(pad)}requestAnimationFrame(frame);return}
   if(!mode&&pendingVisit)beginArrival();
   if(mode==='sight'){if(!pausedForTab)onFoot?.(dt);requestAnimationFrame(frame);return}
@@ -1025,11 +1042,12 @@ export async function boot(){
    }
    highwayInvite.tick(west?s.highway:null,!!(s.taxi&&!s.fokus),Math.max(0,interval/1000));
    rewindPrompt.tick(west?s.highway:null,inviteEligible(),Math.min(1,Math.max(0,interval/1000)));
-   syncHighwayOffer();unlockNitro(s,narration?.line===NITRO_LINE);syncNitro();
-   const nitroCue=inviteEligible()&&!quiet&&!narration&&claimCue(s);
+   syncHighwayOffer();unlockNitro(s,narration?.line===NITRO_LINE||guide.busy(s,NITRO_LINE));syncNitro();
+   const guideBusy=!!narration||guide.busy(s);
+   const nitroCue=inviteEligible()&&!quiet&&claimCue(s,guideBusy);
    if(nitroCue)tourVoice(NITRO_LINE,10);
-   if(!nitroCue&&inviteEligible()&&!quiet&&!narration&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
-   else if(!nitroCue&&inviteEligible()&&!quiet&&!narration&&rewindPrompt.claim())tourVoice(REWIND_LINE,10);
+   if(!nitroCue&&inviteEligible()&&!quiet&&!guideBusy&&highwayInvite.claimSpeech())tourVoice(HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS);
+   else if(!nitroCue&&inviteEligible()&&!quiet&&!guideBusy&&rewindPrompt.claim())tourVoice(REWIND_LINE,10);
    updateIndicators(s,u,dt);updateDash(s);
    // Resizing a WebGL drawing buffer clears its previous frame. Resize before
    // the draw in the same animation callback so the final frame is rendered

@@ -234,6 +234,12 @@ export function* prepareExpressCity(scene,job=null){
        }
      }
    }
+   // The view from an elevated deck used to expose the featureless, widely
+   // stretched ground atlas between the deck and the first row of buildings.
+   // Dress only the lower city, using the same tile mesh/atlas (no extra
+   // draw calls, texture, light, shadow map or collision shape).
+   const raised=!here.tunnel&&here.y>waterline+20&&first>=last;
+   const emptyLotSeed=seed(Math.imul(i,9127)+41831);
    for(const s of [-1,1]){
      const water=(moat&&s===1)||(river&&s===-1);
      const vista=s===1&&towerWindow(d0);
@@ -241,6 +247,7 @@ export function* prepareExpressCity(scene,job=null){
      // Measure the riverside, greenery and first row of buildings from
      // the outermost carriageway, so the wider bridge keeps its frontage.
      const span=(water?49:12)+(s>0&&hasOpposite(d0)?OPPOSITE:0);
+     const streetEdge=s>0&&hasOpposite(d0)?OPPOSITE:0;
      for(let k=0;k<5;k++){
        const p=at(d0+k*step/5),q=at(d0+(k+1)*step/5);
        const band=(l,L,y,t,c)=>{
@@ -248,6 +255,14 @@ export function* prepareExpressCity(scene,job=null){
        };
        band(0,92,waterline,A.land,0xbfc9e7);
        band(92,320,waterline-.08,A.land,0x8d9db9);
+       if(raised&&!water&&!green){
+          // A continuous dark local access lane with its lit curb and
+          // pavement. Keep the actual river/park and tunnel terrain intact.
+          // The narrow ribbon is below the driveable deck, not another route.
+          band(streetEdge+5.8,streetEdge+10.1,waterline+.035,A.white,0x151c2b);
+          band(streetEdge+10.1,streetEdge+10.48,waterline+.045,A.white,0x46505b);
+          band(streetEdge+10.48,streetEdge+11.7,waterline+.04,A.white,0x29323e);
+       }
        if(water){
           band(1.8,span,waterline+.08,A.water,0xffffff);
           band(span,span+.61,waterline+.16,A.white,0x83859d);
@@ -269,17 +284,40 @@ export function* prepareExpressCity(scene,job=null){
        }
      }
      const offset=span+(green?36:0);
+     // Some front lots are deliberately empty because a large tower would
+     // infringe a reserve envelope, or variation skips it. A small low roof
+     // creates continuity without inventing a detailed new landmark.
+     // Use independent random numbers so all pre-existing buildings stay put.
+     function fillLot(j,count){
+       if(!raised||water||green)return;
+       const p=at(d0+step*(j+.5)/count);
+       const w=2.8+emptyLotSeed()*1.2,l=min(4.2,step/count*.17);
+       const [x,z]=point(p,s*(offset+w+3.5));
+       const radius=hypot(w+.7,l+.7)+.6;
+       if(!clear(x,z,radius)||budokanClearing(x,z,radius)||kasumiClearing(x,z,radius))return;
+       const pad={x,z,a:p.a};
+       const base=waterline+.05,Y=min(base+3.4+emptyLotSeed()*4.5,roofLimit(pad,radius));
+       if(Y<base+1.5)return;
+       quad(...ring(pad,w+.65,l+.65).map(t=>up(t,base)),0x424754);
+       box(pad,w,l,base,Y,0x252d3b,0x3c4656);
+       // One lit fascia on the side facing the expressway, not a point light.
+       panel(point(pad,-s*(w+.025),-l*.72),point(pad,-s*(w+.025),l*.72),
+         base+1.0,min(Y-.24,base+2.3),0x8b8d80,A.fronts[(i+j+800)%8]);
+     }
      for(let row=0;row<4;row++){
        yield;
        const count=[4,3,2,2][row];
        for(let j=0;j<count;j++){
-         if(row===0&&r()<(green?.46:.13))continue;
+         if(row===0&&r()<(green?.46:.13)){fillLot(j,count);continue}
          const p=at(d0+step*(j+.42+.16*r())/count);
          const w=6.4+row*1.5+r()*(row?7:4.6),l=step/(2*count)*(.53+.37*r());
          const side=offset+w+[0,36,91,160][row]+r()*(row*5+4.4);
          const [x,z]=point(p,s*side);
          const radius=hypot(w,l)+1.3;
-         if(!clear(x,z,radius)||budokanClearing(x,z,radius)||kasumiClearing(x,z,radius))continue;
+         if(!clear(x,z,radius)||budokanClearing(x,z,radius)||kasumiClearing(x,z,radius)){
+           if(row===0)fillLot(j,count);
+           continue;
+         }
          const h0=max(2,p.y),H=h0+5+(row*14+47)*r()**1.8;
          const high=row>0&&r()<(green?.14:.26);
          const Y=min(high?H+46+65*r():H,roofLimit({x,z},hypot(w,l)));

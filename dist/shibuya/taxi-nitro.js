@@ -1,5 +1,5 @@
 // Game-only taxi boost. State belongs to this highway ride, never a real car.
-export const NITRO_KMH=180,NITRO_SECONDS=30,NITRO_RECHARGE=10;
+export const NITRO_KMH=180,NITRO_SECONDS=30,NITRO_RECHARGE=5,NITRO_CUE_SECONDS=20;
 export const NITRO_LINE='お急ぎでしたら、少し急ぎますよ。……もしかして、お手洗いですか？ ここだけの秘密にしてくださるなら、ニトロも使えますよ。';
 export const eligible=s=>!!(s.highway&&s.taxi&&!s.fokus&&!s.virtualC1);
 export const active=s=>eligible(s)&&(s.highway.nitro?.active||0)>0;
@@ -19,8 +19,8 @@ export function tickNitro(s,dt){
 }
 export function returnToLeft(s){return eligible(s)&&!!s.highway.nitro?.returnLeft}
 export function finishReturn(s){if(s.highway?.nitro)s.highway.nitro.returnLeft=false}
-export function cueReady(s){return eligible(s)&&state(s).elapsed>=30&&!state(s).spoken}
-export function claimCue(s){if(!cueReady(s))return false;const n=state(s);n.spoken=true;n.cueHold=10;return true}
+export function cueReady(s){return eligible(s)&&state(s).elapsed>=NITRO_CUE_SECONDS&&!state(s).spoken}
+export function claimCue(s,busy=false){if(busy||!cueReady(s))return false;const n=state(s);n.spoken=true;n.cueHold=10;return true}
 export function unlockNitro(s,voicePending=false){if(!eligible(s))return false;const n=state(s);if(n.spoken&&!voicePending&&n.cueHold<1e-7)n.unlocked=true;return n.unlocked}
 export function nitroView(s){
  if(!eligible(s))return {visible:false,active:false,charge:0,seconds:0};

@@ -4,7 +4,7 @@ for(const p of ['dist','dist/pc']){
  const {setTourRoad}=await import('./'+p+'/shibuya/c1-path.js?v=ramp78');
  const {canRewind,rewindHighway,makeRewindPrompt}=await import('./'+p+'/shibuya/highway-rewind.js');
  const s=createState(),ctl=attach(s,()=>{},()=>{},()=>null);setTourRoad(true,true);s.taxi=true;s.hurry=true;
- assert(!canRewind(s));ctl.express(true,12,2200);s.view=2;s.assist=false;const old=s.highway;
+ assert(!canRewind(s));ctl.express(true,12,2200);assert(!s.hurry);s.hurry=true;s.view=2;s.assist=false;const old=s.highway;
  assert(canRewind(s)&&rewindHighway(s,ctl));assert.notEqual(s.highway,old);assert.equal(s.highway.d,0);assert.equal(s.view,2);assert(s.autoDrive&&s.taxi&&s.hurry&&!s.assist);assert(s.highway.traffic.some(c=>c.visible));
  for(let i=0;i<450;i++)ctl.update(1/45,{right:0,up:0,drift:false});
  assert(s.highway.d>0&&!s.highway.wall);

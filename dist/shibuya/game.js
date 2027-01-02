@@ -204,6 +204,9 @@ export function attach(s,fx,notice,planRoute){
  function express(auto,rolling=0,atDistance=0){
    const view=s.view,manual=s.freeSteering&&!auto;
    const moving=rolling>0&&!atDistance&&!!s.car, camera={camA:s.camA,orbit:s.orbit,orbitLeft:s.orbitLeft,pitch:s.pitch};
+   // A fresh highway taxi entry starts at easy pace. Rewind starts from
+   // an existing highway state and retains the passenger's selected pace.
+   if(!s.highway&&s.taxi&&!s.fokus&&!s.virtualC1)s.hurry=false;
    reset();startExpress(s,auto,atDistance);
    if(moving)Object.assign(s,camera,{view});
    if(manual)takeWheel(s);

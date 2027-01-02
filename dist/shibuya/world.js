@@ -1,3 +1,4 @@
+import {makeTamagawaGuardrail} from './tamagawa-guardrail.js';
 import {entryLink,exitLink} from './ramp-link.js?v=78';
 import {ghostOpacity,fadeGhostMaterials,restoreGhostMaterials} from './traffic-ghost.js?v=73';
 import {skyUniforms,skyLight,cloudShader} from './rain-sky.js'
@@ -132,7 +133,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
   makeCity(scene,landmarkLots);make109(scene);const signals=makeStreets(scene);
   const landmarks=makeLandmarks(scene);
   const viaduct=makeViaduct(scene),guidance=makeGuidance(scene);
-  scene.add(entryLink(true));
+  scene.add(entryLink(true),makeTamagawaGuardrail());
   makeSakura(scene);
   const hero=makePlayer();scene.add(hero);const crowd=makeCrowd(scene);
   const rain=rainSystem(scene),optics=renderer?night(scene,renderer):null;

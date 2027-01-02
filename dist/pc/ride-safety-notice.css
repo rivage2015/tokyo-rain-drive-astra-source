@@ -1,0 +1,36 @@
+#rideSafetyNotice{box-sizing:border-box;position:fixed;inset:0;margin:0;max-width:none;max-height:none;width:100%;height:100dvh;border:0;border-radius:0;padding: max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:#071426;color:#f8f3e6;text-align:center;overflow:auto;overscroll-behavior:contain;font-family:system-ui,sans-serif;touch-action:pan-y}
+#rideSafetyNotice[open]{display:grid;place-items:center}
+#rideSafetyNotice::backdrop{background:#071426}
+.rideSafetyPanel{box-sizing:border-box;width:min(850px,100%);max-width:100%;padding:clamp(12px,3vw,32px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.5vh,24px)}
+#rideSafetyNotice .rideSafetyIcon{width:clamp(40px,8vw,66px);height:auto;fill:none;stroke:#ffcc72;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#rideSafetyNotice h2{font-size:clamp(28px,4.5vw,52px);line-height:1.18;color:#ffce83;margin:0;outline:0;letter-spacing:.05em;font-weight:800}
+#rideSafetyText{width:min(780px,100%);display:grid;gap:clamp(10px,2vh,20px);font-size:clamp(18px,2.4vw,25px);line-height:1.55;letter-spacing:normal;overflow-wrap:anywhere}
+#rideSafetyText p{padding:0;margin:0;color:#f6f3e9;font:inherit}
+#rideSafetyText .rideSafetyStrong{color:#ffdc9f;font-size:1.05em;font-weight:800}
+#rideSafetyNotice .rideSafetyTimer{height:6px;width:min(360px,80%);border-radius:6px;overflow:hidden;background:#294252}
+#rideSafetyNotice .rideSafetyTimer i{height:100%;display:block;background:#ffce83;width:0}
+#rideSafetyNotice .rideSafetyWait{font-size:clamp(13px,1.8vw,17px);color:#c5d9e7;line-height:1.35}
+@media(max-height:480px) and (orientation:landscape){.rideSafetyPanel{padding:0 12px;gap:9px}#rideSafetyNotice .rideSafetyIcon{width:36px}#rideSafetyNotice h2{font-size:28px}#rideSafetyText{font-size:clamp(15px,2.5vh,19px);line-height:1.35;gap:7px}#rideSafetyNotice .rideSafetyWait{font-size:13px}}
+@media(max-width:360px) and (orientation:portrait){.rideSafetyPanel{padding:0;gap:12px}#rideSafetyText{font-size:17px;line-height:1.45;gap:10px}}
+/* Keep the mandatory text legible on smaller screens; longer explanations remain in the course guide. */
+.rideSafetyPanel{gap:clamp(8px,1.8vh,18px)}
+#rideSafetyText{gap:clamp(8px,1.5vh,15px);font-size:clamp(17px,2.15vw,24px);line-height:1.42}
+#rideSafetyText .rideSafetyLaw{border:1px solid #ffce835e;border-radius:11px;background:#112a3b;padding:clamp(9px,1.6vw,17px);text-align:start;display:grid;gap:7px}
+#rideSafetyText .rideSafetyLaw h3{font-size:.9em;line-height:1.25;color:#ffce83;margin:0;font-weight:760}
+#rideSafetyText .rideSafetyLaw ul{margin:0;padding-inline-start:1.2em;font-size:.82em;line-height:1.4;display:grid;gap:4px}
+#rideSafetyText .rideSafetyLaw li::marker{color:#ffce83}
+#rideSafetyText .rideSafetyClosing{font-weight:720;color:#f8f3e6}
+#nightStarts .rideSafetyDetails{margin-top:13px;border-top:1px solid #ffce835e;padding:10px 0;text-align:start;color:#d9e5ec;line-height:1.5}
+#nightStarts .rideSafetyDetails h3{color:#ffce83;margin:0 0 6px;font-size:15px}
+#nightStarts .rideSafetyDetails strong{font-size:13px}#nightStarts .rideSafetyDetails ul{margin:6px 0;padding-inline-start:18px;font-size:13px}
+#nightStarts .rideSafetyDetails p{margin:8px 0!important;font-size:13px;line-height:1.5}
+#nightStarts .rideSafetyDetails a{color:#93d7de;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:390px) and (orientation:portrait){#rideSafetyNotice{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.rideSafetyPanel{gap:8px;padding:0}#rideSafetyNotice .rideSafetyIcon{width:35px}#rideSafetyNotice h2{font-size:25px}#rideSafetyText{font-size:16px;line-height:1.36;gap:7px}#rideSafetyText .rideSafetyLaw{padding:8px;gap:4px}#rideSafetyText .rideSafetyLaw h3{font-size:13px}#rideSafetyText .rideSafetyLaw ul{font-size:13px;line-height:1.36;gap:4px}#rideSafetyNotice .rideSafetyWait{font-size:12px}}
+@media(max-height:480px) and (orientation:landscape){#rideSafetyNotice{padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}.rideSafetyPanel{gap:6px;padding:0 7px}#rideSafetyNotice .rideSafetyIcon{width:28px}#rideSafetyNotice h2{font-size:24px}#rideSafetyText{font-size:15px;line-height:1.3;gap:5px}#rideSafetyText .rideSafetyLaw{padding:6px 10px;gap:3px}#rideSafetyText .rideSafetyLaw h3{font-size:13px}#rideSafetyText .rideSafetyLaw ul{font-size:13px;line-height:1.3;gap:2px}#rideSafetyNotice .rideSafetyWait{font-size:12px}#rideSafetyNotice .rideSafetyTimer{height:4px}}
+
+/* Final responsive fit: all mandatory legal text must fit during the four-second notice. */
+@media(min-width:601px) and (min-height:481px){.rideSafetyPanel{width:min(1060px,100%);padding:10px 16px;gap:10px}#rideSafetyNotice .rideSafetyIcon{width:44px}#rideSafetyNotice h2{font-size:clamp(28px,4vw,40px)}#rideSafetyText{width:min(980px,100%);font-size:clamp(18px,2vw,22px);line-height:1.35;gap:8px}#rideSafetyText .rideSafetyLaw{padding:10px 16px;gap:5px}#rideSafetyText .rideSafetyLaw ul{font-size:18px;line-height:1.35;gap:3px}}
+@media(max-width:360px) and (orientation:portrait){#rideSafetyNotice{padding:8px 12px}.rideSafetyPanel{gap:6px}#rideSafetyNotice .rideSafetyIcon{width:25px}#rideSafetyNotice h2{font-size:23px}#rideSafetyText{font-size:15px;line-height:1.3;gap:6px}#rideSafetyText .rideSafetyLaw{padding:6px;gap:3px}#rideSafetyText .rideSafetyLaw ul{font-size:13px;line-height:1.3;gap:2px}}
+
+#rideSafetyText .rideSafetyLaw{width:min(760px,100%);justify-self:center;box-sizing:border-box}
+

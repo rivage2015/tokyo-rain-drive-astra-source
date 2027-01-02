@@ -1,3 +1,4 @@
+import {localizeSafetyDetails} from './ride-safety-notice.js?v=safetyLegal1';
 import {guideFor,stepsFor} from './play-guide.js?v=72';
 import {towerTitle} from './tower-narration.js';
 import {localeKey} from './ui-locale.js?v=resume3';
@@ -78,7 +79,7 @@ export function makeNightStarts({pause,start}){
   <div id="courseGuide" hidden>
     <div class="courseSafety" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1.8 21h20.4L12 3Z"/><path d="M12 9v5m0 3v.2"/></svg><strong id="courseSafetyText"></strong></div>
     <button type="button" id="courseGuideToggle" aria-expanded="false" aria-controls="courseGuideBody"><strong id="courseGuideLabel"></strong><i aria-hidden="true">+</i></button>
-    <div id="courseGuideBody" hidden><p class="guideIntro"></p><h3 class="guideCanTitle"></h3><div class="guideMenuLocations"></div><div class="guideSteps"></div><h3 class="guideLimitTitle"></h3><ul class="guideLimit"></ul></div>
+    <div id="courseGuideBody" hidden><p class="guideIntro"></p><h3 class="guideCanTitle"></h3><div class="guideMenuLocations"></div><div class="guideSteps"></div><h3 class="guideLimitTitle"></h3><ul class="guideLimit"></ul><div class="rideSafetyDetails"></div></div>
   </div>`
  document.body.append(dialog)
  const close=dialog.querySelector('header button'),list=dialog.querySelector('.startList')
@@ -137,6 +138,7 @@ export function makeNightStarts({pause,start}){
   )
   guideBody.querySelector('.guideLimitTitle').textContent=limitTitle
   fillList('.guideLimit',limits)
+  localizeSafetyDetails(guideBody.querySelector('.rideSafetyDetails'),localeKey)
  }
  let coursesOnly=false,opener=null
  const choices=[null,...departures]

@@ -1,0 +1,246 @@
+{
+  "id": "tamagawa-surface-route-v1",
+  "status": "game-geometry-estimate-street-view-reviewed",
+  "coordinateSystem": "Shibuya local equirectangular metres east x south z; profile along existing guide[6]",
+  "fields": [
+    "guideDistanceM",
+    "westInnerM",
+    "westWidthM",
+    "eastInnerM",
+    "eastWidthM",
+    "redLeftWeight",
+    "redRightWeight"
+  ],
+  "bounds": {
+    "lo": -635,
+    "hi": 425,
+    "count": 1061
+  },
+  "controls": [
+    [
+      -60,
+      -2.6,
+      9.75,
+      1,
+      9.75,
+      0,
+      0
+    ],
+    [
+      -27,
+      -2.3,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      0,
+      -0.8,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      65,
+      -0.5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      165,
+      -3.35,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      265,
+      -8.4,
+      9.75,
+      1.1,
+      9.2,
+      1,
+      0
+    ],
+    [
+      316,
+      -9.5,
+      9.75,
+      1.1,
+      9.2,
+      1,
+      0
+    ],
+    [
+      385,
+      -9.25,
+      9.75,
+      1.1,
+      9.2,
+      1,
+      0
+    ],
+    [
+      455,
+      -8.7,
+      9.75,
+      1.1,
+      9.2,
+      1,
+      0
+    ],
+    [
+      510,
+      -6.95,
+      9.75,
+      1.1,
+      9.2,
+      0.15,
+      0.85
+    ],
+    [
+      560,
+      -5.6,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0.7
+    ],
+    [
+      615,
+      -5.1,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      715,
+      -4.35,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      770,
+      -2.75,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      845,
+      -0.5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      920,
+      -0.5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      1018,
+      -0.5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      1068,
+      -1.8,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      1130,
+      -4.5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ],
+    [
+      1180,
+      -5,
+      9.75,
+      1.1,
+      9.2,
+      0,
+      0
+    ]
+  ],
+  "junctions": [
+    [
+      216,
+      7,
+      1
+    ],
+    [
+      -105,
+      6,
+      1
+    ],
+    [
+      -330,
+      7,
+      1
+    ],
+    [
+      -480,
+      7,
+      1
+    ]
+  ],
+  "references": [
+    {
+      "remainingM": 1490,
+      "date": "2025-03",
+      "pano": "https://www.google.com/maps/@35.6579021,139.7028772,17a,80y,252h,90t/data=!3m5!1e1!3m3!1sovgxdCxjUarfXODmhWXvYQ!2e0!7i16384"
+    },
+    {
+      "remainingM": 1080,
+      "date": "2025-03",
+      "pano": "https://www.google.com/maps/@35.6564772,139.6986388,33a,80y,248h,90t/data=!3m5!1e1!3m3!1sjlaR_dqM1uR43jkEA-bE4A!2e0!7i16384"
+    },
+    {
+      "remainingM": 955,
+      "date": "2026-11",
+      "pano": "https://www.google.com/maps/@35.6561545,139.6973713,34a,80y,255h,90t/data=!3m5!1e1!3m3!1sRleugeHwouS5tI1GqNlCnw!2e0!7i16384"
+    },
+    {
+      "remainingM": 628,
+      "date": "2026-11",
+      "pano": "https://www.google.com/maps/@35.6547807,139.6943293,37a,80y,212h,90t/data=!3m5!1e1!3m3!1sv4kizIQqrJeRr3UIBFVafw!2e0!7i16384"
+    }
+  ],
+  "notes": "Fixed game profile, not measured legal lane dimensions. Actual multilayer roads simplified to ground surface tour; final 300m is separate and unchanged."
+}

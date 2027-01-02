@@ -1,6 +1,6 @@
 import {active,NITRO_KMH} from './shibuya/taxi-nitro.js';
-// Game speeds in km/h. Highway driving has one ceiling in both taxi modes.
-export const expressTaxiKmh=80;
+// Game speeds in km/h. Start normal highway taxi rides at 60; hurry allows 100.
+export const expressTaxiKmh=60;
 // Brisk sightseeing is a game-only setting, confined to the scheduled
 // Shibuya approach. The actual path's corner and braking limits still apply.
 export const briskApproachKmh=60;

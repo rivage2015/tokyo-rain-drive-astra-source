@@ -1,0 +1,25 @@
+/* A temporary near-car readout, not another control. */
+#drive #hud #nitroSpeed{
+ position:absolute;left:calc(50% + clamp(70px,10vw,155px));right:auto;
+ bottom:clamp(164px,35dvh,300px);top:auto;z-index:6;
+ display:flex;align-items:baseline;justify-content:center;gap:5px;
+ min-width:94px;box-sizing:border-box;padding:7px 10px 8px;
+ color:#fff3c8;background:#071b2ddd;border:1px solid #f6d48b9e;
+ border-radius:10px;text-shadow:0 1px 4px #000;font:700 12px/1 Arial,sans-serif;
+ pointer-events:none;direction:ltr;white-space:nowrap;box-shadow:0 2px 10px #0005
+}
+#drive #hud #nitroSpeed strong{font:900 clamp(29px,3.4vw,39px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+#drive #hud #nitroSpeed span{font-size:11px;color:#f5f1dc}
+#drive #hud #nitroSpeed[hidden],#drive #hud:is(.quiet,.tray,[inert]) #nitroSpeed,#drive.virtual-c1 #nitroSpeed,#drive:not(.taxi) #nitroSpeed,
+body:has(#nightStarts[open]) #drive #hud #nitroSpeed{display:none!important}
+@media(max-width:600px) and (orientation:portrait){
+ #drive #hud #nitroSpeed{
+  left:auto;right:clamp(35px,13vw,72px);bottom:calc(34dvh + 72px);
+  min-width:88px;padding:6px 8px 7px;
+ }
+ #drive #hud #nitroSpeed strong{font-size:29px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #drive #hud #nitroSpeed{bottom:calc(clamp(110px,25dvh,220px) + 54px);padding:5px 8px;min-width:84px}
+ #drive #hud #nitroSpeed strong{font-size:28px}
+}
