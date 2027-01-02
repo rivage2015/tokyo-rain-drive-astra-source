@@ -21,8 +21,8 @@ export function makeHighwayInvite(){
   get offered(){return offered},get attention(){return attention()}};
 }
 // Move the existing button (rather than duplicating its handler). Preserve
-// the normal menu's order, and retain the accessible resume button.
-export function bindHighwayInvite(invite,{menu,settings,vehicle,error,title}){
+// the normal menu's order, and retain both fixed navigation buttons.
+export function bindHighwayInvite(invite,{menu,settings,vehicle,error,navigation,normalAnchor}){
  function update(eligible,entering=false){
   const promote=!!eligible&&invite.offered;
   if(promote&&entering)invite.open()
@@ -30,11 +30,9 @@ export function bindHighwayInvite(invite,{menu,settings,vehicle,error,title}){
   if(settings.classList.contains('highwayVehicleOffer')===promote)return
   settings.classList.toggle('highwayVehicleOffer',promote)
   if(promote){
-   settings.insertBefore(vehicle,settings.firstElementChild)
-   vehicle.after(error)
+   navigation.after(vehicle,error)
   }else{
-   settings.insertBefore(vehicle,title)
-   settings.insertBefore(error,title)
+   normalAnchor.after(vehicle,error)
   }
  }
  return {update}

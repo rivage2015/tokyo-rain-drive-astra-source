@@ -1,6 +1,6 @@
 # TOKYO RAIN DRIVE / 東京雨景
 
-**12 Days of Astra — contest edition, build 87 (2027-01-01 JST)**  
+**12 Days of Astra — contest edition, build 88 (2027-01-02 JST)**  
 A chill taxi ride through rainy Tokyo. Built by Rivage (Takashi Fukutomi) through iterative dialogue with ChatGPT and Codex, including Astra 6.3.
 
 - **[Play the complete game for free](https://tokyo-rain-astra.rivage2015.chatgpt.site/)** — desktop and mobile.
@@ -35,6 +35,8 @@ ChatGPT and Codex (iterative natural-language development), JavaScript ES module
 Build 85 adds the fourth VIRTUAL C1 free-driving course, a direct rolling start in the approved FoKus Liora with no traffic, selectable chase-camera distance, 70% minimap, improved wet-road lighting and new portrait/landscape title art. The taxi title retains its original composition in a higher-resolution asset. The virtual road loop is an artistic simulation, not a surveyed reproduction. Two-lap controller simulation and desktop/mobile profile UI checks were performed; no time trial or ranking. See [design lock](design/LIORA_TITLE_REAR_V8.json) and [simulation test](test-c1.mjs). On real roads obey traffic laws and speed limits.
 
 Build 86 defaults VIRTUAL C1 to driving/engine and rain sounds with background music off. The original composition “ZONE — 雨の残響” (warm trance, 138 BPM) can be enabled in the in-game menu; its volume is independent from the sightseeing score, which is unchanged. Adaptive resolution updates now precede drawing in the same animation frame, avoiding a cleared framebuffer after rendering. PC and mobile frame-order and music-control tests passed; the creator confirmed the reported flicker was no longer observed on iPhone. The original track's synthesis code and design metadata are in [audio-design](audio-design/); the recording is part of the playable game, not redistributed separately.\n\nBuild 87 keeps the VIRTUAL C1 autopilot centered in the left lane instead of following a racing line. Both device profiles passed two-lap tests and smooth manual-to-auto steering recovery; other courses, car model, visual and audio assets are unchanged. See [left-lane test](test-c1-left-lane.mjs).
+
+Build 88 places Resume driving and Return to Title together at the top of the menu, keeping both reachable while scrolling in all four courses. It preserves the highway invitation and the menu during vehicle boarding/arrival. Desktop and mobile portrait route checks and a mobile landscape C1 check passed in the browser; physical-device validation remains separate. No vehicle, road, audio or physics assets were changed. See [menu navigation test](test-menu-nav.mjs).
 
 ## License and credits
 

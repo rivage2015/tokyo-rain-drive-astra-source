@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="./sightseeing.css">
 <link rel="stylesheet" href="./manual-drive.css">
 <link rel="stylesheet" href="./exit-dock.css">
-<link rel="stylesheet" href="./scenery.css?v=mapclose75">
+<link rel="stylesheet" href="./scenery.css?v=menu95">
 <link rel="stylesheet" href="./visit.css?v=cup1">
 <link rel="stylesheet" href="./bgm.css">
 <link rel="stylesheet" href="./rain-mix.css">
@@ -42,7 +42,7 @@
 #drive.hotel-exit #hud > :not(#trayOpen):not(#note):not(.credit){visibility:hidden}
 #drive.hotel-exit #hud::after{content:'';position:absolute;inset:0;background:#061020;opacity:var(--hotel-fade,0);pointer-events:none;z-index:20}
 @media(max-width:600px){#drive #hud #towerDash{right:8px;bottom:calc(var(--bt,0px) + 170px);width:133px;padding:6px}}
-</style><link rel="stylesheet" href="./liora-dash64.css?v=menu67"></head>
+</style><link rel="stylesheet" href="./liora-dash64.css?v=menu95"></head>
 <body>
 <main id="drive" class="taxi">
 <canvas id="scene" aria-label="Night taxi tour of Tokyo"></canvas>
@@ -129,7 +129,10 @@
   </div>
  </section>
  <section id="settings" hidden>
-  <button type="button" id="settingsResume" class="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg><span data-copy="resumeRide">走行に戻る</span></button>
+  <div id="settingsActions">
+  <button type="button" id="settingsResume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/></svg><span data-copy="resumeRide">走行に戻る</span></button>
+  <button id="settingsTitle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg><span dir="auto">タイトルに戻る</span></button>
+  </div>
   <header><div><small>TOKYO RAIN DRIVE</small><h1>東京雨景</h1></div></header>
   <button type="button" id="settingsAuto" aria-pressed="false" aria-describedby="settingsAutoStatus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 11q10-4 20 0m-20 0q9 0 10 11q1-11 10-11"/></svg><span>オートパイロット</span><b data-native dir="ltr">OFF</b></button>
   <p id="settingsAutoStatus" hidden role="status"></p>
@@ -140,7 +143,6 @@
     <strong id="c1CameraLabel">カメラの距離</strong>
     <div class="c1-camera-choices"><button type="button" value="85" aria-pressed="true">近</button><button type="button" value="100" aria-pressed="false">標準</button><button type="button" value="115" aria-pressed="false">遠</button></div>
   </div>
-  <button id="settingsTitle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg><span dir="auto">タイトルに戻る</span></button>
   <div class="sub">Ginza · Tokyo Station · Nihonbashi</div>
   <label class="settingsLanguage"><span data-native data-copy="language">Language</span>
    <select id="settingsLanguage" data-native data-language aria-label="Language" dir="auto"></select>
@@ -188,7 +190,7 @@ if(new URLSearchParams(location.search).has('start'))document.querySelector('#ni
 onLanguageChange(showTitleLanguage);
 installLanguage();
 installRainMix(document.getElementById('rainMix'));
-import('./tokyo-main.js?v=c1left87').then(m=>m.boot()).catch(error=>{
+import('./tokyo-main.js?v=menu95').then(m=>m.boot()).catch(error=>{
  console.error(error);
  const errorText=document.getElementById('progress');
  errorText.dataset.copy='loadError';

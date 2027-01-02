@@ -153,15 +153,24 @@
 #drive #hud:not(.quiet) #trayOpen{grid-area:auto;z-index:3;pointer-events:auto;max-width:calc(100% - 30px)}
 #drive #hud:not(.quiet):not(.scenery) #trayOpen{bottom:var(--bt)}
 #drive #hud:not(.quiet) #trayOpen span{white-space:normal;overflow-wrap:anywhere}
-#settings #settingsResume{
- position:sticky;top:0;z-index:5;width:100%;min-height:60px;padding:10px 14px;
- background:#91f3e3;color:#092d36;border:2px solid #cafff5;border-radius:15px;
- font-size:clamp(17px,4.8vw,21px);font-weight:800;line-height:1.25;
- box-shadow:0 5px 18px #00131f9e;gap:10px;white-space:normal
+/* Both exit paths are visible together, even while scrolling the menu. */
+#settings{scroll-padding-top:90px}
+#settingsActions{
+ position:sticky;top:0;z-index:12;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+ gap:8px;align-items:stretch;padding:0 0 8px;background:#102237;border-radius:12px;
+ box-shadow:0 5px 12px #07142799;
 }
-#settings #settingsResume svg{width:26px;height:26px}
+#settings #settingsActions button{width:100%;min-height:54px;height:auto;min-width:0;padding:9px 8px;
+ gap:6px;white-space:normal;line-height:1.18;font-weight:800;text-align:center}
+#settings #settingsActions button span{min-width:0;overflow-wrap:anywhere}
+#settings #settingsResume{
+ background:#91f3e3;color:#092d36;border:2px solid #cafff5;border-radius:12px;
+ font-size:clamp(14px,3.6vw,18px);box-shadow:0 4px 12px #00131f63;
+}
+#settings #settingsTitle{font-size:clamp(14px,3.6vw,16px);border-radius:12px}
+#settingsActions svg{width:20px;height:20px;flex:none}
 #settings #settingsResume:active{background:#d0fff6;color:#092d36}
-
+@media(max-width:380px){#settings #settingsActions button{padding:8px 5px;gap:4px;font-size:13px}#settingsActions svg{width:17px;height:17px}}
 /* A reachable autopilot switch while the HUD is inert under the pause menu. */
 #settingsAuto{min-height:54px;gap:10px;justify-content:start;text-align:start;color:#ffefc6;border-color:#ffe093aa;font-weight:700}
 #settingsAuto span{min-width:0;overflow-wrap:anywhere}

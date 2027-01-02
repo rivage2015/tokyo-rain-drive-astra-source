@@ -1,6 +1,6 @@
 import {guideFor} from './play-guide.js?v=72';
 import {modernCues} from './shibuya-modern-cues.js?v=77';
-import {makeHighwayInvite,bindHighwayInvite,HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS} from './highway-invite.js?v=invite82';
+import {makeHighwayInvite,bindHighwayInvite,HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS} from './highway-invite.js?v=menu95';
 import {drawDrive} from './shibuya/arcade-slide.js?v=sport65';
 import {towerAudio,towerLines,towerGuide,towerTitle,towerPlace} from './tower-narration.js';
 import {createTowerGear} from './tower-gear.js?v=liora64';
@@ -196,7 +196,7 @@ export async function boot(){
  function release(){clearControls();pad.release(true)}
 
  const highwayInvite=makeHighwayInvite();
- const highwayOffer=bindHighwayInvite(highwayInvite,{menu:$('trayOpen'),settings:$('settings'),vehicle:$('settingsVehicle'),error:$('vehicleError'),title:$('settingsTitle')});
+ const highwayOffer=bindHighwayInvite(highwayInvite,{menu:$('trayOpen'),settings:$('settings'),vehicle:$('settingsVehicle'),error:$('vehicleError'),navigation:$('settingsActions'),normalAnchor:$('settingsMap')});
  const inviteEligible=()=>!!(west&&s.highway&&s.taxi&&!s.fokus&&!switchingVehicle&&!pendingVisit&&!onFoot);
  function syncHighwayOffer(entering=false){highwayOffer.update(inviteEligible(),entering)}
  let returnVeil=null
@@ -368,6 +368,9 @@ export async function boot(){
    pendingVisit=false;onFoot?.close();quitGuide();release();setFokus(s,false);
    const fromC1=!!s.virtualC1;
    if(west)bindWorld(null);expressRide=false;
+   initial=null;
+   document.querySelector('#nightMenu .ticket').classList.remove('fromPlace');
+   $('depart').textContent=label('depart');
    setC1Title(fromC1);
    titleButton.hidden=true;cockpit({active:false});
    s.view=0;wasAuto=false;s.expressLanding=false;
@@ -381,7 +384,7 @@ export async function boot(){
    }
  }
  titleButton.onclick=returnToTitle;
- click('trayTitle',returnToTitle);click('settingsTitle',returnToTitle);
+ click('trayTitle',returnToTitle);click('settingsTitle',returnToTitle);click('settingsResume',()=>show());
  function setC1Title(on){
    c1Title=!!on;
    $('nightMenu').classList.toggle('c1-title',c1Title);
@@ -616,7 +619,7 @@ export async function boot(){
  }
  q.onchange=()=>changeQuality(q.value);
  tq.onchange=()=>changeQuality(tq.value);
- document.querySelectorAll('.close').forEach(b=>b.onclick=()=>show());
+ document.querySelectorAll('#atlas .close').forEach(b=>b.onclick=()=>show());
  $('dialog').onclick=e=>{if(e.target===$('dialog'))show()};
  bindDriveButtons(document.querySelectorAll('[data-key]'),holds,'key','held');
  click('reset',()=>startRide(s.virtualC1?departures.find(p=>p.route==='virtual-c1'):s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
@@ -632,11 +635,11 @@ export async function boot(){
  });
  click('trayDepartures',()=>s.virtualC1?starts.openCourses($('trayDepartures'),3):starts.open(trip?trip.distance-s.left:0,false,$('trayDepartures')));
  click('chooseStart',()=>c1Title?starts.openCourses($('chooseStart'),3):starts.open(0,false,$('chooseStart')));
- const initial=departures.find(p=>p.id===entry.searchParams.get('start'));
+ let initial=departures.find(p=>p.id===entry.searchParams.get('start'));
  function localizeRide(){
    for(const [id,source] of visibleText)text(id,source);
    setC1Title(c1Title);
-   if(initial&&initial.route!=='virtual-c1')$('depart').textContent=initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):label('startNear').replace('{place}',translate(initial.name));
+   $('depart').textContent=initial&&initial.route!=='virtual-c1'?initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):label('startNear').replace('{place}',translate(initial.name)):label('depart');
    $('autoText').setAttribute('data-short',label('auto'));
    $('auto').setAttribute('aria-label',translate('オートパイロット'));
    $('note').lang=language;$('note').dir=direction;

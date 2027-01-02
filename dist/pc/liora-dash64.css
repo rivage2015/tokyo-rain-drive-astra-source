@@ -44,3 +44,6 @@
  #drive #hud.liora-dash #meter>div:first-child{gap:4px}
  #drive #hud.liora-dash #meter .speedUnit{font-size:11px}
 }
+
+/* During boarding and the hotel arrival, the instrument menu is hidden. Keep the taxi-style fallback reachable. */
+#drive:is(.boarding,.hotel-exit) #hud:not(.quiet) #trayOpen{display:flex;visibility:visible;pointer-events:auto;z-index:6}
