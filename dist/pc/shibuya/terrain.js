@@ -1,3 +1,4 @@
+import {rampGroundGLSL} from './ramp-fit.js';
 import {tamagawaPixels,bounds,tamagawaEnabled,tamagawaGLSL} from './tamagawa-profile.js';
 import {fullWidth,fullHeight,fullEnabled,edgePixels,lanePixels,fullRoadGLSL} from './full-road-field.js';
 import {naturalPixels,naturalWidth,naturalHeight,naturalEnabled,naturalGLSL} from './natural-junctions.js';
@@ -125,6 +126,7 @@ export function road(scene){
     ${naturalGLSL}
     ${fullRoadGLSL}
     ${tamagawaGLSL}
+    ${rampGroundGLSL}
     ${wetFilmGLSL}
     void main(){
       vec2 q=w.xz;float d=distance(cameraPosition,w);
@@ -145,7 +147,7 @@ export function road(scene){
         laneAA=max(laneAA,min(.27,.61*fwidth(sideDist)));
         footprint=max(length(dFdx(q)),length(dFdy(q)));
       #endif
-      StreetDesign design=designStreet(q,edge,laneAA);vec2 naturalFix=fixNatural(q,design.edge,laneAA);FullRoad full=fullRoadAt(q,naturalFix.x,laneAA);Tamagawa tama=tamagawaAt(q,full.edge,laneAA);edge=tama.edge;
+      StreetDesign design=designStreet(q,edge,laneAA);vec2 naturalFix=fixNatural(q,design.edge,laneAA);FullRoad full=fullRoadAt(q,naturalFix.x,laneAA);Tamagawa tama=tamagawaAt(q,full.edge,laneAA);RampGround ramp=rampGround(q,fixStreetEdge(q,tama.edge),laneAA);edge=ramp.edge;
       float pavement=1.-smoothstep(-.1,.08,edge);
       vec4 p=reverseVP*vec4(w,1.);
       vec2 uv=p.xy/max(.01,p.w)*.5+.5;
@@ -265,7 +267,7 @@ export function road(scene){
       float zebra=texture2D(roadCrossings,(q-vec2(56.,-24.))/vec2(160.,80.)).r;
       // R246 under the viaduct. Measure from the eastbound approach,
       // keeping both buffers clear of the turning circle and the ramp seam.
-      if(q.x< -636. && q.x> -770. && q.y>660. && q.y<760.){
+      if(tama.gate<.001 && ramp.gate<1. && q.x< -636. && q.x> -770. && q.y>660. && q.y<760.){
         vec2 local=q-vec2(-694.,702.);
         float along=dot(local,vec2(.942,-.335));
         float across=dot(local,vec2(.335,.942));
@@ -281,15 +283,18 @@ export function road(scene){
         dash=max(dash,activePaint*max(max(rails,chevron),broken));
         col+=vec3(.048,.008,.005)*east*strip(offset+3.24,1.52,aa)*activePaint*(.6+.4*grain);
       }
-      float white=visibility*max(max(max(sidePaint,mix(mix(dash,design.white,design.weight),full.white,full.gate)),naturalFix.y*(1.-full.gate+full.gate*(1.-step(.05,full.white)))),zebra);
+      float white=visibility*max(max(max(sidePaint,mix(mix(dash,design.white,design.weight),full.white,full.gate)),naturalFix.y*(1.-full.gate)),zebra);
       float yellow=visibility*mix(mix(orange,design.yellow,design.weight),full.yellow,full.gate)*(1.-zebra);
-      white=mix(white,visibility*max(tama.white,zebra),tama.gate);yellow*=1.-tama.gate;
+      // Within the owned surface corridor, one profile paints all lines.
+      // Fade only at the distant longitudinal/lateral extent; preserve zebra.
+      float tamaOwner=smoothstep(.001,.18,tama.gate);
+      white=mix(white,visibility*max(tama.white,zebra),tamaOwner);yellow*=1.-tamaOwner;white=mix(white,visibility*ramp.white,ramp.gate);yellow*=1.-ramp.gate;
       // Dark, textured paved separator rather than a flat grey slab.
       float medJoint=1.-smoothstep(.025,.13,abs(fract((q.x+q.y*.32)*.25)-.5));
-      col=mix(col,vec3(.037,.048,.051)*(.64+.44*grain+.19*gravel-.22*medJoint),mix(mix(design.median,full.median,full.gate),tama.median,tama.gate));
-      bounce*=1.-.52*mix(mix(design.median,full.median,full.gate),tama.median,tama.gate);
-      col+=vec3(.078,.020,.010)*design.bus*(1.-tama.gate)*(.6+.4*grain);
-      col+=vec3(.072,.018,.010)*tama.red*(.6+.4*grain);
+      col=mix(col,vec3(.037,.048,.051)*(.64+.44*grain+.19*gravel-.22*medJoint),(1.-ramp.gate)*mix(mix(design.median,full.median,full.gate),tama.median,tama.gate));
+      bounce*=1.-.52*(1.-ramp.gate)*mix(mix(design.median,full.median,full.gate),tama.median,tama.gate);
+      col+=vec3(.078,.020,.010)*design.bus*(1.-ramp.gate)*(1.-tama.gate)*(.6+.4*grain);
+      col+=vec3(.072,.018,.010)*tama.red*(1.-ramp.gate)*(.6+.4*grain);
       float marking=max(white,yellow);
       // Road markings share the same water film and illumination as the
       // asphalt, with worn glass beads and subdued reflections in the paint.

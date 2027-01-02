@@ -45,6 +45,25 @@ export function designAt(x,z,old,phase=designPhase,out=newSection){
  }
  return out;
 }
+// v98 repair: retain the already-established Meiji/Miyamasuzaka profiles
+// after the route-wide raster pass. Only the adjacent curb bands are touched.
+// Preserve actual broad openings and unrelated roads (west station apron).
+export function fixStreetEdge(x,z,old,phase=designPhase){
+ if(phase<2||x<245||x>460||z< -8||z>146)return old;
+ let idx,t,other,lo,hi,feather,opening=1;
+ if(phase>=3&&x>272&&x<332&&z>0&&z<32){idx=2;t=x;other=z;lo=272;hi=332;feather=8;}
+ else if(z>20&&z<146&&x>350){idx=1;t=z;other=x;lo=20;hi=146;feather=10;opening=smooth((Math.abs(z-114)-4)/5)}
+ else return old;
+ const base=idx===1?-4:270,A=corridorData[idx],f=t-base,i=Math.min(A.length-2,Math.floor(f)),u=f-i,P=A[i],Q=A[i+1];
+ const b=(other-mix(P[0],Q[0],u))/Math.hypot(1,Q[0]-P[0]);
+ const L=mix(P[1],Q[1],u),R=mix(P[2],Q[2],u);
+ // Meiji east edge only: road to the west includes independent station roads.
+ if(idx===1&&b<=0)return old;
+ const target=idx===1?R-b:Math.min(b-L,R-b);
+ if(Math.abs(target)>4.5||Math.abs(old-target)>3.5)return old;
+ const g=smooth((t-lo)/feather)*smooth((hi-t)/feather)*smooth((4.5-Math.abs(target))/1.2)*smooth((3.5-Math.abs(old-target))/1)*opening;
+ return mix(old,target,g);
+}
 export const streetDesignGLSL=`
 uniform sampler2D streetProfile;
 uniform float streetPhase;
@@ -85,5 +104,19 @@ StreetDesign designStreet(vec2 q,float old,float aa){
  rowDesign(o,q,old,2.0,270.0,345.0,6.0,3.0,0.0,0.0,vec3(341.00,9999.00,9999.00),vec3(8.00,0.00,0.00),aa);
  rowDesign(o,q,old,3.0,-600.0,190.0,20.0,4.0,0.0,1.0,vec3(-105.00,-330.00,-480.00),vec3(10.00,12.00,12.00),aa);
  return o;
+}
+float fixStreetEdge(vec2 q,float old){
+ if(streetPhase<2.||q.x<245.||q.x>460.||q.y< -8.||q.y>146.)return old;
+ float row,t,other,lo,hi,feather,base,opening=1.;
+ if(streetPhase>=3.&&q.x>272.&&q.x<332.&&q.y>0.&&q.y<32.){row=2.;t=q.x;other=q.y;lo=272.;hi=332.;feather=8.;base=270.;}
+ else if(q.y>20.&&q.y<146.&&q.x>350.){row=1.;t=q.y;other=q.x;lo=20.;hi=146.;feather=10.;base=-4.;opening=sb((abs(q.y-114.)-4.)/5.);}
+ else return old;
+ float f=t-base,i=floor(f),u=f-i;vec4 A=roadRow(row,i),B=roadRow(row,i+1.),P=mix(A,B,u);
+ float b=(other-P.x)/sqrt(1.+(B.x-A.x)*(B.x-A.x));
+ if(row<1.5&&b<=0.)return old;
+ float target=row<1.5?P.z-b:min(b-P.y,P.z-b);
+ if(abs(target)>4.5||abs(old-target)>3.5)return old;
+ float g=sb((t-lo)/feather)*sb((hi-t)/feather)*sb((4.5-abs(target))/1.2)*sb((3.5-abs(old-target))/1.)*opening;
+ return mix(old,target,g);
 }
 `;

@@ -4,7 +4,7 @@
 // West is negative lateral offset, east is positive. Profiles define every
 // paved lane, both kerbs and the separator as one coherent cross section.
 import {guide,sample} from './routes.js';
-export const bounds={lo:-635,hi:425,count:1061};
+export const bounds={lo:-870,hi:425,count:1296};
 export const controls=[
  // distance, west inner boundary, west width, east inner, east width, left red/bay, right red
  [-60,-2.6,9.75,1.0,9.75,0,0],
@@ -24,13 +24,20 @@ export const controls=[
  [845,-.5,9.75,1.1,9.2,0,0],
  [920,-.5,9.75,1.1,9.2,0,0],
  [1018,-.5,9.75,1.1,9.2,0,0],
- [1068,-1.8,9.75,1.1,9.2,0,0],
- [1130,-4.5,9.75,1.1,9.2,0,0],
- [1180,-5,9.75,1.1,9.2,0,0]
+ [1068,-1.8,9.75,2.0,9.2,0,0],
+ [1100,-3.0,9.75,4.2,9.2,0,0],
+ [1130,-4.5,9.75,6.6,9.2,0,0],
+ [1180,-5.15,9.75,6.7,9.2,0,0.3],
+ [1225,-6.5,9.75,5.7,9.2,0,0.8],
+ [1260,-7.05,9.75,5.1,9.2,0,0.25],
+ [1295,-7.05,9.75,4.9,9.2,0,0],
+ [1335,-6.65,9.75,4.8,9.2,0,0],
+ [1400,-6.0,9.75,4.5,9.2,0,0],
+ [1470,-6.0,9.75,4.5,9.2,0,0]
 ];
 // Only known intersections can open the curb. Old raster is retained across
 // the narrow connection itself, not used as arbitrary roadway width.
-export const junctions=[[216,7,1],[-105,6,1],[-330,7,1],[-480,7,1]];
+export const junctions=[[216,7,1],[-105,6,1],[-330,7,1],[-480,7,1],[-762,18,2]];
 const min=Math.min,max=Math.max,abs=Math.abs,clamp=v=>max(0,min(1,v)),sm=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
 export function section(d){
  let i=0;while(i<controls.length-2&&d>controls[i+1][0])i++;
@@ -63,27 +70,32 @@ const out={edge:0,gate:0,white:-1,yellow:-1,median:0,red:0};
 const enabled=typeof location==='undefined'||new URLSearchParams(location.search).get('tamagawa')!=='old';
 export {enabled as tamagawaEnabled};
 function band(x,half){return half-abs(x)}
+// Smooth union/intersection of signed distances: a finite side-street opening
+// joins the main curb tangentially instead of the old hard rectangular notch.
+function smin(a,b,k){const h=clamp(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h)}
+function smax(a,b,k){return -smin(-a,-b,k)}
 export function tamagawaAt(x,z,old){
  out.edge=old;out.gate=out.median=out.red=0;out.white=out.yellow=-1;
- if(!enabled||x<=lo||x>=hi||z<110||z>775)return out;
+ if(!enabled||x<=lo||x>=hi||z<110||z>865)return out;
  const [c,a,d,L,I,J,R,redL,redR]=rowAt(x),b=(z-c)*Math.sin(a),s=d-(z-c)*Math.cos(a);
- const g=sm((x-lo)/25)*sm((413-x)/16)*sm((b+48)/7)*sm((38-b)/7)*sm((z-145-20*sm((x-390)/15))/12);
+ const g=sm((x-lo)/40)*sm((413-x)/16)*sm((b+48)/7)*sm((38-b)/7)*sm((z-145-20*sm((x-390)/15))/12);
  if(g<.001)return out;
  const j=joinAt(x),e=min(b-L,R-b);
  // Actual side streets remain open, but only within their finite intersection.
  // No more wholesale restoration of the old oversized road polygon.
- let branch=-100;for(const [at,w] of junctions){if(at===-105)continue;const t=w-abs(x-at);branch=max(branch,min(t,old,3-max(L-b,b-R)))}
- const road=max(e,branch);
+ let branch=-100;for(const [at,w,kind] of junctions){if(at===-105||kind!==1)continue;const t=w-abs(x-at);branch=max(branch,smin(smin(t,old,2.4),3-max(L-b,b-R),1.5))}
+ const road=smax(e,branch,4.8);
  out.edge=mix(old,road,g);out.gate=g;
  const dash=2.0-abs(((s%9)+9)%9-4.5),broken=v=>min(.085-abs(v),dash);
  const bay=max(1-sm((d-45)/80),sm((d-725)/80));
- let white=max(broken(b-(I-3.25)),mix(broken(b-(I-6.5)),band(b-(I-6.5),.086),bay),broken(b-(J+3.25)),broken(b-(J+6.5)),band(b-I,.081),band(b-J,.081));
+ const eastBay=sm((d-1090)/80)*sm((1290-d)/30);
+ let white=max(broken(b-(I-3.25)),mix(broken(b-(I-6.5)),band(b-(I-6.5),.086),bay),mix(broken(b-(J+3.25)),band(b-(J+3.25),.085),eastBay),broken(b-(J+6.5)),band(b-I,.081),band(b-J,.081));
  // Outer shoulders remain equal-width continuous strips except side-street openings.
  const lineJ=max(j,sm((17-abs(x+105))/8));white=min(white,(lineJ*2-1)*.09);
- const hatch=sm((d+48)/15)*sm((65-d)/20),h=min(b-I,J-b);
+ const hatch=max(sm((d+48)/15)*sm((65-d)/20),sm((d-1190)/15)*sm((1277-d)/20)),h=min(b-I,J-b);
  out.white=max(white,min(band(e-.49,.073),(lineJ*2-1)*.09),min(h-.12,band(((s+b-I)%3.6+3.6)%3.6-1.8,.10),(hatch*2-1)*.09));out.yellow=-1;
  out.median=sm((b-I)/.18)*sm((J-b)/.18)*j*g;
- out.red=g*j*max(redL*sm((b-L-.2)/.2)*sm((L+3.15-b)/.25),redR*sm((b-I+3.15)/.25)*sm((I-b-.2)/.2));
+ out.red=g*j*max(redL*sm((b-L-.2)/.2)*sm((L+3.15-b)/.25),redR*mix(sm((b-I+3.15)/.25)*sm((I-b-.2)/.2),sm((b-R+3.15)/.25)*sm((R-b-.2)/.2),sm((d-1090)/80)));
  return out;
 }
 export const tamagawaGLSL=`
@@ -91,28 +103,33 @@ uniform sampler2D tamagawaProfile;
 uniform float tamagawaOn;
 struct Tamagawa {float edge;float gate;float white;float median;float red;};
 float ts(float v){return smoothstep(0.,1.,v);}
-vec4 tRow(float i,float row){return texture2D(tamagawaProfile,vec2((i+.5)/1061.,(row+.5)/3.));}
+vec4 tRow(float i,float row){return texture2D(tamagawaProfile,vec2((i+.5)/1296.,(row+.5)/3.));}
 float tBand(float v,float w,float aa){return 1.-smoothstep(w-aa,w+aa,abs(v));}
-float tJoin(float x){return ts((abs(x-216.)-7.)/6.)*ts((abs(x+105.)-6.)/6.)*ts((abs(x+330.)-7.)/6.)*ts((abs(x+480.)-7.)/6.);}
+float tJoin(float x){return ts((abs(x-216.)-7.)/6.)*ts((abs(x+105.)-6.)/6.)*ts((abs(x+330.)-7.)/6.)*ts((abs(x+480.)-7.)/6.)*ts((abs(x+762.)-18.)/6.);}
+float tSmin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float tSmax(float a,float b,float k){return -tSmin(-a,-b,k);}
 Tamagawa tamagawaAt(vec2 q,float old,float aa){
  Tamagawa r=Tamagawa(old,0.,0.,0.,0.);
- if(tamagawaOn<.5||q.x<=-635.||q.x>=425.||q.y<110.||q.y>775.)return r;
- float f=q.x+635.,i=min(1059.,floor(f)),u=f-i;
+ if(tamagawaOn<.5||q.x<=-870.||q.x>=425.||q.y<110.||q.y>865.)return r;
+ float f=q.x+870.,i=min(1294.,floor(f)),u=f-i;
  vec4 P=mix(tRow(i,0.),tRow(i+1.,0.),u),B=mix(tRow(i,1.),tRow(i+1.,1.),u),C=mix(tRow(i,2.),tRow(i+1.,2.),u);
  float b=(q.y-P.x)*sin(P.y),s=P.z-(q.y-P.x)*cos(P.y);
- float g=ts((q.x+635.)/25.)*ts((413.-q.x)/16.)*ts((b+48.)/7.)*ts((38.-b)/7.)*ts((q.y-145.-20.*ts((q.x-390.)/15.))/12.);
+ float g=ts((q.x+870.)/40.)*ts((413.-q.x)/16.)*ts((b+48.)/7.)*ts((38.-b)/7.)*ts((q.y-145.-20.*ts((q.x-390.)/15.))/12.);
  if(g<.001)return r;
  float L=P.w,I=B.x,J=B.y,R=B.z,e=min(b-L,R-b),j=tJoin(q.x);
- float branch=max(7.-abs(q.x-216.),max(7.-abs(q.x+330.),7.-abs(q.x+480.)));branch=min(branch,3.-max(L-b,b-R));
- r.edge=mix(old,max(e,min(branch,old)),g);r.gate=g;
+ float branch=max(tSmin(7.-abs(q.x-216.),old,2.4),max(tSmin(7.-abs(q.x+330.),old,2.4),tSmin(7.-abs(q.x+480.),old,2.4)));
+ branch=tSmin(branch,3.-max(L-b,b-R),1.5);
+ r.edge=mix(old,tSmax(e,branch,4.8),g);r.gate=g;
  float dash=1.-smoothstep(1.8,2.2,abs(mod(s,9.)-4.5));
- float div=min(abs(b-I+3.25),min(abs(b-J-3.25),abs(b-J-6.5)));
+ float div=min(abs(b-I+3.25),abs(b-J-6.5));
+ float eastBay=ts((P.z-1090.)/80.)*ts((1290.-P.z)/30.);
+ float eastLine=tBand(b-J-3.25,.085,aa)*mix(dash,1.,eastBay);
  float bay=max(1.-ts((P.z-45.)/80.),ts((P.z-725.)/80.));
  float outer=tBand(b-I+6.5,.085,aa)*mix(dash,1.,bay);
- float hatch=ts((P.z+48.)/15.)*ts((65.-P.z)/20.)*ts((b-I-.12)/.12)*ts((J-b-.12)/.12);
- r.white=max(max(max(tBand(div,.085,aa)*dash,outer),max(tBand(b-I,.081,aa),tBand(b-J,.081,aa))),max(tBand(e-.49,.073,aa),hatch*tBand(mod(s+b-I,3.6)-1.8,.10,aa)))*max(j,ts((17.-abs(q.x+105.))/8.));
+ float hatch=max(ts((P.z+48.)/15.)*ts((65.-P.z)/20.),ts((P.z-1190.)/15.)*ts((1277.-P.z)/20.))*ts((b-I-.12)/.12)*ts((J-b-.12)/.12);
+ r.white=max(max(max(max(tBand(div,.085,aa)*dash,eastLine),outer),max(tBand(b-I,.081,aa),tBand(b-J,.081,aa))),max(tBand(e-.49,.073,aa),hatch*tBand(mod(s+b-I,3.6)-1.8,.10,aa)))*max(j,ts((17.-abs(q.x+105.))/8.));
  r.median=ts((b-I)/.18)*ts((J-b)/.18)*j*g;
- r.red=g*j*max(B.w*ts((b-L-.2)/.2)*ts((L+3.15-b)/.25),C.x*ts((b-I+3.15)/.25)*ts((I-b-.2)/.2));
+ r.red=g*j*max(B.w*ts((b-L-.2)/.2)*ts((L+3.15-b)/.25),C.x*mix(ts((b-I+3.15)/.25)*ts((I-b-.2)/.2),ts((b-R+3.15)/.25)*ts((R-b-.2)/.2),ts((P.z-1090.)/80.)));
  return r;
 }
 `;

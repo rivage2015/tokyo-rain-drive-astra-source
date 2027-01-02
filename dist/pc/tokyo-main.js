@@ -54,7 +54,7 @@ const read=(k,d)=>{try{return localStorage.getItem('rain.contest.'+k)??d}catch{r
 const save=(k,v)=>{try{localStorage.setItem('rain.contest.'+k,v)}catch{}};
 const limit=(n,a,b)=>Math.min(b,Math.max(a,n));
 import {translate,language,direction,label,localeKey,message,onLanguageChange} from './ui-locale.js?v=resume3';
-import {panelInput} from './menu-pad.js';
+import {panelInput,squareMenuAction} from './menu-pad.js?v=pad-full-menu';
 import {passengerView,bindNitroButton} from './scenery.js?v=nitro-isolated93';
 // The tour starts in a taxi. Switch only on an explicit player request.
 export async function setFokus(state,enabled=true){
@@ -859,6 +859,8 @@ export async function boot(){
     else panelInput(pad,$('nightMenu'),()=>$('depart').click(),{selector:'button,select'});
     return null;
   }
+  const squareAction=squareMenuAction(pad,mode);
+  if(squareAction!==undefined){show(squareAction);return null}
   if(pad.tap(9)){show(mode?'':'settings');return null}
   if(mode){
     if(pad.tap(1))show();
@@ -871,7 +873,7 @@ export async function boot(){
   if(pad.tap(4)){show('atlas');return null}
   if(pad.tap(14)||pad.tap(15))toggleIndicator(s,pad.tap(14)?-1:1);
   if(pad.tap(13))hurry(!s.hurry);
-  if(pad.tap(3)||pad.tap(10))camera();if(pad.tap(2))toggleAuto();if(pad.tap(5))recover();
+  if(pad.tap(3)||pad.tap(10))camera();if(pad.tap(5))recover();
   if(pad.tap(0)){
     if(!titleButton.hidden&&!s.autoDrive&&Math.abs(c.speed)<.12){titleButton.click();return null}
     if(s.highway||s.autoDrive)clean(!quiet);

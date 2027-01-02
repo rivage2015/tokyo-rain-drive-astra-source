@@ -1,3 +1,4 @@
+import {bypassEntry} from './ramp-fit.js';
 // Control points measured on the PLATEAU carriageway layer.
 // Traffic and lane offsets are for gameplay, not real traffic guidance.
 const {sin,cos,hypot,atan2,min,max}=Math;
@@ -92,4 +93,4 @@ export const bunkaStops=mark(viaBunka,[...stops.slice(0,3),[75,1,'106前'],
 const bypass=[[370,188],[321,208],[245,239],[187,261],[96,295],[-4,335],[-101,371],[-211,402],[-278,421],[-313,431],[-330,440],[-355,464],[-387,512],[-415,557],[-444,592],[-478,621],[-519,646],[-567,668],[-647,698],[-729,724],[-787,744],[-853,767],[-985,815]];
 const west=[[-807,963],[-808,867],[-805,740],[-808,666],[-801,612],[-780,554],[-744,454],[-698,341],[-682,287],[-679,250],[-686,212],[-704,174],[-744,111],[-835,-21],[-917,-159]];
 guide.push(trace(bypass),trace(west));
-trafficPaths.push(trace(bypass,5,true),trace(west,4.8,true));
+trafficPaths.push(bypassEntry(trace(bypass,5,true)),trace(west,4.8,true));

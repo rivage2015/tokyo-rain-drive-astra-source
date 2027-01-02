@@ -1,7 +1,8 @@
+import {rampGroundAt} from './ramp-fit.js';
 import {tamagawaAt} from './tamagawa-profile.js';
 import {fullRoadAt} from './full-road-field.js';
 import {naturalAt} from './natural-junctions.js';
-import {designAt} from './street-design.js?v=natural93';
+import {designAt,fixStreetEdge} from './street-design.js?v=natural93';
 import {visualEdge} from './road-visual-boundary.js';
 import {wetGain,wetReflection,wetCityCut} from './wet-contrast.js'
 import {softRain,westLamps} from './rain-light.js'
@@ -440,7 +441,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
        const tl=(1-U)*(1-V),tr=U*(1-V),bl=(1-U)*V,br=U*V;
        const physicalEdge=(field[a0]*tl+field[a0+4]*tr+field[a1]*bl+field[a1+4]*br-128)*.0625;
        const design=designAt(wx,wz,visualEdge(wx,wz,physicalEdge));
-       const natural=naturalAt(wx,wz,design.edge);const full=fullRoadAt(wx,wz,natural.edge);const tama=tamagawaAt(wx,wz,full.edge);const edge=tama.edge;
+       const natural=naturalAt(wx,wz,design.edge);const full=fullRoadAt(wx,wz,natural.edge);const tama=tamagawaAt(wx,wz,full.edge);const ramp=rampGroundAt(wx,wz,fixStreetEdge(wx,wz,tama.edge));const edge=ramp.edge;
        const k=i*4,grain=noise[((wx*61|0)+(wz*60|0)*337)&65535];
        const ripple=water[((wx*27|0)&255)+(((wz*27|0)&255)<<8)];
 
@@ -527,10 +528,10 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
            const fuzz=min(.156,.019+.0014*d);
            let gold=.106-side;let white=max(natural.guide,.072-abs(edge-.49),flags>225?.086-abs(side-3.32):-1);
            if(design.weight>0){const w=design.weight;const sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(design.yellow);white=max(natural.guide,.072-abs(edge-.49),(1-w)*sd(flags>225?.086-abs(side-3.32):-1)+w*sd(design.white));R=R*(1-.52*design.median)+18*design.median;G=G*(1-.52*design.median)+23*design.median;Bb=Bb*(1-.52*design.median)+25*design.median;R+=38*design.bus;G+=9*design.bus;Bb+=4*design.bus}
-           if(full.gate>0){const w=full.gate,sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(full.yellow);white=max(natural.guide,.072-abs(edge-.49),(1-w)*sd(white)+w*sd(full.white));}
-           if(tama.gate>0){const w=tama.gate,sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)-w*fuzz;white=(1-w)*sd(white)+w*sd(tama.white);R+=37*tama.red;G+=9*tama.red;Bb+=4*tama.red;R=R*(1-tama.median)+29*tama.median;G=G*(1-tama.median)+33*tama.median;Bb=Bb*(1-tama.median)+37*tama.median;}
+           if(full.gate>0){const w=full.gate,sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(full.yellow);white=max(.072-abs(edge-.49),(1-w)*sd(natural.guide)-w*fuzz,(1-w)*sd(white)+w*sd(full.white));}
+           if(tama.gate>0&&ramp.gate<1){const u=clamp01((tama.gate-.001)/.179),w=u*u*(3-2*u)*(1-ramp.gate),sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)-w*fuzz;white=(1-w)*sd(white)+w*sd(tama.white);const red=tama.red*(1-ramp.gate),med=tama.median*(1-ramp.gate);R+=37*red;G+=9*red;Bb+=4*red;R=R*(1-med)+29*med;G=G*(1-med)+33*med;Bb=Bb*(1-med)+37*med;}
            // Keep the Shinsen buffer aligned with the WebGL road.
-           if(wx< -636&&wx> -770&&wz>660&&wz<760&&edge>1){
+           if(tama.gate<.001&&ramp.gate<1&&wx< -636&&wx> -770&&wz>660&&wz<760&&edge>1){
              const along=(wx+694)*.942-(wz-702)*.335;
              const across=(wx+694)*.335+(wz-702)*.942;
              const east=across<12,offset=east?across+.35-.011*along:21.15+.009*along-across;
@@ -541,6 +542,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
              white=max(white,min(max(rails,min(v,.83-u),broken),(fade*2-1)*fuzz));
              if(east&&abs(offset+3.24)<1.52)R+=fade*(27+grain*5);
            }
+           if(ramp.gate>0){const w=ramp.gate,sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)-w*fuzz;white=(1-w)*sd(white)+w*sd(ramp.white);}
            if(edge<.2){R*=.67;G*=.67;Bb*=.67}
            else if(level>0&&side<4.97&&d<27){
              const t=abs(abs(abs(side-3.32)-1.66)-.75);

@@ -47,3 +47,11 @@ export function panelInput(pad,root,primary,{horizontal=true,selector='button,se
  else primary()
  return true
 }
+
+// Square is a full-settings shortcut, not an autopilot or tray shortcut.
+// Return undefined when it was not pressed; return the caller's closed mode
+// when the full menu is already open. The normal panel controls stay intact.
+export function squareMenuAction(pad,mode,full='settings',closed=''){
+ if(!pad.tap(2))return undefined
+ return mode===full?closed:full
+}

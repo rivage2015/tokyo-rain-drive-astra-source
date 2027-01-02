@@ -1,5 +1,6 @@
 // Lightweight illustrative connectors. Same route axis in both worlds.
 import * as T from './three.js';
+import {ground} from './geo.js';
 import {loopAt,exitAt,SHIBA_END} from './c1-path.js?v=ramp78';
 import {paintGate} from './c1-signs.js?v=ramp78';
 const material=new Map();
@@ -42,6 +43,19 @@ function sign(group,p,type,w=7.5){
 export function entryLink(street=false){
  const g=new T.Group();g.name='渋谷入口・簡易ETCランプ';
  const p=entry(5);
+ const sideLevel=(p,x)=>street?Math.max(p.y,ground(p.x+Math.cos(p.a)*x,p.z+Math.sin(p.a)*x)):p.y;
+ function wall(side,from,to,height){
+  const pos=[],idx=[],col=[],color=new T.Color();
+  const pt=(d,x,h)=>{const p=entry(d);return [p.x+Math.cos(p.a)*x,sideLevel(p,x)+h,p.z+Math.sin(p.a)*x]};
+  function face(a,b,c,d,t){const i=pos.length/3;pos.push(...a,...b,...c,...d);color.setHex(t);for(let j=0;j<4;j++)col.push(color.r,color.g,color.b);idx.push(i,i+1,i+2,i,i+2,i+3)}
+  const inner=side*4.7,outer=side*4.96;
+  for(let d=from;d<to;d+=2){const e=Math.min(d+2,to),h=height(d),H=height(e);
+   face(pt(d,inner,0),pt(e,inner,0),pt(e,inner,H),pt(d,inner,h),0x626f7c);
+   face(pt(d,outer,0),pt(e,outer,0),pt(e,outer,H),pt(d,outer,h),0x586572);
+   face(pt(d,inner,h),pt(e,inner,H),pt(e,outer,H),pt(d,outer,h),0x8795a1);
+  }
+  const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(pos,3));m.setAttribute('color',new T.Float32BufferAttribute(col,3));m.setIndex(idx);m.computeBoundingSphere();g.add(new T.Mesh(m,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+ }
  // Two short connected canopy bays conceal the world seam naturally.
  for(const d of [-7,7,21]){
    const q=entry(d);box(g,q,0,5.72,0,10.7,.38,14.5,0x344659);
@@ -53,23 +67,17 @@ export function entryLink(street=false){
   for(const x of [-2.4,2.4])box(g,q,x,5.33,0,2.0,.08,.25,0xffe9c0);
  }
  sign(g,entry(-16.5),'shibuya',7.8);
- // Low acoustic screens between the columns, open above the driver.
- for(let d=-10;d<25;d+=5)for(const side of [-1,1]){
-   const q=entry(d),h=1.25+1.35*Math.max(0,1-Math.abs(d-6)/22);
-   box(g,q,side*4.64,h*.5,0,.22,h,4.98,0x586572);
-   box(g,q,side*4.64,h,0,.27,.10,5,0x8795a1)
- }
+ // In the city scene the parapet starts at pavement level, then rises
+ // continuously; the highway scene has its own matching deck parapet.
+ if(street){for(const side of [-1,1])wall(side,-16,116,d=>Math.min(1.05,Math.max(0,(d+16)/18)*1.05))}
  if(!street)streetBase(g,entry,-80,108,d=>33.2+Math.min(d,32)*.044,55);
  // Only the surface scene needs the future viaduct; in the motorway
  // scene the original deck renderer already builds this exact strip.
  if(street){
-   ribbon(g,entry,0,116,-4.25,4.25,.024,0x262e3a);
-   for(const x of [-3.63,3.63])ribbon(g,entry,0,116,x-.07,x+.07,.045,0xb3bcc2);
-   for(let d=6;d<114;d+=16)ribbon(g,entry,d,d+6,-.075,.075,.046,0xb3bcc2);
-   for(let d=20;d<116;d+=8)for(const side of [-1,1]){
-     const q=entry(d);box(g,q,side*4.42,.55,0,.24,1.1,7.95,0x626f7c);
-     box(g,q,side*4.42,1.12,0,.28,.11,7.95,0xaab0b5)
-   }
+   ribbon(g,entry,64,116,-4.71,4.71,.024,0x202b39);
+   for(const x of [-3.63,3.63])ribbon(g,entry,64,116,x-.07,x+.07,.045,0xb3bcc2);
+   for(let d=70;d<114;d+=16)ribbon(g,entry,d,d+6,-.075,.075,.046,0xb3bcc2);
+
  }
  return g
 }
