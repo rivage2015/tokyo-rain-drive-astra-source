@@ -65,7 +65,7 @@ function spawn(h,lane,d){
   const b=h.traffic.find(v=>!v.visible);
   if(!b)return;
   const quick=lane.side>0;
-  b.visible=true;b.d=d;b.side=lane.side;b.steer=0;
+  b.visible=true;b.d=d;b.side=lane.side;b.steer=0;b.npcMerge=null;b.npcLaneTime=0;
   b.cruise=((quick?64:54)+rnd(h)*(quick?6:9)-(b.kind===3?4:0))/3.6;
   b.taxiBoost=0;b.sampleD=null;b.speed=min(b.cruise,bendSpeed(b));b.accel=0;b.brake=b.stopped=false;
   // Keep each lane sorted from tail to head. The models themselves are
@@ -82,6 +82,8 @@ function stream(h,lane,v,dt=0){
   // Only admit traffic from a boundary when it can approach the driver.
   // Otherwise a slower car can be respawned every few frames behind us.
   const flow=(lane.side>0?66:58)/3.6;
+  // Do not spawn into the destination lane of an in-flight NPC merge.
+  const spawnClear=d=>lane.side>0||!h.lanes[1].cars.some(b=>b.visible&&b.npcMerge&&abs(b.d-d)<42);
   if(h.midnight){
     // Track empty road beyond the 520 m actor window. At low speeds the
     // occupied lane queues behind us, so the open lane needs a longer gap.
@@ -89,10 +91,10 @@ function stream(h,lane,v,dt=0){
     else lane.clearance+=Math.max(0,flow-v)*dt;
     if(v<flow&&(a.length||lane.clearance<lane.back-520))return;
   }
-  if(v>=flow&&(!a.length||a[a.length-1].d<h.d+430-lane.front)){
+  if(v>=flow&&spawnClear(h.d+428)&&(!a.length||a[a.length-1].d<h.d+430-lane.front)){
     spawn(h,lane,h.d+428);lane.front=h.midnight?422+rnd(h)*90:65+rnd(h)*54;
   }
-  if(v<flow&&(!a.length||a[0].d>h.d-90+lane.back)){
+  if(v<flow&&spawnClear(h.d-89)&&(!a.length||a[0].d>h.d-90+lane.back)){
     spawn(h,lane,h.d-89);lane.back=h.midnight?680+rnd(h)*100:68+rnd(h)*46;
   }
 }
@@ -113,9 +115,22 @@ function driveLane(h,lane,c,dt){
   for(let i=lane.cars.length-1;i>=0;i--){
     const b=lane.cars[i];
     if(occupied&&b.d<h.d&&h.d<front){front=h.d;lead=c.speed}
-    const gap=front-b.d;
+    // A changing NPC reserves both lanes until its physical body has
+    // cleared the passing lane. The destination's front car (including the
+    // player's car) must constrain its speed throughout the merge.
+    let other=Infinity,otherSpeed=0;
+    if(lane.side<0||b.npcMerge){
+      const list=lane.side<0?h.lanes[1].cars:h.lanes[0].cars;
+      for(const x of list){
+        if(!x.visible||(lane.side<0&&!x.npcMerge)||x.d<b.d||x.d>=other)continue;
+        other=x.d;otherSpeed=x.speed;
+      }
+      if(b.npcMerge&&playerUses(h,-LANE)&&h.d>=b.d&&h.d<other){other=h.d;otherSpeed=c.speed}
+    }
+    const gap=min(front,other)-b.d;
     const pace=taxiPace(b,b.cruise,b===leader?b.d-h.d:Infinity,dt,true);
-    const wanted=follow(min(pace,bendSpeed(b)),b.speed,gap,lead,.9);
+    const effectiveLead=other<front?otherSpeed:lead;
+    const wanted=follow(min(pace,bendSpeed(b)),b.speed,gap,effectiveLead,.9);
     const target=clamp((wanted-b.speed)*1.1,-5.5,1.95);
     b.accel=damp(b.accel,target,5,dt);
     const old=b.speed;
@@ -127,6 +142,77 @@ function driveLane(h,lane,c,dt){
 }
 function startLane(side){
   return {side,cars:[],front:92,back:81};
+}
+// Left-hand traffic: a right-lane NPC has no entitlement to cruise
+// indefinitely there. Keep a necessary pass, signal first, reserve front
+// and rear space in the travel lane (including the player), then follow a
+// smooth moving lane target with the existing bicycle steering model.
+const NPC_SIGNAL=1.3,NPC_MERGE=4.0;
+function playerUses(h,side){
+  return abs(h.side-side)<WIDTH||h.automatic&&(h.target===side||h.change?.lane===side);
+}
+function usefulNPCPass(h,b,c){
+  for(const a of h.lanes[0].cars){
+    const gap=a.d-b.d,gain=b.cruise-a.speed;
+    if(a.visible&&gap>=0&&gap<60+max(0,gain)*4&&gain>1.7)return true;
+  }
+  // Treat the player's manually/automatically driven taxi as a slower left
+  // leader as well; never nominate a collision-prone cut-in.
+  return !!c&&playerUses(h,-LANE)&&h.d>=b.d&&h.d-b.d<60+max(0,b.cruise-c.speed)*4&&b.cruise-c.speed>1.7;
+}
+function npcMergeRoom(h,b,c,wait){
+  const horizon=NPC_MERGE+wait;
+  function clear(d,v){
+    const delta=d-b.d,closing=b.speed-v;
+    return delta>=0
+      ?delta>=14+b.speed*.95+max(0,closing)*horizon
+      :-delta>=14+v*.95+max(0,-closing)*horizon;
+  }
+  if(playerUses(h,-LANE)&&!clear(h.d,c.speed))return false;
+  if(h.lanes[0].cars.some(a=>a.visible&&!clear(a.d,a.speed)))return false;
+  // A second NPC cannot reserve the same slot simultaneously.
+  return !h.lanes[1].cars.some(a=>a!==b&&a.visible&&a.npcMerge&&!clear(a.d,a.speed));
+}
+function npcMergePlan(h,c,dt){
+  if(h.emptyRoad)return;
+  for(const b of h.lanes[1].cars){
+    b.npcLaneTime=(b.npcLaneTime||0)+dt;
+    const m=b.npcMerge;
+    if(m){
+      if(m.age<NPC_SIGNAL){
+        m.age=min(NPC_SIGNAL,m.age+dt);
+        if(m.age>=NPC_SIGNAL&&!npcMergeRoom(h,b,c,0)){b.npcMerge=null;b.npcLaneTime=0;continue}
+      }
+      if(m.age>=NPC_SIGNAL){
+        // Do not change lanes while stopped. Equal-slope quintic target;
+        // motorwayArc supplies the real continuous body motion.
+        m.progress=min(1,m.progress+dt*min(1,b.speed/8)/NPC_MERGE);
+        const t=m.progress,e=t*t*t*(10+t*(6*t-15));
+        b.side=LANE-2*LANE*e;
+      }
+      continue;
+    }
+    if(b.npcLaneTime<1.5||b.speed<3||b.d<340||tourRoad&&b.d>branchEnd-210)continue;
+    if(abs(at(b.d).curve)>.012||abs(at(b.d+25).curve)>.012)continue;
+    // A genuinely useful pass is allowed to finish even below 65km/h.
+    // After it, or on an open road, return left instead of blocking it.
+    if(usefulNPCPass(h,b,c)||!npcMergeRoom(h,b,c,NPC_SIGNAL))continue;
+    b.npcMerge={age:0,progress:0};
+  }
+}
+function finishNPCMerges(h){
+  const right=h.lanes[1].cars,left=h.lanes[0].cars;
+  for(let i=right.length-1;i>=0;i--){
+    const b=right[i];
+    if(!b.visible||!b.npcMerge||b.npcMerge.progress<1)continue;
+    const p=at(b.d),actual=(b.x-p.x)*cos(p.a)+(b.z-p.z)*sin(p.a);
+    // Reserve the old lane until the real render pivot, not just the
+    // steering target, is outside its collision envelope.
+    if(actual>LANE-WIDTH-.06)continue;
+    right.splice(i,1);left.push(b);
+    b.side=-LANE;b.npcMerge=null;b.npcLaneTime=0;
+  }
+  left.sort((a,b)=>a.d-b.d);right.sort((a,b)=>a.d-b.d);
 }
 
 // The other carriageway has its own random sequence and queues. It never
@@ -237,11 +323,17 @@ export function startExpress(s,auto=false,start=0){
   }
   position(s);s.camA=s.car.a;
 }
+function* laneCandidates(h,side){
+  yield* h.lanes[side>0?1:0].cars;
+  if(side<0)for(const b of h.lanes[1].cars)if(b.npcMerge)yield b;
+}
 function nearestAhead(h,side){
-  for(const b of h.lanes[side>0?1:0].cars)if(b.d>=h.d)return b;
+  let a;
+  for(const b of laneCandidates(h,side))if(b.visible&&b.d>=h.d&&(!a||b.d<a.d))a=b;
+  return a;
 }
 function room(h,v,side,wait=0){
-  for(const b of h.lanes[side>0?1:0].cars){
+  for(const b of laneCandidates(h,side)){
     const delta=b.d-h.d,closing=v-b.speed;
     // Reserve both the current gap and the projected gap at the end of
     // a lane change. A faster car approaching from behind has priority.
@@ -351,7 +443,7 @@ export function recoverExpress(s){
   const side=nearestLane(h.side);
   for(let step=0;step<=460;step+=2)for(const lane of [side,-side]){
     const d=h.d+step;
-    if(h.traffic.some(b=>b.visible&&b.side===lane&&b.d>d-13&&b.d<d+10))continue;
+    if(h.traffic.some(b=>b.visible&&(abs(b.side-lane)<WIDTH||b.npcMerge)&&b.d>d-13&&b.d<d+10))continue;
     h.d=d;h.side=h.target=lane;h.yaw=h.lateral=h.accel=h.autoTime=h.cool=0;h.wall=false;
     h.change=null;setSignal(s.car,0,s.clock);
     h.at=sportAT();s.mt=null;s.car.steer=s.car.slip=s.car.speed=0;s.gas=s.drift=s.brake=false;
@@ -482,13 +574,15 @@ export function updateExpress(s,dt,u){
   position(s);
   if(h.change&&abs(h.change.lane-h.side)<.075&&abs(h.lateral)<.16)h.change=null;
   if(auto)setSignal(c,h.change?.side||rampSignal(c),s.clock);
+  npcMergePlan(h,c,dt);
   for(const lane of h.lanes){
     for(const b of lane.cars)b.wasBehind=b.d<oldD;
     driveLane(h,lane,c,dt);
     for(const b of lane.cars)if(!b.wasBehind&&b.d<h.d)h.passed++;
     stream(h,lane,c.speed,dt);
-    for(const b of lane.cars)setSignal(b,rampSignal(b),s.clock);
+    for(const b of lane.cars)setSignal(b,b.npcMerge?-1:rampSignal(b),s.clock);
   }
+  finishNPCMerges(h);
   opposingTraffic(h,dt);
   s.camA+=wrap(c.a-s.camA)*(1-exp(-dt*(s.view>1?27:sport&&!s.reduce?7.5:8.5)));
   s.orbitLeft-=dt;

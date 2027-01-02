@@ -1,4 +1,5 @@
-import {designPhase,corridorPixels,corridorWidth,corridorHeight,streetDesignGLSL} from './street-design.js';
+import {naturalPixels,naturalWidth,naturalHeight,naturalEnabled,naturalGLSL} from './natural-junctions.js';
+import {designPhase,corridorPixels,corridorWidth,corridorHeight,streetDesignGLSL} from './street-design.js?v=natural93';
 import {roadVisualPixels,roadVisualCount,roadVisualGLSL,visualEnabled} from './road-visual-boundary.js';
 import {wetFilmGLSL} from './wet-contrast.js'
 // Street classification and relief are derived from the PLATEAU surface mask and
@@ -80,10 +81,11 @@ export function road(scene){
   const field=new T.DataTexture(paintGrid(),W,H,T.RGBAFormat);
   field.minFilter=field.magFilter=T.LinearFilter;field.generateMipmaps=false;field.needsUpdate=true;
   const boundary=new T.DataTexture(roadVisualPixels,roadVisualCount,1,T.RGBAFormat);boundary.minFilter=boundary.magFilter=T.NearestFilter;boundary.generateMipmaps=false;boundary.needsUpdate=true;
+  const natural=new T.DataTexture(naturalPixels,naturalWidth,naturalHeight,T.RGBAFormat,T.UnsignedByteType);natural.minFilter=natural.magFilter=T.LinearFilter;natural.generateMipmaps=false;natural.needsUpdate=true;
   const streets=new T.DataTexture(corridorPixels,corridorWidth,corridorHeight,T.RGBAFormat,T.FloatType);streets.minFilter=streets.magFilter=T.NearestFilter;streets.generateMipmaps=false;streets.needsUpdate=true;
   const rt=new T.WebGLRenderTarget(640,360,{minFilter:T.LinearFilter,depthBuffer:true});
   const uniforms={
-    streetProfile:{value:streets},streetPhase:{value:designPhase},visualBoundary:{value:boundary},visualBoundaryEnabled:{value:visualEnabled?1:0},roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
+    naturalField:{value:natural},naturalOn:{value:naturalEnabled?1:0},streetProfile:{value:streets},streetPhase:{value:designPhase},visualBoundary:{value:boundary},visualBoundaryEnabled:{value:visualEnabled?1:0},roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
     roadNoise:{value:tex},roadField:{value:field},worldSpan:{value:new T.Vector2(W*.5,H*.5)},
     reflection:{value:rt.texture},reverseVP:{value:new T.Matrix4()},hero:{value:new T.Vector3()},
     car:{value:0},brake:{value:0},wet:{value:1},quality:{value:1}
@@ -116,6 +118,7 @@ export function road(scene){
     }
     ${roadVisualGLSL}
     ${streetDesignGLSL}
+    ${naturalGLSL}
     ${wetFilmGLSL}
     void main(){
       vec2 q=w.xz;float d=distance(cameraPosition,w);
@@ -136,7 +139,7 @@ export function road(scene){
         laneAA=max(laneAA,min(.27,.61*fwidth(sideDist)));
         footprint=max(length(dFdx(q)),length(dFdy(q)));
       #endif
-      StreetDesign design=designStreet(q,edge,laneAA);edge=design.edge;
+      StreetDesign design=designStreet(q,edge,laneAA);vec2 naturalFix=fixNatural(q,design.edge,laneAA);edge=naturalFix.x;
       float pavement=1.-smoothstep(-.1,.08,edge);
       vec4 p=reverseVP*vec4(w,1.);
       vec2 uv=p.xy/max(.01,p.w)*.5+.5;
@@ -272,7 +275,7 @@ export function road(scene){
         dash=max(dash,activePaint*max(max(rails,chevron),broken));
         col+=vec3(.048,.008,.005)*east*strip(offset+3.24,1.52,aa)*activePaint*(.6+.4*grain);
       }
-      float white=visibility*max(max(sidePaint,mix(dash,design.white,design.weight)),zebra);
+      float white=visibility*max(max(max(sidePaint,mix(dash,design.white,design.weight)),naturalFix.y),zebra);
       float yellow=visibility*mix(orange,design.yellow,design.weight)*(1.-zebra);
       // Dark, textured paved separator rather than a flat grey slab.
       float medJoint=1.-smoothstep(.025,.13,abs(fract((q.x+q.y*.32)*.25)-.5));

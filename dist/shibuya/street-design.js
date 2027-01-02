@@ -25,7 +25,7 @@ export function designAt(x,z,old,phase=designPhase,out=newSection){
   if(phase===4&&i===3)w=smooth((t-s.lo)/s.feather)*smooth((nearSide+7)/3);
   if(w<=out.weight)continue;
   let junction=1;for(const [at,half] of s.junctions)junction*=smooth((Math.abs(t-at)-half)/6);
-  const is246=i===0||i===3,centreGap=is246&&M>.95,lower=centreGap?-.5:0,upper=centreGap?M:0;
+  const is246=i===0||i===3,gap=is246?smooth((M-.65)/1.5):0,centreGap=gap>.01,lower=-.5*gap,upper=M*gap;
   const shapeWeight=w*junction;
   // Reallocate excessive flat raster pavement into a clearly delineated shoulder.
   // Junctions are preserved; boundary movement is capped at 7m.
@@ -35,11 +35,11 @@ export function designAt(x,z,old,phase=designPhase,out=newSection){
   const side=across<lower?lower-across:across-upper;
   const dashed=((t%9+9)%9)<4.4;
   if(dashed&&side>1)white=.085-Math.min(Math.abs(side-3.3),is246?Math.abs(side-6.6):1e3);
-  if(centreGap)white=Math.max(white,.09-Math.min(Math.abs(across-lower),Math.abs(across-upper)));
-  else yellow=.105-Math.abs(across);
+  if(centreGap)white=Math.max(white,Math.min(.09-Math.min(Math.abs(across-lower),Math.abs(across-upper)),(gap*2-1)*.09));
+  yellow=Math.min(.105-Math.abs(across),(1-gap*2)*.105);
   if(junction<.08){white=yellow=-1;}
   else{white=Math.min(white,(junction*2-1)*.09);yellow=Math.min(yellow,(junction*2-1)*.105)}
-  const median=centreGap?smooth((across-lower)/.12)*smooth((upper-across)/.12)*shapeWeight:0;
+  const median=centreGap?smooth((across-lower)/.12)*smooth((upper-across)/.12)*shapeWeight*gap:0;
   const bus=is246&&x<266&&x> -108?smooth((across-L)/.24)*smooth((L+3.2-across)/.24)*shapeWeight:0;
   out.weight=w*smooth((nearSide+.8)/.8);out.edge=edge;out.white=white;out.yellow=yellow;out.median=median;out.bus=bus;
  }
@@ -66,15 +66,14 @@ void rowDesign(inout StreetDesign o,vec2 q,float old,float row,float lo,float hi
  float junction=sb((abs(t-joins.x)-radii.x)/6.)*sb((abs(t-joins.y)-radii.y)/6.)*sb((abs(t-joins.z)-radii.z)/6.);
  float shapeWeight=w*junction;
  float edge=mix(old,old+clamp(nearSide-old,-7.,7.),shapeWeight);
- bool centreGap=is246>.5&&M>.95;float lower=centreGap?-.5:0.,upper=centreGap?M:0.;
+ float gap=is246*sb((M-.65)/1.5);bool centreGap=gap>.01;float lower=-.5*gap,upper=M*gap;
  float side=across<lower?lower-across:across-upper;
  float dash=1.-smoothstep(4.2,4.6,mod(t+9000.,9.));
  float wd= (1.-smoothstep(.085-aa,.085+aa,abs(side-3.3)))*dash;
  if(is246>.5)wd=max(wd,(1.-smoothstep(.085-aa,.085+aa,abs(side-6.6)))*dash);
- float yd=0.;
- if(centreGap)wd=max(wd,1.-smoothstep(.09-aa,.09+aa,min(abs(across-lower),abs(across-upper))));
- else yd=1.-smoothstep(.105-aa,.105+aa,abs(across));
- float median=centreGap?sb((across-lower)/.12)*sb((upper-across)/.12)*shapeWeight:0.;
+ float yd=(1.-gap)*(1.-smoothstep(.105-aa,.105+aa,abs(across)));
+ if(centreGap)wd=max(wd,gap*(1.-smoothstep(.09-aa,.09+aa,min(abs(across-lower),abs(across-upper)))));
+ float median=centreGap?sb((across-lower)/.12)*sb((upper-across)/.12)*shapeWeight*gap:0.;
  float bus=is246>.5&&q.x<266.&&q.x>-108.?sb((across-L)/.24)*sb((L+3.2-across)/.24)*shapeWeight:0.;
  o.weight=w*sb((nearSide+.8)/.8);o.edge=edge;o.white=wd*junction;o.yellow=yd*junction;o.median=median;o.bus=bus;
 }

@@ -1,4 +1,5 @@
-import {designAt} from './street-design.js';
+import {naturalAt} from './natural-junctions.js';
+import {designAt} from './street-design.js?v=natural93';
 import {visualEdge} from './road-visual-boundary.js';
 import {wetGain,wetReflection,wetCityCut} from './wet-contrast.js'
 import {softRain,westLamps} from './rain-light.js'
@@ -437,7 +438,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
        const tl=(1-U)*(1-V),tr=U*(1-V),bl=(1-U)*V,br=U*V;
        const physicalEdge=(field[a0]*tl+field[a0+4]*tr+field[a1]*bl+field[a1+4]*br-128)*.0625;
        const design=designAt(wx,wz,visualEdge(wx,wz,physicalEdge));
-       const edge=design.edge;
+       const natural=naturalAt(wx,wz,design.edge);const edge=natural.edge;
        const k=i*4,grain=noise[((wx*61|0)+(wz*60|0)*337)&65535];
        const ripple=water[((wx*27|0)&255)+(((wz*27|0)&255)<<8)];
 
@@ -522,8 +523,8 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
            let side=1e5;
            if(flags>112&&physicalEdge>.9)side=abs(field[a0+2]*tl+field[a0+6]*tr+field[a1+2]*bl+field[a1+6]*br-128)/24;
            const fuzz=min(.156,.019+.0014*d);
-           let gold=.106-side;let white=max(.072-abs(edge-.49),flags>225?.086-abs(side-3.32):-1);
-           if(design.weight>0){const w=design.weight;const sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(design.yellow);white=max(.072-abs(edge-.49),(1-w)*sd(flags>225?.086-abs(side-3.32):-1)+w*sd(design.white));R=R*(1-.52*design.median)+18*design.median;G=G*(1-.52*design.median)+23*design.median;Bb=Bb*(1-.52*design.median)+25*design.median;R+=38*design.bus;G+=9*design.bus;Bb+=4*design.bus}
+           let gold=.106-side;let white=max(natural.guide,.072-abs(edge-.49),flags>225?.086-abs(side-3.32):-1);
+           if(design.weight>0){const w=design.weight;const sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(design.yellow);white=max(natural.guide,.072-abs(edge-.49),(1-w)*sd(flags>225?.086-abs(side-3.32):-1)+w*sd(design.white));R=R*(1-.52*design.median)+18*design.median;G=G*(1-.52*design.median)+23*design.median;Bb=Bb*(1-.52*design.median)+25*design.median;R+=38*design.bus;G+=9*design.bus;Bb+=4*design.bus}
            // Keep the Shinsen buffer aligned with the WebGL road.
            if(wx< -636&&wx> -770&&wz>660&&wz<760&&edge>1){
              const along=(wx+694)*.942-(wz-702)*.335;

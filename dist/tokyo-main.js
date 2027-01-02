@@ -53,7 +53,7 @@ const save=(k,v)=>{try{localStorage.setItem('rain.contest.'+k,v)}catch{}};
 const limit=(n,a,b)=>Math.min(b,Math.max(a,n));
 import {translate,language,direction,label,localeKey,message,onLanguageChange} from './ui-locale.js?v=resume3';
 import {panelInput} from './menu-pad.js';
-import {passengerView} from './scenery.js?v=mapclose1';
+import {passengerView,bindNitroButton} from './scenery.js?v=nitro-isolated93';
 // The tour starts in a taxi. Switch only on an explicit player request.
 export async function setFokus(state,enabled=true){
  const ticket=state.vehicleRequest=(state.vehicleRequest||0)+1
@@ -663,7 +663,7 @@ export async function boot(){
  bindDriveButtons(document.querySelectorAll('[data-key]'),holds,'key','held');
  click('reset',()=>startRide(s.virtualC1?departures.find(p=>p.route==='virtual-c1'):s.towerRun?towerChoice():expressRide?departures.find(p=>p.route==='shibuya'):undefined));
  click('hurry',()=>hurry(!s.hurry));
- click('nitro',()=>{if(boost(s)){syncNitro();notify('NITRO ON · 180 km/h',2)} });
+ bindNitroButton($('nitro'),()=>{if(boost(s)){passenger.close();syncNitro();notify('NITRO ON · 180 km/h',2)}});
  const starts=makeNightStarts({
    pause:paused=>{
      release();last=0;
@@ -810,7 +810,7 @@ export async function boot(){
   if(s.towerRun&&s.changeTime!=null)return;
   if(e.code==='KeyE'){if(!e.repeat)exitCar();return}
   const k=aliases[e.code]||e.code;
-  if(k==='Space'&&(e.target===$('mapToggle')||e.target===$('mapClose')||e.target===$('trayOpen')||e.target===$('lioraMenu')||e.target===$('trayTitle')||e.target===$('trayDepartures')||e.target===$('captionToggle')))return;
+  if(k==='Space'&&(e.target===$('mapToggle')||e.target===$('mapClose')||e.target===$('trayOpen')||e.target===$('lioraMenu')||e.target===$('trayTitle')||e.target===$('trayDepartures')||e.target===$('captionToggle')||e.target===$('nitro')))return;
   if(k.startsWith('Arrow')||k==='Space')e.preventDefault();
   keys.add(k);if(!e.repeat)({Comma:()=>toggleIndicator(s,-1),Period:()=>toggleIndicator(s,1),KeyJ:()=>hurry(!s.hurry),KeyN:()=>notify(bgm.toggle()),KeyP:toggleAuto,KeyR:recover,KeyC:camera,KeyH:()=>clean(!quiet),KeyG:toggleSteering}[k])?.()
  });

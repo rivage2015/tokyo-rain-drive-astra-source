@@ -15,6 +15,8 @@ export function passengerView(hud,refreshMap){
  settings.addEventListener('click',()=>setMap(map.hidden))
  mapClose.addEventListener('click',e=>{e.stopPropagation();setMap(false);close()})
  const opener=hud.querySelector('#trayOpen')
+ const nitro=hud.querySelector('#nitro')
+ const isolated=target=>[toggle,opener,mapClose,nitro].some(b=>b?.contains(target))
  function close(){
   clearTimeout(timer)
   hud.classList.remove('tray')
@@ -25,8 +27,9 @@ export function passengerView(hud,refreshMap){
   hud.classList.add('tray')
   timer=setTimeout(close,3000)
  }
- hud.addEventListener('click',e=>{if(!toggle.contains(e.target)&&!opener.contains(e.target)&&!mapClose.contains(e.target))reveal()},true)
- hud.addEventListener('focusin',e=>{if(e.target!==toggle&&e.target!==opener&&e.target!==mapClose&&e.target.matches(':focus-visible'))reveal()})
+ // Nitro is an independent gameplay tap, not a request for the passenger tray.
+ hud.addEventListener('click',e=>{if(!isolated(e.target))reveal()},true)
+ hud.addEventListener('focusin',e=>{if(!isolated(e.target)&&e.target.matches(':focus-visible'))reveal()})
  document.addEventListener('keydown',e=>{if(e.key==='Tab')reveal()})
  function tap(e){
   if(!down||down.id!==e.pointerId)return
@@ -59,4 +62,9 @@ export function passengerView(hud,refreshMap){
   },
   end(e){if(e.type==='pointerup')tap(e);else down=null}
  }
+}
+
+// The same event path is used by mouse, touch and accessible keyboard clicks.
+export function bindNitroButton(button,activate){
+ button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();button.blur();activate()})
 }
