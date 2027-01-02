@@ -171,7 +171,7 @@
   <div class="pair"><button id="backRoad">車道に復帰</button><button id="reset">Restart tour</button></div>
   <label>画質<select id="quality" data-native aria-label="Graphics quality"><option value="medium">中画質（モバイル推奨）</option><option value="high">高画質（PC推奨）</option></select></label>
   <p>左右で曲がり、画面をドラッグすると周囲を見渡せます。手動運転に戻るには、オートパイロットをオフにしてください。</p>
-  <p><span>×　/　</span><span>E　停車してから乗り降り</span></p>
+  <p id="exitGuidance" data-native dir="auto"></p>
   <a class="data" data-credits href="./tokyo-data.html" target="_blank" rel="noopener">道路データと収録範囲</a>
  </section>
 </div>
@@ -190,7 +190,7 @@ if(new URLSearchParams(location.search).has('start'))document.querySelector('#ni
 onLanguageChange(showTitleLanguage);
 installLanguage();
 installRainMix(document.getElementById('rainMix'));
-import('./tokyo-main.js?v=map89').then(m=>m.boot()).catch(error=>{
+import('./tokyo-main.js?v=exit90').then(m=>m.boot()).catch(error=>{
  console.error(error);
  const errorText=document.getElementById('progress');
  errorText.dataset.copy='loadError';

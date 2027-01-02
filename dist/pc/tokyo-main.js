@@ -1,3 +1,4 @@
+import {exitStatus,exitCopy} from './exit-guidance.js?v=exit90';
 import {atlasCopy} from './map-guidance.js?v=map89';
 import {guideFor} from './play-guide.js?v=72';
 import {modernCues} from './shibuya-modern-cues.js?v=77';
@@ -141,6 +142,7 @@ export async function boot(){
  }
  const keys=new Set(),holds=new Map();
  let onFoot=null,pendingVisit=false,lift=0,last=0,lastMap=-1,drag=null,trip=null;
+ let exitProbe=null;
  let noteEnd=0,quiet=false,pausedForTab=document.hidden;
  const bgm=musicControls(audio,true);
  const q=$('quality'),tq=$('titleQuality');
@@ -178,7 +180,7 @@ export async function boot(){
  for(const button of camPanel.querySelectorAll('button')){
    button.onclick=()=>{cameraDistance=Number(button.value);s.c1CameraDistance=cameraDistance/100;save('c1CameraDistance',String(cameraDistance));syncC1Camera()}
  }
- const settings=()=>{syncC1Camera();syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn,!!s.virtualC1);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
+ const settings=()=>{if(mode==='settings')syncExitGuidance();syncC1Camera();syncVehicleButton();syncAutoButton();bgm.sync(s.taxi,audioOn,!!s.virtualC1);text('audio','全体音　'+(audioOn?'ON':'OFF'));text('assist','アシスト　'+(steeringEnabled(s)?'ON':'OFF'))};
  const quality=frameQuality();
  const startingScale=()=>gl?(profile==='high'?initialScale(innerWidth,innerHeight,globalThis.devicePixelRatio):.85):1;
  let scale=startingScale();
@@ -255,7 +257,7 @@ export async function boot(){
    $('atlas').hidden=mode!=='atlas';
    $('settings').hidden=mode!=='settings';
    syncHighwayOffer(mode==='settings');
-   if(mode==='settings'){$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
+   if(mode==='settings'){syncExitGuidance();$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
    if(mode==='atlas'){
      syncMapGuidance();
      $('zoom').hidden=!!west;$('mapMenu').hidden=!!west;$('big').style.pointerEvents=west?'none':'';$('big').style.cursor=west?'default':'';
@@ -597,7 +599,7 @@ export async function boot(){
    if(mode!=='settings'||$('settingsAuto').disabled)return;
    release();
    $('settingsAutoStatus').hidden=true;
-   toggleAuto();
+   toggleAuto();syncExitGuidance();
  }
  function capTaxi(){
   if(s.fokus)return;
@@ -707,12 +709,33 @@ export async function boot(){
    if(s.autoDrive||Math.abs(c.speed)>.12){pendingVisit=false;return}
    startVisit(pendingVisit);
  }
- function exitCar(){
-   if(mode||west||s.highway||s.changeTime!=null)return;
-   if(!canExit(s)){notify('停車すると降りられます');return}
+ function exitLocation(){
    const cafe=Math.hypot(c.x-7005,c.z+3300)<=19;
-   const street=cafe?null:streetWalk(s,{ground,inside:cityRenderer?.inside||inBuilding});
-   if(!cafe&&!street){notify('少し車を移動してください');return}
+   return {cafe,street:cafe?null:streetWalk(s,{ground,inside:cityRenderer?.inside||inBuilding})}
+ }
+ function exitState(){
+   const context={west:!!west,transition:!!pendingVisit||!!switchingVehicle,onFoot:!!onFoot};
+   const status=exitStatus(s,context);
+   if(status!=='ready'){exitProbe=null;return status}
+   const key=[c.x,c.z,c.y,c.a,!!s.taxi,!!s.road?.bridge,!!s.road?.tunnel].join('/');
+   if(!exitProbe||exitProbe.key!==key||exitProbe.state!==s||exitProbe.renderer!==cityRenderer){
+     const p=exitLocation();exitProbe={key,state:s,renderer:cityRenderer,blocked:!p.cafe&&!p.street};
+   }
+   return exitStatus(s,{...context,blocked:exitProbe.blocked});
+ }
+ function exitInstruction(status,inMenu=true){
+   return exitCopy(localeKey,status,label('resumeRide'),message(150),{inMenu,keyboard:!mobileDevice(navigator,window.matchMedia.bind(window))});
+ }
+ function syncExitGuidance(){
+   const status=exitState(),node=$('exitGuidance');
+   node.hidden=status==='walking';node.dataset.exitState=status;node.textContent=exitInstruction(status);
+ }
+ function exitCar(){
+   if(mode)return;
+   const status=exitState();
+   if(status!=='ready'){if(status!=='walking')notify(exitInstruction(status,false));return}
+   const {cafe,street}=exitLocation();
+   if(!cafe&&!street){notify(exitInstruction('blocked',false));return}
    c.speed=c.steer=c.slip=c.slideYaw=0;s.gas=s.brake=s.drift=false;
    startVisit(null,street,true)
  }
@@ -924,7 +947,7 @@ export async function boot(){
   if(audioOn&&unlocked)audio.update(args);
   cockpit({...args,mirror,active:s.view===2&&s.changeTime==null,steer:c.steer,time:s.clock});
   hud(scenic);syncTowerDash(args.fokusPower);
-  exitButton.hidden=!!west||!!s.hotelExit||s.towerRun&&s.changeTime!=null||!canExit(s);
+  exitButton.hidden=exitState()!=='ready';
   if(!west)positionExit(s,cityRenderer);
  }
  const meter=new URL(location.href).searchParams.get('perf')==='1'?(await import('./drive-meter.js?v=32')).driveMeter(canvas,gl):null
