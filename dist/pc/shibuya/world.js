@@ -22,6 +22,7 @@ import {makeGuidance} from './guidance.js?v=67';
 import {makeSakura} from "./sakura.js?roads=54";
 import {software} from "./soft.js?v=ramp78";
 import * as T from './three.js';
+import {pcPhase,installHeightFog,contacts,tyreSpray,beginStats,endStats} from '../pc-quality.js';
 import {makeStreets} from './streets.js?v=gridlock98';
 import {makeCity} from './city.js?garden=59';
 import {makeCrowd,makePlayer} from './people.js?v=ped65';
@@ -108,6 +109,7 @@ export function* prepareExpressChunks(root,entry=true,renderer=null,job=null){
 }
 
 export function world(canvas,s){
+  installHeightFog(T);
   const lens=driveLens();
   const attrs={alpha:false,antialias:true,powerPreference:'high-performance',stencil:false};
   const context=canvas.getContext('webgl2',attrs)||canvas.getContext('webgl',attrs);
@@ -138,6 +140,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
   makeSakura(scene);
   const hero=makePlayer();scene.add(hero);const crowd=makeCrowd(scene);
   const rain=rainSystem(scene),optics=renderer?night(scene,renderer):null;
+  const shadow=renderer?contacts(scene):null,spray=renderer?tyreSpray(scene):null,visible=[];
   // Hysteresis avoids swapping models back and forth in slow traffic.
   prepareCars();
   const fleet=[...s.cars,...s.traffic,s.target].map(a=>({a,models:[],tier:-1}));
@@ -199,7 +202,8 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     root.add(entryLink(),exitLink());
     skylineJob=null;
     if(cpu&&entry)yield* prepareMotorway();
-    return {root,dome,hemi,lamp,edge,chunks,gaze:{yaw:0,lift:0,fov:0,rise:0},rain:null,actors:[],tint:0}
+    const shadow=renderer?contacts(root):null,spray=renderer?tyreSpray(root):null;
+    return {root,dome,hemi,lamp,edge,chunks,shadow,spray,gaze:{yaw:0,lift:0,fov:0,rise:0},rain:null,actors:[],tint:0}
   }
   function prepareHighway(immediate){
     preparation??=enterHighway(!immediate);
@@ -213,6 +217,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
   }
   let c1Arm=null;
   function render(dt,s,pose=null){
+    if(renderer)beginStats(renderer);visible.length=0;
     const highway=s.highway;
     // Keep the actual city in view while the car climbs the ramp. The
     // driving state is already highway; only the scene selection is deferred.
@@ -386,6 +391,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
         body.userData.drive(a.speed||0,a.steer||0,i<0?s.brake:a.stopped,dt);
         if(i<0)body.userData.door(0);
         else fadeGhostMaterials(body,opacity);
+        if(pcPhase)visible.push({actor:a,object:body,opacity});
       }
     }else{
     signals(s.clock);landmarks(cam.position);viaduct(cam.position,c);guidance(s);
@@ -404,11 +410,15 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
       (a===(s.car||s.cars[0])&&s.fokus?fokusSignals:setSignals)(a.obj,displayedSignal(a,s.clock));
       a.obj.userData.drive(a.speed||0,a.steer||0,a===s.car?s.brake:a.stopped,dt);
       if(!a.auto)a.obj.userData.door(a.door||0)
+      if(pcPhase)visible.push({actor:a,object:a.obj});
     }
     }
     if(!pose&&s.autoDrive&&highway)s.towerVisible=towerInFrame(cam,s,18,1880);
     const drawState=streetRamp?{...s,highway:null,rampMirror:true}:s;
     if(cpu){cpu.render(cam,drawState,root);return null}
+    // The first 72 metres of C1 are rendered in the street scene.
+    (root===scene?shadow:express.shadow)?.(visible,cam,level);
+    (root===scene?spray:express.spray)?.(visible,cam,drawState,level);
     optics.light(drawState);
     if(inside&&s.clock-lastRear>.12){
       if(!mirrorCanvas){
@@ -425,6 +435,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     if(highway&&!streetRamp)express.rain(dt,cam,s);
     else{rain(0,cam,{rain:false});asphalt.update(renderer,cam,drawState);rain(dt,cam,drawState)}
     optics.draw(cam,drawState,dt,root);
+    endStats(renderer,{level,hdr:optics.hdr,samples:optics.samples,phase:pcPhase,streetRamp});
     return inside?mirrorCanvas:null;
   }
   return {render,resize,project,cam,renderer,walkSurface:{ground,inside:isBuilding}}

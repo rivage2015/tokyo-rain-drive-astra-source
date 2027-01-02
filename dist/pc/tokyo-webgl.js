@@ -17,6 +17,7 @@ import {tokyoInFrame} from './tokyo-frame.js';
 import {transferScene} from './station-change.js';
 import {sightCam} from './district.js?v=club2';
 import * as T from './three.js';
+import {pcPhase,installHeightFog,contacts,tyreSpray,windshield,hdrOptions,acesGLSL,beginStats,endStats} from './pc-quality.js';
 import {ground} from './altitude.js';
 import {makeWetCity} from './wet-city.js?v=31';
 import {makeRoads} from './tokyo-roads.js?v=ginzapair95';
@@ -122,6 +123,7 @@ export async function prepareTokyoAssets(){
 function traffic(scene,fleet){
   const suspend=bodyMotion();
   let hero,stage,cab,towerStage;
+  const shadow=contacts(scene),spray=tyreSpray(scene),visible=[];
   function pose(obj,c,dt,brake,hero=false){
     const steer=c.steer||0;
     obj.position.set(c.x,c.y+.016,c.z);
@@ -131,6 +133,7 @@ function traffic(scene,fleet){
   }
   return (s,dt,level,cam)=>{
     const c=s.car,tilt=suspend(s,dt);
+    visible.length=0;
     if(s.towerRun&&s.changeTime!=null&&!s.visit&&s.towerScene){
       towerStage??=s.towerScene();if(!towerStage.parent)scene.add(towerStage);towerStage.visible=true;towerStage.userData.stage(s);if(hero)hero.visible=false;if(stage)stage.visible=false;
     }else if(s.visit){
@@ -146,6 +149,7 @@ function traffic(scene,fleet){
       hero.visible=(!s.sight||!!s.streetWalk)&&s.view!==2&&s.view!==3;
       setSignals(hero,displayedSignal(c,s.clock));
       pose(hero,c,dt,s.brake,tilt);
+      if(pcPhase&&hero.visible)visible.push({actor:c,object:hero});
     }
     const cars=s.traffic||[];
     for(let i=0;i<max(fleet.length,cars.length);i++){
@@ -170,7 +174,9 @@ function traffic(scene,fleet){
       record.obj.visible=true;
       setSignals(record.obj,displayedSignal(a,s.clock));
       pose(record.obj,a,dt,a.brake);
+      if(pcPhase)visible.push({actor:a,object:record.obj});
     }
+    shadow?.(visible,cam,level);spray?.(visible,cam,s,level);
   };
 }
 
@@ -287,14 +293,16 @@ function rearView(renderer,scene){
 
 // One linear scene target, depth-aware local lighting, then a reduced-size
 // separable glow. The DOM instruments never take part in the camera pass.
-function lens(w,h){
-  const full=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});
-  full.texture.colorSpace=T.SRGBColorSpace;
-  const down=()=>new T.WebGLRenderTarget(Math.ceil(w/5),Math.ceil(h/5),{depthBuffer:false});
+function lens(w,h,renderer){
+  const options=hdrOptions(renderer);
+  const full=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType),type:options.hdr?T.HalfFloatType:T.UnsignedByteType,samples:options.samples});
+  full.texture.colorSpace=options.hdr?T.LinearSRGBColorSpace:T.SRGBColorSpace;
+  const down=(scale=5)=>new T.WebGLRenderTarget(Math.ceil(w/scale),Math.ceil(h/scale),{depthBuffer:false,type:options.hdr?T.HalfFloatType:T.UnsignedByteType});
+  const extra=options.hdr?[down(10),down(10)]:null;
   const a=down(),b=down(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const geo=new T.PlaneGeometry(2,2);
   const vert='varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
-  const u={colorFrame:{value:full.texture},depthFrame:{value:full.depthTexture},glare:{value:a.texture},
+  const u={colorFrame:{value:full.texture},depthFrame:{value:full.depthTexture},glare:{value:a.texture},glare2:{value:extra?extra[0].texture:a.texture},hdrOn:{value:options.hdr?1:0},
     src:{value:a.texture},blurStep:{value:new T.Vector2()},sizeUV:{value:new T.Vector2(1/w,1/h)},
     unprojectRelative:{value:new T.Matrix4()},driver:{value:new T.Vector4()},beamDir:{value:new T.Vector4()},
     panelLight:{value:new T.Vector4()},railShade:{value:0},rainOn:{value:1}};
@@ -323,7 +331,9 @@ function lens(w,h){
       gl_FragColor=vec4(light,1.);
     }`);
   const combine=pass(`
-    uniform sampler2D colorFrame,depthFrame,glare;
+    uniform sampler2D colorFrame,depthFrame,glare,glare2;
+    uniform float hdrOn;
+    ${acesGLSL}
     uniform mat4 unprojectRelative;
     uniform vec4 driver,beamDir,panelLight;
     uniform float rainOn,railShade;
@@ -366,6 +376,7 @@ function lens(w,h){
         }
       }
       vec3 fogLight=texture2D(glare,v).rgb;
+      if(hdrOn>.5)fogLight=.78*fogLight+.22*texture2D(glare2,v).rgb;
       // Preserve the blue floor of the shadows. Let warm lamps scatter
       // above that floor without pushing already bright signs to white.
       float dark=1.-smoothstep(.015,.24,max(c.r,max(c.g,c.b)));
@@ -378,14 +389,17 @@ function lens(w,h){
       float shade=railShade*(.58+.42*smoothstep(.015,.19,vignette));
       c*=1.-shade*vec3(.55,.49,.40)*(1.-smoothstep(.06,.55,brightness(c)));
       c=max(vec3(0.),c);
+      if(hdrOn>.5)c=pcACES(c);
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`);
   return {
+    get samples(){return options.samples}, get hdr(){return options.hdr},
     resize(x,y){
       if(x===w&&y===h)return;
       w=x;h=y;full.setSize(w,h);
       a.setSize(Math.ceil(w/5),Math.ceil(h/5));b.setSize(a.width,a.height);
+      if(extra)for(const target of extra)target.setSize(Math.ceil(w/10),Math.ceil(h/10));
       u.sizeUV.value.set(1/w,1/h);
     },
     draw(r,scene,cam,s){
@@ -404,10 +418,18 @@ function lens(w,h){
       r.setRenderTarget(b);r.render(blur,flat);
       u.src.value=b.texture;u.blurStep.value.set(0,.976/b.height);
       r.setRenderTarget(a);r.render(blur,flat);
+      if(extra){
+        u.src.value=a.texture;u.blurStep.value.set(0,0);
+        r.setRenderTarget(extra[0]);r.render(blur,flat);
+        u.src.value=extra[0].texture;u.blurStep.value.set(1.25/extra[0].width,0);
+        r.setRenderTarget(extra[1]);r.render(blur,flat);
+        u.src.value=extra[1].texture;u.blurStep.value.set(0,1.25/extra[1].height);
+        r.setRenderTarget(extra[0]);r.render(blur,flat);
+      }
       r.setRenderTarget(null);r.render(combine,flat);
     },
     dispose(){
-      full.dispose();a.dispose();b.dispose();geo.dispose();
+      full.dispose();a.dispose();b.dispose();extra?.forEach(target=>target.dispose());geo.dispose();
       for(const p of [bright,blur,combine])p.material.dispose()
     }
   }
@@ -479,7 +501,9 @@ function reflections(city){
 }
 
 export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(trafficModels)){
+  installHeightFog(T);
   const renderer=new T.WebGLRenderer({canvas,context,precision:'highp',alpha:false,stencil:false});
+  const glass=windshield();
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.12,960);
   scene.background=new T.Color(0x0a1226);
   const expressLink=exitLink(true);expressLink.visible=false;scene.add(expressLink);
@@ -500,7 +524,7 @@ export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(traffi
     renderer.setDrawingBufferSize(w,h,ratio);
     cam.aspect=w/h;cam.updateProjectionMatrix();
     if(level===3&&renderer.capabilities.isWebGL2){
-      fx??=lens(canvas.width,canvas.height);
+      fx??=lens(canvas.width,canvas.height,renderer);
       fx.resize(canvas.width,canvas.height);
       if(city)probe??=reflections(city);
     }else{
@@ -512,6 +536,7 @@ export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(traffi
     configured=-1;
   }
   function render(dt,s){
+    beginStats(renderer);
     expressLink.visible=!!s.expressLanding&&Math.hypot(s.car.x-4220.9,s.car.z-524.55)<180;
     const level=clamp(s.qualityLevel??1,0,3)|0;
     if(level!==configured)configure(level);
@@ -548,6 +573,7 @@ export function makeTokyoWebGL(canvas,net,context,fleet=trafficLivery.map(traffi
     if(canvas.style.filter!==dim)canvas.style.filter=dim;
     if(fx)fx.draw(renderer,scene,cam,s);
     else renderer.render(scene,cam);
+    glass?.(renderer,s,level);endStats(renderer,{level,hdr:!!fx?.hdr,samples:fx?.samples||0,phase:pcPhase});
     return rear;
   }
   return {get mistCount(){return rain.count},get wetSize(){return wet.size},resize,render,inside:city?.userData.inside,cam};

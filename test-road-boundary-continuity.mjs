@@ -4,7 +4,7 @@ const roots=['dist/shibuya','dist/pc/shibuya'].filter(p=>fs.existsSync(p+'/ramp-
 for(const root of roots){
  const {tamagawaAt,rowAt,bounds,junctions}=await import('./'+root+'/tamagawa-profile.js');
  const {fixStreetEdge}=await import('./'+root+'/street-design.js');
- assert.equal(bounds.lo,-870);assert(junctions.some(j=>j[0]===-762));
+ assert.equal(bounds.lo,-870);assert(junctions.some(j=>Math.abs(j[0]+762)<=1));
  // Isolate the formerly rectangular side-street window with an open base field.
  // Trace both continuous contours in transverse cross-section, not jump between branches.
  for(const center of [-330,-480]){

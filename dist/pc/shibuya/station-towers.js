@@ -128,7 +128,7 @@ export function stationTowers(scene){
  const color=new T.Color();
  function quad(A,B,C,D,tex=white,col=0xffffff){
    const n=pos.length/3,[u,v,w,h]=tex;
-   color.setHex(col);for(const p of [A,B,C,D]){pos.push(...p);rgb.push(color.r,color.g,color.b)}
+   for(const [i,p] of [A,B,C,D].entries()){color.setHex(Array.isArray(col)?col[i]:col);pos.push(...p);rgb.push(color.r,color.g,color.b)}
    uv.push(u,v,u+w,v,u+w,v+h,u,v+h);ix.push(n,n+1,n+2,n,n+2,n+3);
  }
  function flush(name){
@@ -365,14 +365,22 @@ export function stationTowers(scene){
   const f=line([356,105],[407,78]),L=f.len,Y=26;
   f.slab(0,L,Y-1.15,Y,-2.7,2.7,0x8599a9,0x73878c,0x38455c);
   f.slab(0,L,Y+3.8,Y+4.12,-2.96,2.96,0xd5edf1,0x728595,0x87745f);
+  // Opaque reflected glass: do not render the interior or a second
+  // transparent pass. Narrow structural frames and large blue-grey panes.
   for(const k of [-1,1]){
-   f.face(0,L,Y,Y+1.3,k*2.65,white,0x4a7987);
-   f.face(0,L,Y+1.28,Y+1.39,k*2.68,white,0xeef6f1);
-   f.face(0,L,Y+3.58,Y+3.79,k*2.66,white,0xffefbe);
-   for(let i=0;i<=20;i++){
-    const x=i*L/20;
-    f.slab(x,x+.16,Y,Y+3.81,k*2.58-.11,k*2.58+.11,0x8395a3);
+   const d=k*2.65,n=24;
+   f.face(0,L,Y,Y+.40,d,white,0x39495b);
+   f.face(0,L,Y+3.51,Y+3.8,d,white,0x526879);
+   for(let i=0;i<n;i++){
+    const l=i*L/n,r=(i+1)*L/n;
+    const shade=i%5===1?[0x243d58,0x2c4661,0x486581,0x3b5672]:
+      [0x182d45,0x233b54,0x3a5776,0x304c67];
+    f.face(l,r,Y+.40,Y+3.51,d,white,shade);
+    f.face(l,l+.12,Y+.39,Y+3.52,d+k*.023,white,0x65788a);
    }
+   f.face(L-.12,L,Y+.39,Y+3.52,d+k*.023,white,0x65788a);
+   f.face(0,L,Y+1.91,Y+1.98,d+k*.028,white,0x4b6175);
+   f.face(0,L,Y+3.54,Y+3.59,d+k*.036,white,0x8ba2b3);
   }
   flush('東口連絡通路');
  }

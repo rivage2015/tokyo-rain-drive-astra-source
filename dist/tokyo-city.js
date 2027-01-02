@@ -683,7 +683,7 @@ function batch(A){
    for(let k=0;k<4;k++){
      const a=corners[k],b=corners[(k+1)%4];
      const tint=k===0?0xfffcf6:k===1?0xc5e1fc:k===2?0x9cb5dd:0xe8cadb;
-     panel(a,b,plinth,base+.12,k%2?0x292a3e:0x37374b);
+     panel(a,b,plinth,base+.12,k%2?0x292a3e:0x37374b);for(let j=rgb.length-12;j<rgb.length-6;j++)rgb[j]*=.67;
      const low=base+(shop?3.88:.12);
      if(shop){
        // Preserve the existing upper-storey random sequence on side walls.
@@ -695,7 +695,7 @@ function batch(A){
          const left=pos(p,-w,-l+.46),right=pos(p,w,-l+.46);
          const sill=base+.12,lintel=base+3.05;
          panel(a,b,lintel,low,tint,[u,split,U,V],1.13);
-         panel(left,right,sill,lintel,tint,[u,v,U,split],1.25);
+         panel(left,right,sill,lintel,tint,[u,v,U,split],1.25);for(let j=rgb.length-12;j<rgb.length-6;j++)rgb[j]*=.72;
          panel(a,left,sill,lintel,0x393342);
          panel(right,b,sill,lintel,0x423842);
          quad(up(a,sill),up(b,sill),up(right,sill),up(left,sill),0x655b57);

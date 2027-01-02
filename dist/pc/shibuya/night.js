@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {hdrOptions,acesGLSL,windshield} from '../pc-quality.js';
 import {paintLight} from './finish.js';
 import {ground} from './geo.js';
 
@@ -78,14 +79,16 @@ function cityProbe(scene){
 
 // One linear scene target, depth-aware local lighting, then a quarter-size
 // separable glow. The DOM instruments never take part in the camera pass.
-function lens(w,h){
-  const full=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});
-  full.texture.colorSpace=T.SRGBColorSpace;
-  const down=()=>new T.WebGLRenderTarget(Math.ceil(w/4),Math.ceil(h/4),{depthBuffer:false});
+function lens(w,h,renderer){
+  const options=hdrOptions(renderer);
+  const full=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType),type:options.hdr?T.HalfFloatType:T.UnsignedByteType,samples:options.samples});
+  full.texture.colorSpace=options.hdr?T.LinearSRGBColorSpace:T.SRGBColorSpace;
+  const down=(scale=4)=>new T.WebGLRenderTarget(Math.ceil(w/scale),Math.ceil(h/scale),{depthBuffer:false,type:options.hdr?T.HalfFloatType:T.UnsignedByteType});
+  const extra=options.hdr?[down(10),down(10)]:null;
   const a=down(),b=down(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
   const geo=new T.PlaneGeometry(2,2);
   const vert='varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
-  const u={colorFrame:{value:full.texture},depthFrame:{value:full.depthTexture},glare:{value:a.texture},
+  const u={colorFrame:{value:full.texture},depthFrame:{value:full.depthTexture},glare:{value:a.texture},glare2:{value:extra?extra[0].texture:a.texture},hdrOn:{value:options.hdr?1:0},
     src:{value:a.texture},blurStep:{value:new T.Vector2()},sizeUV:{value:new T.Vector2(1/w,1/h)},
     unprojectWorld:{value:new T.Matrix4()},driver:{value:new T.Vector4()},beamDir:{value:new T.Vector4()},
     panelLight:paintLight.panelLight,rainOn:{value:1}};
@@ -114,7 +117,9 @@ function lens(w,h){
       gl_FragColor=vec4(light,1.);
     }`);
   const combine=pass(`
-    uniform sampler2D colorFrame,depthFrame,glare;
+    uniform sampler2D colorFrame,depthFrame,glare,glare2;
+    uniform float hdrOn;
+    ${acesGLSL}
     uniform mat4 unprojectWorld;
     uniform vec4 driver,beamDir,panelLight;
     uniform float rainOn;
@@ -157,6 +162,7 @@ function lens(w,h){
         }
       }
       vec3 fogLight=texture2D(glare,v).rgb;
+      if(hdrOn>.5)fogLight=.78*fogLight+.22*texture2D(glare2,v).rgb;
       // Preserve the blue floor of the shadows. Let warm lamps scatter
       // above that floor without pushing already bright signs to white.
       float dark=1.-smoothstep(.015,.24,max(c.r,max(c.g,c.b)));
@@ -166,14 +172,17 @@ function lens(w,h){
       c*=vec3(1.035,1.025,1.)*(1.-.32*vignette);
       c=mix(vec3(brightness(c)),c,1.045);
       c=max(vec3(0.),c);
+      if(hdrOn>.5)c=pcACES(c);
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`);
   return {
+    get samples(){return options.samples}, get hdr(){return options.hdr},
     resize(x,y){
       if(x===w&&y===h)return;
       w=x;h=y;full.setSize(w,h);
       a.setSize(Math.ceil(w/4),Math.ceil(h/4));b.setSize(a.width,a.height);
+      if(extra)for(const target of extra)target.setSize(Math.ceil(w/10),Math.ceil(h/10));
       u.sizeUV.value.set(1/w,1/h);
     },
     draw(r,scene,cam,s){
@@ -190,10 +199,18 @@ function lens(w,h){
       r.setRenderTarget(b);r.render(blur,flat);
       u.src.value=b.texture;u.blurStep.value.set(0,1.22/b.height);
       r.setRenderTarget(a);r.render(blur,flat);
+      if(extra){
+        u.src.value=a.texture;u.blurStep.value.set(0,0);
+        r.setRenderTarget(extra[0]);r.render(blur,flat);
+        u.src.value=extra[0].texture;u.blurStep.value.set(1.25/extra[0].width,0);
+        r.setRenderTarget(extra[1]);r.render(blur,flat);
+        u.src.value=extra[1].texture;u.blurStep.value.set(0,1.25/extra[1].height);
+        r.setRenderTarget(extra[0]);r.render(blur,flat);
+      }
       r.setRenderTarget(null);r.render(combine,flat);
     },
     dispose(){
-      full.dispose();a.dispose();b.dispose();geo.dispose();
+      full.dispose();a.dispose();b.dispose();extra?.forEach(target=>target.dispose());geo.dispose();
       for(const p of [bright,blur,combine])p.material.dispose()
     }
   }
@@ -202,11 +219,11 @@ export function night(scene,renderer){
   const {radius,position}=scene.getObjectByName('Rain • lamp haze').geometry.attributes;
   const lamps=[];
   for(let i=0;i<position.count;i+=4)if(radius.getX(i)>2)lamps.push(new T.Vector3().fromBufferAttribute(position,i));
-  let probe,fx;
+  let probe,fx;const glass=windshield();
   return {
     resize(w,h,level){
       if(level===3&&renderer.capabilities.isWebGL2){
-        fx??=lens(w,h);fx.resize(w,h);
+        fx??=lens(w,h,renderer);fx.resize(w,h);
       }else{
         fx?.dispose();probe?.dispose();fx=probe=null;
       }
@@ -232,11 +249,13 @@ export function night(scene,renderer){
       }
       if(!fx||!s.car||s.view>1)paintLight.probeMix.value=0;
     },
+    get samples(){return fx?.samples||0}, get hdr(){return !!fx?.hdr},
     draw(cam,s,dt,root=scene){
       if(fx&&s.car&&s.view<2&&s.car.kind===4){
         probe??=cityProbe(scene);probe.update(renderer,s.car,dt,s.highway?root:null);
       }
       if(fx)fx.draw(renderer,root,cam,s);else renderer.render(root,cam);
+      glass?.(renderer,s,s.qualityLevel??1);
     }
   }
 }

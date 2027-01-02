@@ -42,7 +42,12 @@ export function westDrive(canvas,notify){
    controller.reset();
    // Board at the 106 kerb without requiring a separate walk or tap.
    const fresh=createState();
-   state.traffic.forEach((v,i)=>Object.assign(v,fresh.traffic[i],{autoYield:Infinity,away:false}));
+   state.traffic.forEach((v,i)=>Object.assign(v,fresh.traffic[i],{
+     autoYield:Infinity,away:false,commit:null,heldAt:null,coast:null,redAt:null,
+     queuedAt:null,releaseAt:null,crossing:null,crossUntil:0,holdZone:null,
+     freeSince:null,launchLeft:0,greenStart:null,greenPace:Infinity,signal:false,
+     stop:Infinity,brake:false,taxiBoost:0,following:null,preview:null
+   }));
    if(taxi)Object.assign(state.cars[0],taxiStand());
    Object.assign(state,{clock:0,car:state.cars[0],taxi,hurry:taxi,qualityLevel:quality,assist,
     camA:state.cars[0].a,pitch:0,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches});

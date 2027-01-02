@@ -8,6 +8,7 @@ import {wetFilmGLSL} from './wet-contrast.js'
 // Street classification and relief are derived from the PLATEAU surface mask and
 // GSI DEM in geo.js. The paint is a gameplay illustration, not a traffic survey.
 import * as T from './three.js';
+import {pcPhase} from '../pc-quality.js';
 import {ground,width as W,height as H} from './geo.js';
 
 import {underDeck} from './viaduct-cover.js';
@@ -254,6 +255,7 @@ export function road(scene){
       float join=1.-smoothstep(.008,.033,abs(fract((q.x+q.y)*1.17)-.5));
       col*=1.-(.50+.23*detail*join)*gutter;
       col+=vec3(.150,.156,.184)*kerb*(.74+.24*grain-.39*join*detail);
+      ${pcPhase?'col*=1.-.16*strip(edge+.21,.10,aa);':''}
       float paving=strip(edge+.97,.135,aa)*max(f.g,design.weight*pavement);
       float rib=strip(abs(edge+.97)-.079,.013,.014)+strip(edge+.97,.014,.014);
       col=mix(col,vec3(.34,.189,.035)*(.72+.23*grain+detail*(.19*rib-.23*join)),paving*.81);

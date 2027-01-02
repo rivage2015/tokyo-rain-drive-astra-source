@@ -69,8 +69,12 @@ function reserve(a,b){
  if(abs(x)>55||abs(z)>55||abs(a.y-b.y)>5)return
  const dot=cos(a.a-b.a),d=x*sin(a.a)-z*cos(a.a),e=z*cos(b.a)-x*sin(b.a)
  if(d< -6&&e< -6)return
- if(dot>.83&&abs(d)>4&&abs(x*cos(a.a)+z*sin(a.a))<2.15){
-   const [rear,front]=d>e?[a,b]:[b,a]
+ // Even an unusually tight queue is directional: the trailing driver
+ // must wait, but must never reserve the leading driver's way forward.
+ // A close pair must not fall into the mutual crossing reservation.
+ if(dot>.83&&abs(x*cos(a.a)+z*sin(a.a))<2.15&&abs(x*cos(b.a)+z*sin(b.a))<2.15){
+   const aLeads=abs(d-e)<.002?a.id<b.id:d<e;
+   const [rear,front]=aLeads?[b,a]:[a,b]
    const free=max(0,max(d,e)-6.6)
    rear.limit=min(rear.limit,followLimit(max(0,front.speed*dot),free))
    // Keep the nearest same-lane driver distinct from a fixed obstruction.

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {trafficSignal} from './dist/pc/shibuya/autodrive.js?v=gridlock98';
+import {trafficPaths,sample} from './dist/pc/shibuya/routes.js';
+import {stopLines,signalState} from './dist/pc/shibuya/lights.js?v=gridlock98';
+let path=trafficPaths[0],bar=stopLines(path).find(v=>v.group===6);
+const at=(p,d)=>({...sample(p,d),path:p,d,total:p.at(-1).d,speed:0,accel:0,stopped:true,crossUntil:0});
+let green=0;while(signalState(bar.id,green)!==2)green+=.05;
+const cab=()=>at(path,bar.d-2);
+let pathCross=trafficPaths[3],cross=stopLines(pathCross).find(v=>v.group===6);
+let exited=at(pathCross,cross.d+47);Object.assign(exited,{crossing:6,crossUntil:cross.d+56,speed:.7});
+let lead=at(path,bar.d+16);
+console.log({green,gate:bar,approach:{x:cab().x,z:cab().z},exited:{x:exited.x,z:exited.z},lead:{x:lead.x,z:lead.z}});
+assert.equal(trafficSignal(cab(),green,[exited]),Infinity,'already-cleared perpendicular vehicle must not close green');
+assert(Number.isFinite(trafficSignal(cab(),green,[lead])),'real stopped vehicle in junction must be respected');
+let red=green;while(signalState(bar.id,red)!==0)red+=.05;
+assert(Number.isFinite(trafficSignal(cab(),red,[])),'actual red must stop');
+console.log('Miyamasuzaka: cleared-crossing reservation released; true downstream blockage and red signal retained');

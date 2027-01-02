@@ -599,7 +599,7 @@ export function attach(s,fx,notice,planRoute){
          b.d=(b.d+dt*10)%b.total;Object.assign(b,streetPose(b,b.d));continue
        }
        if(s.traffic.some(t=>!t.away&&dist(t,b)<12)){b.d=(b.d+dt*10)%b.total;Object.assign(b,streetPose(b,b.d));continue}
-       b.away=false;b.commit=b.heldAt=b.coast=b.redAt=b.queuedAt=b.releaseAt=null;b.launchLeft=0;b.crossUntil=0;b.taxiBoost=0;trafficRefresh=0
+       b.away=false;b.commit=b.heldAt=b.coast=b.redAt=b.queuedAt=b.releaseAt=b.crossing=b.holdZone=b.freeSince=null;b.launchLeft=0;b.crossUntil=0;b.taxiBoost=0;b.signal=false;b.stopped=false;b.autoYield=Infinity;trafficRefresh=0
      }
      active.push(b)
    }

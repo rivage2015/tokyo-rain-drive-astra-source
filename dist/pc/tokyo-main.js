@@ -38,6 +38,7 @@ import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
 import {courses} from './tokyo-tour.js';
 import {makeSound} from './sound.js?v=zone3silent';
+import {trialStats} from './pc-quality.js';
 import {decodeClip,prepareGuide} from './akari-voice.js?v=invite82';
 import {musicControls} from './soundtrack.js?v=zone3silent';
 import {makePad} from './controller.js';
@@ -1061,6 +1062,7 @@ export async function boot(){
     if(next!==scale){scale=next;resize()}
    }
    draw(dt,u);
+   if(typeof trialStats!=='undefined'&&trialStats){const stats=globalThis.__pcQualityStats;if(stats)Object.assign(stats,{scale,interval,clock:s.clock,view:s.view,course:s.highway?'C1':west?'Shibuya':'Tokyo',state:{x:s.car?.x,z:s.car?.z,speed:s.car?.speed}});}
    if(meter&&!mode&&!document.hidden)meter(ms,west?.renderer||cityRenderer,scale,q.options[q.selectedIndex].text)
   }
   requestAnimationFrame(frame)

@@ -91,10 +91,33 @@ const crossingLength=stop=>stop.group===6?56:32;
 export function clearTrafficSpawn(b){
   return !pathSignals(b.path).bars.some(stop=>b.d>=stop.d-6&&b.d<=stop.d+crossingLength(stop));
 }
+// Intersection admission must not reserve empty asphalt merely because a
+// car *used* the crossing. Check its actual body against the entering lane;
+// moving perpendicular traffic also reserves its immediately swept path.
+function occupiesExit(b,other,stop,gap){
+  const length=stop.group===6?48:32;
+  const ahead=max(0,gap);
+  const distance=min(b.total-b.d,ahead+length);
+  const x=other.x-stop.px,z=other.z-stop.pz;
+  const along=x*stop.fx+z*stop.fz;
+  if(along< -4||along>length+4)return false;
+  const movingAcross=abs(cos(b.a-other.a))<.72&&other.crossing===stop.group&&other.d<other.crossUntil&&other.speed>.4;
+  if(!movingAcross&&other.speed>=1.5)return false;
+  for(let d=ahead;d<=distance;d+=1.5){
+    const pose=sample(b.path,b.d+d);
+    if(separation(pose,other)<.4)return true;
+    if(movingAcross&&other.path){
+      const next=sample(other.path,min(other.total,other.d+min(7,other.speed*1.1)));
+      if(separation(pose,next)<.4)return true;
+    }
+  }
+  return false;
+}
 export function trafficSignal(b,time,vehicles=[]){
   const {bars,turns}=pathSignals(b.path);
   indicate(b,turns,b.d,time);
   b.signal=false;b.greenStart=null;b.greenPace=Infinity;
+  if(b.d>=b.crossUntil){b.crossUntil=0;b.crossing=null;b.commit=null;}
   // A path's bars are shared by many cars. Latches belong to the driver.
   for(const stop of bars){
     const d=stop.d-b.d;
@@ -117,10 +140,7 @@ export function trafficSignal(b,time,vehicles=[]){
     if(!wait&&gap<32){
       for(const other of vehicles){
         if(other===b||other.away)continue;
-        const x=other.x-px,z=other.z-pz,along=x*fx+z*fz;
-        if(along<0||along>(stop.group===6?60:45))continue;
-        if(abs(cos(b.a-other.a))<.72&&other.crossing===stop.group&&other.d<other.crossUntil){wait=true;break}
-        if(other.speed<1.5&&abs(x*fz-z*fx)<2.25&&cos(b.a-other.a)>.75){wait=true;break}
+        if(occupiesExit(b,other,stop,gap)){wait=true;break}
       }
     }
     if(wait){
@@ -191,7 +211,7 @@ function inspect(s,trip){
       }
     }
     let first=Infinity,other=Infinity,axis=0;
-    const range=min(37,b.total-b.d);
+    const range=min(37,b.total-b.d,max(3.2,b.speed*3.5+2.2));
     for(let j=0;j<range;j+=1.6){
       const t=j?sample(b.path,b.d+j):b;
       for(const p of look){
@@ -213,6 +233,12 @@ function inspect(s,trip){
       continue;
     }
     if(same&&other<2&&along<0&&first<7){
+      // The taxi is already alongside/ahead. A queued rear car yields
+      // to the taxi's actual rear bumper, not the taxi to its future pose.
+      if(parallel>.90&&separation(c,b)>.12){
+        b.autoYield=b.d;
+        continue;
+      }
       wait(max(0,b.speed-2.5),b,'合流待ち');continue;
     }
     if(other>0&&first>0&&axis>.78&&same&&along>6)continue;

@@ -3,6 +3,7 @@ import {designPhase} from './street-design.js';
 // Deck levels, portal spacing, and architectural details are illustrative.
 // The surface below the viaduct remains the only driveable level.
 import * as T from './three.js';
+import {pcPhase} from '../pc-quality.js';
 import {ground,isRoad,isBuilding} from './geo.js';
 import {sections as points} from './viaduct-cover.js';
 
@@ -93,7 +94,7 @@ export function makeViaduct(scene){
    if(!clear)continue;
    const base=ground(x,z)-p.h;
    box(p,d-.82,d+.82,base-.55,-3.24,-.78,.78,0x586479,0x434860,0x313e55);
-   box(p,d-.98,d+.98,base-.56,base+.65,-.94,.94,0x3b434e,0x313745,0x243043);
+   box(p,d-.98,d+.98,base-.56,base+.65,-.94,.94,pcPhase?0x303845:0x3b434e,pcPhase?0x252b38:0x313745,0x243043);
    box(p,d-.87,d+.87,base+.66,base+.81,-.83,.83,0xffba67,0xf3ae63,0x60503f);
    box(p,d-1,d+1,-3.86,-3.29,-.99,.99,0x405361,0x384b5c,0x30394a);
    piers.push({x,z,m:finish('Route 3 / verge pier')});

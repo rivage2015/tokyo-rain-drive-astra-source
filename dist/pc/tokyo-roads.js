@@ -14,6 +14,7 @@ import {nearBridge} from './district.js?v=club2';
 // Tokyo • one continuous relief mesh per tile. Rasterizing *distances* to
 // carriageways, not colours, gives sub-texel paint and seamless junctions.
 import * as T from './three.js';
+import {pcPhase} from './pc-quality.js';
 import {ground} from './altitude.js';
 import {collectLamps} from './tokyo-city.js?v=club2';
 import {lightProbe} from './finish.js';
@@ -239,6 +240,7 @@ const fragment=`
     vec3 sidewalk=(vec3(.053,.055,.083)+luxColor)*grain*(.83+.27*fleck-.397*joint*detail);
     sidewalk=mix(sidewalk,vec3(.251,.14,.028)*grain*(.87+.19*rib*detail),paver*shoulder);
     sidewalk=mix(sidewalk,vec3(.173,.184,.20)*grain*(1.-.41*curbJoin*detail),kerb);
+    ${pcPhase?'sidewalk*=1.-.19*band(edge+.22,.11,aa);':''}
     vec3 vacant=mix(vec3(.022,.024,.041),vec3(.012,.037,.032),park)*(.57+.62*grain+.41*bed.b);
     // Continue jointed paving across wide setbacks. The shorter granite
     // courses follow the Marunouchi street grid and stop at grass and water.

@@ -4,6 +4,7 @@ import {glazing} from './garden-night.js';
 // Night district. Build a single texture atlas for all the street fronts at load time.
 // Sign faces and window banks are geometry, batched together by district.
 import * as T from './three.js';
+import {baseAO} from '../pc-quality.js';
 import {lightProbe} from './finish.js';
 import {buildings,ground,isRoad,isWalk} from './geo.js';
 
@@ -761,7 +762,7 @@ function quad(g,a,b,c,d,uv,col=0xffffff){
   const n=g.v.length/3;
   g.v.push(...a,...b,...c,...d);
   let [u,v,w,h]=uv;g.u.push(u,v,u+w,v,u+w,v+h,u,v+h);
-  color.setHex(col);for(let i=0;i<4;i++)g.c.push(color.r,color.g,color.b);
+  for(let i=0;i<4;i++){color.setHex(Array.isArray(col)?col[i]:col);g.c.push(color.r,color.g,color.b)}
   g.i.push(n,n+1,n+2,n,n+2,n+3);
 }
 function batch(scene,g,material,name){
@@ -925,7 +926,7 @@ export function makeCity(scene,omit=new Set()){
       // The buried plinth absorbs local changes of grade without visibly
       // sloping the lintel, lettering or upper-floor windows.
       panel(f,a,b,y,sill,solid,0,0x1d1c2e);
-      panel(f,a,b,sill,Y,A.fronts[s],0,street?0xffffff:tint);
+      panel(f,a,b,sill,Y,A.fronts[s],0,street?0xffffff:tint);baseAO(shell.c,.74);
       if(w<3.85||Y-dy<2.68)continue;
       g=detail;
       const sign=Y-min(1.14,(Y-dy)*.26);
@@ -1111,7 +1112,32 @@ export function makeCity(scene,omit=new Set()){
       const upper=quiet?service(f,floorY,top,key):retail?min(top,f.ground+4.18):floorY;
       g=shell;
       if(top-upper>.04){
-        if(f.w<1.48||top-upper<1.12)panel(f,-W,W,upper,top,solid,0,trim);
+        if(bridge&&(m.lot===1437||m.lot===1450)&&top-upper>1.6){
+          // Station east concourse spans: the glass is opaque and reflects
+          // the cool street lights, rather than repeating office rooms.
+          // Existing shell/atlas only: no transparency, new material or pass.
+          const height=top-upper,base=upper+min(.42,height*.16),cap=top-min(.42,height*.16);
+          panel(f,-W,W,upper,base,solid,0,0x35465b);
+          panel(f,-W,W,cap,top,solid,0,0x526778);
+          const n=max(1,Math.round(f.w/2.55));
+          const rows=height>6.4?2:1;
+          for(let j=0;j<n;j++){
+            const l=-W+f.w*j/n,r=-W+f.w*(j+1)/n;
+            for(let row=0;row<rows;row++){
+              const lo=base+(cap-base)*row/rows,hi=base+(cap-base)*(row+1)/rows;
+              const tint=(j+row)%5===1?[0x253e57,0x314a63,0x486982,0x3f5a75]:
+                [0x1c3045,0x263f57,0x3b5975,0x35516c];
+              panel(f,l,r,lo,hi,solid,0,tint);
+            }
+            panel(f,l,min(r,l+.13),base,cap,solid,.022,0x65788a);
+          }
+          panel(f,W-.13,W,base,cap,solid,.022,0x65788a);
+          for(let row=1;row<rows;row++) {
+            const y=base+(cap-base)*row/rows;
+            panel(f,-W,W,y-.095,y+.095,solid,.028,0x4c6176);
+          }
+          panel(f,-W,W,cap-.055,cap+.012,solid,.035,0x91a5b5);
+        } else if(f.w<1.48||top-upper<1.12)panel(f,-W,W,upper,top,solid,0,trim);
         else office(f,upper,top,index,retail?0xe1edff:tone);
       }
       if(!bridge&&!f.hero)trimWall(f,max(upper,f.ground+3.6),top,key);

@@ -662,7 +662,22 @@ function atlas(){
     c.shadowColor=hue;c.shadowBlur=10;text(label,256,31,42,'#f5f3ff',428);
     c.shadowBlur=0;
   }));
-  const solid=tile(3040,3020,32,48,()=>box(0,0,32,48,'#ffffff'));
+  // Split the existing 32x48 solid swatch. No larger texture, extra
+  // texture allocation, material, dynamic reflection or compositing pass.
+  // Opaque glazed bays with subtle edge reflections.
+  const bridgePane=tile(3040,3020,32,24,()=>{
+    box(0,0,32,24,grad(['#527087','#2b465f','#21364c'],0,0,0,24));
+    box(0,0,32,1.8,'#718597');box(0,22,32,2,'#394c60');
+    // Four narrow bays baked into the same tile; only vertex-colour
+    // tone may vary between stretches. Frames require no extra triangles.
+    for(let i=0;i<4;i++){
+      const x=i*8;
+      if(i%2)box(x,1.8,8,20.2,'#718ba520');
+      box(x,0,1,24,'#8195a8');
+    }
+    box(0,11.8,32,.65,'#566c80');
+  });
+  const solid=tile(3040,3044,32,24,()=>box(0,0,32,24,'#ffffff'));
   solid[0]+=solid[2]*.5;solid[1]+=solid[3]*.5;solid[2]=solid[3]=0;
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
@@ -680,7 +695,7 @@ function atlas(){
       img.src=new URL('./ad'+(n+1)+'.webp',import.meta.url).href;
     }
   }
-  return {map,windows,fronts,blades,ads,adHues,solid,strips,machines,logos};
+  return {map,windows,fronts,blades,ads,adHues,solid,bridgePane,strips,machines,logos};
 }
 
 // Share the cars' filtered night skyline. Only office windows and the
@@ -926,6 +941,8 @@ export function makeCity(scene,omit=new Set()){
       // sloping the lintel, lettering or upper-floor windows.
       panel(f,a,b,y,sill,solid,0,0x1d1c2e);
       panel(f,a,b,sill,Y,A.fronts[s],0,street?0xffffff:tint);
+      // Bake contact shading into existing vertices; no GPU work added.
+      for(let i=shell.c.length-12;i<shell.c.length-6;i++)shell.c[i]*=.74;
       if(w<3.85||Y-dy<2.68)continue;
       g=detail;
       const sign=Y-min(1.14,(Y-dy)*.26);
@@ -1111,7 +1128,18 @@ export function makeCity(scene,omit=new Set()){
       const upper=quiet?service(f,floorY,top,key):retail?min(top,f.ground+4.18):floorY;
       g=shell;
       if(top-upper>.04){
-        if(f.w<1.48||top-upper<1.12)panel(f,-W,W,upper,top,solid,0,trim);
+        if(bridge&&(m.lot===1437||m.lot===1450)&&top-upper>1.6){
+          // Use precisely the original office tessellation. All frames,
+          // top/bottom caps and reflected sheen are baked into the tile.
+          // No extra vertex, material, draw call, texture area, or pass.
+          const height=top-upper;
+          const n=max(1,Math.round(f.w/19)),rows=max(1,Math.round(height/26));
+          for(let j=0;j<n;j++)for(let row=0;row<rows;row++){
+            const l=-W+f.w*j/n,r=-W+f.w*(j+1)/n;
+            const lo=upper+height*row/rows,hi=upper+height*(row+1)/rows;
+            panel(f,l,r,lo,hi,A.bridgePane,0,(j+row)%5===1?0xdbe9f8:0xb4c8de);
+          }
+        } else if(f.w<1.48||top-upper<1.12)panel(f,-W,W,upper,top,solid,0,trim);
         else office(f,upper,top,index,retail?0xe1edff:tone);
       }
       if(!bridge&&!f.hero)trimWall(f,max(upper,f.ground+3.6),top,key);

@@ -1,4 +1,5 @@
 import {streetLimit} from './street-at.js';
+import {updateWindshieldWiper} from './pc-quality.js';
 // 東京雨景 — driver view. The interior has its own resolution budget, independent of the street renderer.
 const TAU = Math.PI*2, rad = Math.PI/180;
 const clamp = (n,a=0,b=1)=>Math.min(b,Math.max(a,n));
@@ -252,6 +253,7 @@ export function makeCockpit(container) {
   }
   return function update({active,time=0,speed=0,steer=0,transmission=null,wipers=true,brake=false,mirror=null,rain=true,covered=false,gas,drift=false}) {
     if(!active){
+      updateWindshieldWiper(null);
       if(visible)glass.style.display='none';
       visible=false;return;
     }
@@ -267,6 +269,7 @@ export function makeCockpit(container) {
     if(phase>=1)phase=wipers?phase%1:0;
     const sweep=1.42*(.5-.5*Math.cos(TAU*phase)), angle=Math.PI+.055+sweep;
     const rx=W*.448,ry=clamp(py*.84,rx*.57,rx*1.66), minAng=Math.min(prevAngle,angle), maxAng=Math.max(prevAngle,angle);
+    updateWindshieldWiper({W,H,py,rx,ry,angle,time,sport:false});
     if(rain)for(const d of drops){
       let t=time-d.birth;
       if(t>d.life||t<0){
