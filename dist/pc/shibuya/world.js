@@ -133,7 +133,8 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
   makeCity(scene,landmarkLots);make109(scene);const signals=makeStreets(scene);
   const landmarks=makeLandmarks(scene);
   const viaduct=makeViaduct(scene),guidance=makeGuidance(scene);
-  scene.add(entryLink(true),makeTamagawaGuardrail());
+  const entryRamp=entryLink(true);scene.add(entryRamp,makeTamagawaGuardrail());
+  asphalt?.attachRamp(entryRamp.getObjectByName("ランプ連続アスファルト"));
   makeSakura(scene);
   const hero=makePlayer();scene.add(hero);const crowd=makeCrowd(scene);
   const rain=rainSystem(scene),optics=renderer?night(scene,renderer):null;
@@ -213,6 +214,10 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
   let c1Arm=null;
   function render(dt,s,pose=null){
     const highway=s.highway;
+    // Keep the actual city in view while the car climbs the ramp. The
+    // driving state is already highway; only the scene selection is deferred.
+    const streetRamp=!!(highway?.entryStreetView&&highway.d>=0&&highway.d<72&&!s.virtualC1);
+    if(highway?.entryStreetView&&!streetRamp)highway.entryStreetView=false;
     s.towerVisible=false;
     if(!express){
       if(highway)prepareHighway(true);
@@ -226,8 +231,8 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     }
     // Keep the random rain stream on its original first visible frame.
     if(renderer&&highway&&!express.rain)express.rain=rainSystem(express.root);
-    const root=highway?express.root:scene;
-    cam.far=highway?2240:260;
+    const root=highway&&!streetRamp?express.root:scene;
+    cam.far=highway&&!streetRamp?2240:260;
     // C1 chase position is several metres from the car. Increase depth precision without altering the body.
     cam.near=s.virtualC1&&s.view===0?.32:.075;
     if(highway&&highway.tunnel)s={...s,rain:false};
@@ -338,6 +343,10 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     const level=s.qualityLevel??1;
     if(highway){
       const e=express;
+      if(streetRamp){
+        signals(s.clock);landmarks(cam.position);viaduct(cam.position,c);guidance(s);
+        sky.position.set(c.x,cam.position.y,c.z);skyLight(sky.material.uniforms,cam,s);
+      }
       e.dome.position.copy(cam.position);skyLight(e.dome.material.uniforms,cam,s);
       e.dome.material.uniforms.midnight.value=highway.midnight?1:0;
       e.root.fog.color.setHex(highway.midnight?0x111b35:0x242f4b);
@@ -363,7 +372,7 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
         if(item.a!==a){a.obj=item.a.obj;item.a=a}
         const d=i<0?0:Math.abs(a.d-highway.d);
         const opacity=i===-1?1:ghostOpacity(a);
-        if(i===-1?(inside||hood):!opacity||a.oncoming&&cpu&&a.deckLight===0||d>(cpu?132:260+level*42)||d<3.2&&Math.abs(a.side-highway.side)<1.5){
+        if(i===-1?(inside||hood):streetRamp&&(a.oncoming||a.d>112)||!opacity||a.oncoming&&cpu&&a.deckLight===0||d>(cpu?132:260+level*42)||d<3.2&&Math.abs(a.side-highway.side)<1.5){
           if(a.obj){restoreGhostMaterials(a.obj);a.obj.visible=false;}
           continue;
         }
@@ -398,8 +407,9 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
     }
     }
     if(!pose&&s.autoDrive&&highway)s.towerVisible=towerInFrame(cam,s,18,1880);
-    if(cpu){cpu.render(cam,s,root);return null}
-    optics.light(s);
+    const drawState=streetRamp?{...s,highway:null,rampMirror:true}:s;
+    if(cpu){cpu.render(cam,drawState,root);return null}
+    optics.light(drawState);
     if(inside&&s.clock-lastRear>.12){
       if(!mirrorCanvas){
         mirrorCanvas=document.createElement('canvas');mirrorCanvas.width=252;mirrorCanvas.height=66;mirror2d=mirrorCanvas.getContext('2d');
@@ -412,9 +422,9 @@ uniform float midnight;varying vec3 p;void main(){vec3 dir=normalize(p);
       const img=mirror2d.createImageData(252,66);for(let i=0;i<66;i++)img.data.set(buf.subarray((65-i)*1008,(66-i)*1008),i*1008);
       mirror2d.putImageData(img,0,0);lastRear=s.clock;
     }
-    if(highway)express.rain(dt,cam,s);
-    else{rain(0,cam,{rain:false});asphalt.update(renderer,cam,s);rain(dt,cam,s)}
-    optics.draw(cam,s,dt,root);
+    if(highway&&!streetRamp)express.rain(dt,cam,s);
+    else{rain(0,cam,{rain:false});asphalt.update(renderer,cam,drawState);rain(dt,cam,drawState)}
+    optics.draw(cam,drawState,dt,root);
     return inside?mirrorCanvas:null;
   }
   return {render,resize,project,cam,renderer,walkSurface:{ground,inside:isBuilding}}

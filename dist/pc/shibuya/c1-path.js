@@ -1,6 +1,8 @@
 import {leftLane} from './taxi-lane.js'
 // Measured local street grade at the shared Shibuya entrance.
 const entranceHeight=33.365015, entranceGrade=.044;
+// A game-only continuous rise, tangent to ground at d=0 and to the existing crest at d=344.
+export const entryGradeProfile=[[0,entranceHeight,entranceGrade],[55,36.6,.070],[160,43.2,.040],[344,46,0]];
 // Clockwise Tokyo C1, metre coordinates about 35.6596 N 139.6985 E.
 // OSM-derived C1 corridor (ODbL, see tokyo-data.html) and the local
 // PLATEAU 2025 viaduct. Bypass the polygon extensions around the Budokan
@@ -151,9 +153,13 @@ export function loopAt(d,lane=0,shiba=shibaTour){
   // ease into the existing viaduct profile over the first 120 m.
   let y=mix(m[1],n[1],smooth(t)),grade=(n[1]-m[1])*30*t*t*(1-t)*(1-t)/h;
   if(d<0){y=entranceHeight+entranceGrade*d;grade=entranceGrade}
-  else if(d<120){const u=d/120,v=1-u,offset=entranceHeight-profile[0][1];
-    y+=offset*v*v*(1+2*u)+entranceGrade*d*v*v;
-    grade+=offset*6*u*(u-1)/120+entranceGrade*v*(1-3*u)}
+  else if(d<344){
+    // Game-only vertical alignment: curb-level tangent, then a single continuous
+    // rise to the old crest. No dip or abrupt grade change at the scene handoff.
+    const k=indexAt(entryGradeProfile,d),A=entryGradeProfile[k],B=entryGradeProfile[k+1],L=B[0]-A[0],u=(d-A[0])/L,v=1-u;
+    y=A[1]+(B[1]-A[1])*u*u*(3-2*u)+L*(A[2]*u*v*v-B[2]*u*u*v);
+    grade=(B[1]-A[1])*6*u*v/L+A[2]*v*(1-3*u)+B[2]*u*(3*u-2);
+  }
   return {x:mix(p[0],q[0],b)+p[4]*c+q[4]*e+lane*right+back*dx,
     y,z:mix(p[1],q[1],b)+p[5]*c+q[5]*e+lane*dx-back*right,
     a,grade,curve,

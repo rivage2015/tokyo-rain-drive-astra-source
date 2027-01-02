@@ -588,7 +588,7 @@ export function attach(s,fx,notice,planRoute){
    }
    if(s.mergeNext){
      const auto=s.mergeNext.auto||s.autoReady;
-     express(auto,s.mergeNext.speed);return
+     express(auto,s.mergeNext.speed);if(s.highway)s.highway.entryStreetView=true;return
    }
    syncTraffic()
    if(!s.fokus&&!s.autoDrive&&s.car&&Math.floor(s.clock*8)!==Math.floor((s.clock-dt)*8))prioritiseStreet(s.car,s.clock)

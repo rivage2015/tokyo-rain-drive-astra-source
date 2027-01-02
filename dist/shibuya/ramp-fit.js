@@ -6,10 +6,10 @@ const min=Math.min,max=Math.max,abs=Math.abs,sm=v=>{v=max(0,min(1,v));return v*v
 const out={edge:0,gate:0,white:-1};
 export function rampGroundAt(x,z,old){
  out.edge=old;out.gate=0;out.white=-1;
- if(x< -663||x> -545||z<648||z>705)return out;
+ if(x< -663||x> -505||z<625||z>705)return out;
  const dx=x+635,dz=z-683,along=.943279*dx-.331998*dz;
- const side=.331998*dx+.943279*dz+.00033*max(0,along-55)**2;
- const a=abs(side),gate=sm((along+24)/10)*sm((78-along)/8)*sm((4.91-a)/.24);
+ const side=.331998*dx+.943279*dz+.00033*max(0,along-55)**2+.00065*max(0,along-84)**2;
+ const a=abs(side),gate=sm((along+24)/10)*sm((134-along)/8)*sm((5.04-a)/.24);
  if(gate<=0)return out;
  out.gate=gate;out.edge=old*(1-gate)+max(old,4.71-a)*gate;
  out.white=max(.075-abs(a-3.63),min(.075-a,2.5-abs(((along%16)+16)%16-5)));
@@ -19,11 +19,11 @@ export const rampGroundGLSL=`
 struct RampGround {float edge;float gate;float white;};
 RampGround rampGround(vec2 q,float old,float aa){
  RampGround r=RampGround(old,0.,0.);
- if(q.x< -663.||q.x> -545.||q.y<648.||q.y>705.)return r;
+ if(q.x< -663.||q.x> -505.||q.y<625.||q.y>705.)return r;
  vec2 v=q-vec2(-635.,683.);float along=dot(v,vec2(.943279,-.331998));
  float curve=max(0.,along-55.);
- float a=abs(dot(v,vec2(.331998,.943279))+.00033*curve*curve);
- r.gate=smoothstep(-24.,-14.,along)*(1.-smoothstep(70.,78.,along))*(1.-smoothstep(4.67,4.91,a));
+ float a=abs(dot(v,vec2(.331998,.943279))+.00033*curve*curve+.00065*pow(max(0.,along-84.),2.));
+ r.gate=smoothstep(-24.,-14.,along)*(1.-smoothstep(126.,134.,along))*(1.-smoothstep(4.80,5.04,a));
  r.edge=mix(old,max(old,4.71-a),r.gate);
  float dash=2.5-abs(mod(along,16.)-5.);
  r.white=max(1.-smoothstep(.075-aa,.075+aa,abs(a-3.63)),

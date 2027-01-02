@@ -173,6 +173,18 @@ function build(d,geo){
   return center;
 }
 
+// One matching ETC gantry in the city scene. The normal streamed sign at
+// d=36 is the same model after motorway handoff (no duplicate canopy).
+export function makeEntrySign(){
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  paintGate(canvas.getContext('2d'),'shibuya');
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+  const geometry=new T.BufferGeometry(),center=build(36,geometry);
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+  mesh.name='渋谷入口・開放型ETC案内標識';mesh.position.set(center.x,center.y,center.z);
+  return mesh;
+}
+
 export function makeSigns(scene){
   let fixed=boards(),mode=tourRoad&&branchStart;const slots=[];
   function slot(){

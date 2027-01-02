@@ -237,7 +237,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
  // can then depth-test against slopes before the wet-road pass. These triangles
  // use the same BL–TR diagonal as geo.ground and the WebGL renderer.
  const span=145,terrainVerts=studio?null:Array.from({length:span*span},vtx);
- let terrainZ;
+ let terrainZ,rampVertices=null,rampGeometry=null;
  function fillSlope(A,B,C){
    if(A.py>B.py){const t=A;A=B;B=t}
    if(A.py>C.py){const t=A;A=C;C=t}
@@ -294,6 +294,21 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
          terrainFace(v,c,b);
        }
      }
+   }
+   // Raster the small raised asphalt mesh into the same inverse-depth
+   // road plane, so it receives the original wet reflection & lane paint.
+   if(!rampGeometry){
+     const ramp=scene.getObjectByName('ランプ連続アスファルト');
+     if(ramp){rampGeometry=ramp.geometry;rampVertices=Array.from({length:rampGeometry.getAttribute('position').count},vtx)}
+   }
+   if(rampGeometry&&cam.position.x>-910&&cam.position.x<-270&&cam.position.z>400&&cam.position.z<900){
+     const a=rampGeometry.getAttribute('position'),idx=rampGeometry.index.array;
+     for(let i=0;i<a.count;i++){
+       const x=a.getX(i),y=a.getY(i),z=a.getZ(i),v=rampVertices[i];
+       v.z=-(M[2]*x+M[6]*y+M[10]*z+M[14]);v.x=M[0]*x+M[4]*y+M[8]*z+M[12];v.y=M[1]*x+M[5]*y+M[9]*z+M[13];
+       if(v.z>=.27)screen(v);
+     }
+     for(let i=0;i<idx.length;i+=3)terrainFace(rampVertices[idx[i]],rampVertices[idx[i+1]],rampVertices[idx[i+2]]);
    }
    depth.set(terrainZ);
  }
@@ -604,7 +619,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
   blinkers.length=0;
   root.traverseVisible(o=>{
     if(o.userData.signalLights)blinkers.push(o);
-    if(!o.isMesh||o.material.isShaderMaterial)return;
+    if(!o.isMesh||o.material.isShaderMaterial||o.userData.rampAsphalt||(s.highway&&o.userData.rampUnderfill))return;
     if(o.material.transparent){after.push(o);return}
     const g=o.geometry;
     if(!g.boundingSphere)g.computeBoundingSphere();

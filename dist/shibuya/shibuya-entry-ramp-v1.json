@@ -1,0 +1,43 @@
+{
+  "id": "shibuya-entry-ramp-v101",
+  "status": "game-design-reference-image; not surveyed real road geometry",
+  "gradeProfile": [
+    [
+      0,
+      33.365015,
+      0.044
+    ],
+    [
+      55,
+      36.6,
+      0.07
+    ],
+    [
+      160,
+      43.2,
+      0.04
+    ],
+    [
+      344,
+      46,
+      0
+    ]
+  ],
+  "units": "road chainage m, elevation m, grade fraction",
+  "deck": {
+    "from": -4,
+    "to": 116,
+    "halfWidthM": 4.71
+  },
+  "sidewall": {
+    "start": -28,
+    "fullHeightM": 0.79,
+    "railHeightM": 1.067
+  },
+  "gantry": {
+    "chainageM": 36,
+    "type": "single open ETC sign",
+    "sameModelInBothScenes": true
+  },
+  "notes": "Reference images show surface road rising naturally beside elevated road; original geometry designed for the game; no texture copied. Existing horizontal route and highway end joins remain unchanged."
+}

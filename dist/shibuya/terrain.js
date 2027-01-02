@@ -358,7 +358,14 @@ export function road(scene){
   const terrain=relief(asphalt);scene.add(terrain);scene.userData.roadPaint=true;
   const mirror=new T.PerspectiveCamera(),v=new T.Vector3(),up=new T.Vector3(0,1,0);
   const axis=new T.Vector3(),origin=new T.Vector3();
-  let baked=false;
+  let baked=false,rampMesh=null;
+  function attachRamp(mesh){
+    if(!mesh)return; rampMesh=mesh;mesh.material=asphalt;mesh.renderOrder=-1;
+    const a=mesh.geometry.getAttribute("position"),cover=new Uint8Array(a.count);
+    for(let i=0;i<a.count;i++)cover[i]=underDeck(a.getX(i),a.getZ(i),a.getY(i))?1:0;
+    mesh.geometry.setAttribute("cover",new T.BufferAttribute(cover,1));
+    mesh.geometry.setAttribute("roadLux",new T.BufferAttribute(new Float32Array(a.count),1));
+  }
   function update(r,cam,s){
     if(uniforms.quality.value>=2&&!baked){
       bakeLampPools(scene,terrain);baked=true;
@@ -372,6 +379,7 @@ export function road(scene){
     // neighborhood, instead of reflecting around an arbitrary fixed elevation.
     origin.set(x,ground(x,z),z);
     axis.set(ground(x-L,z)-ground(x+L,z),2*L,ground(x,z-L)-ground(x,z+L)).normalize();
+    if(s.rampMirror&&c.y!=null){origin.y=c.y;axis.set(-Math.sin(c.a)*c.grade,1,Math.cos(c.a)*c.grade).normalize()}
     mirror.projectionMatrix.copy(cam.projectionMatrix);
     mirror.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     mirror.position.copy(cam.position).sub(origin).reflect(axis).add(origin);
@@ -379,12 +387,12 @@ export function road(scene){
     mirror.up.copy(up).reflect(axis).negate();
     mirror.lookAt(v.add(mirror.position));mirror.updateMatrixWorld();
     const before=r.getRenderTarget();
-    terrain.visible=false;
+    terrain.visible=false;if(rampMesh)rampMesh.visible=false;
     try{r.setRenderTarget(rt);r.render(scene,mirror)}
-    finally{r.setRenderTarget(before);terrain.visible=true}
+    finally{r.setRenderTarget(before);terrain.visible=true;if(rampMesh)rampMesh.visible=true}
     uniforms.reverseVP.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
   }
-  return {update,resize(w,h,level=1){
+  return {update,attachRamp,resize(w,h,level=1){
     uniforms.quality.value=level;
     // Keep both portrait and landscape reflection buffers under the same
     // area budget. Preserve the camera aspect even on a 3x Retina display.

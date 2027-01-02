@@ -2,7 +2,7 @@
 import * as T from './three.js';
 import {ground} from './geo.js';
 import {loopAt,exitAt,SHIBA_END} from './c1-path.js?v=ramp78';
-import {paintGate} from './c1-signs.js?v=ramp78';
+import {paintGate,makeEntrySign} from './c1-signs.js?v=ramp78';
 const material=new Map();
 const mat=col=>{if(!material.has(col))material.set(col,new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));return material.get(col)};
 function box(group,p,x,y,z,w,h,l,col){
@@ -39,45 +39,71 @@ function sign(group,p,type,w=7.5){
  const panel=new T.Mesh(new T.PlaneGeometry(w,w*224/1024),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
  panel.position.set(p.x,p.y+5.9,p.z);panel.rotation.y=-p.a;group.add(panel)
 }
-// The entry canopy is present before and after the scene change.
-export function entryLink(street=false){
- const g=new T.Group();g.name='渋谷入口・簡易ETCランプ';
- const p=entry(5);
- const sideLevel=(p,x)=>street?Math.max(p.y,ground(p.x+Math.cos(p.a)*x,p.z+Math.sin(p.a)*x)):p.y;
- function wall(side,from,to,height){
-  const pos=[],idx=[],col=[],color=new T.Color();
-  const pt=(d,x,h)=>{const p=entry(d);return [p.x+Math.cos(p.a)*x,sideLevel(p,x)+h,p.z+Math.sin(p.a)*x]};
-  function face(a,b,c,d,t){const i=pos.length/3;pos.push(...a,...b,...c,...d);color.setHex(t);for(let j=0;j<4;j++)col.push(color.r,color.g,color.b);idx.push(i,i+1,i+2,i,i+2,i+3)}
-  const inner=side*4.7,outer=side*4.96;
-  for(let d=from;d<to;d+=2){const e=Math.min(d+2,to),h=height(d),H=height(e);
-   face(pt(d,inner,0),pt(e,inner,0),pt(e,inner,H),pt(d,inner,h),0x626f7c);
-   face(pt(d,outer,0),pt(e,outer,0),pt(e,outer,H),pt(d,outer,h),0x586572);
-   face(pt(d,inner,h),pt(e,inner,H),pt(e,outer,H),pt(d,outer,h),0x8795a1);
+// The same cross section supplies the street deck and its sidewalls.
+// Start at the existing terrain, then ease to the elevated centreline.
+export const entryDeckStart=-4,entryDeckEnd=116,entryWallStart=-28;
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+export function entrySurfaceY(d,x){
+ const p=loopAt(d,x,true),floor=ground(p.x,p.z);
+ return Math.max(floor+.023,floor+(p.y-floor)*smooth((d+4)/34)+.024);
+}
+export const entryWallHeight=d=>.79*smooth((d-entryWallStart)/(-entryWallStart));
+function entrySurface(group,from,to,lateral,offset,col){
+ const v=[],idx=[];
+ for(let d=from;;d=Math.min(d+2,to)){
+  for(const x of lateral){const p=loopAt(d,x,true);v.push(p.x,entrySurfaceY(d,x)+offset,p.z)}
+  if(d===to)break;
+ }
+ const n=lateral.length;
+ for(let i=0;i<v.length/3-n;i+=n)for(let j=0;j<n-1;j++){
+  const k=i+j;idx.push(k,k+1,k+n+1,k,k+n+1,k+n)
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(idx);geo.computeBoundingSphere();
+ const mesh=new T.Mesh(geo,mat(col));mesh.name="ランプ連続アスファルト";mesh.userData.rampAsphalt=true;group.add(mesh);
+}
+function makeEntryParapets(group){
+ const pos=[],idx=[],col=[],color=new T.Color();
+ const pt=(d,x,h,grounded=false)=>{const p=loopAt(d,x,true);return [p.x,grounded?ground(p.x,p.z)+h:entrySurfaceY(d,x)+h,p.z]};
+ function face(a,b,c,d,t){const i=pos.length/3;pos.push(...a,...b,...c,...d);color.setHex(t);for(let j=0;j<4;j++)col.push(color.r,color.g,color.b);idx.push(i,i+1,i+2,i,i+2,i+3)}
+ for(const S of [-1,1]){
+  const toe=S*4.67,corner=S*4.74,top=S*4.84,outer=S*5.14;
+  for(let d=entryWallStart;d<entryDeckEnd;d+=2){
+   const e=Math.min(d+2,entryDeckEnd),h=entryWallHeight(d),H=entryWallHeight(e);
+   const taper=h/.79,T=H/.79;
+   // Angled concrete toe, gently rising solid parapet, beveled cap.
+   face(pt(d,toe,0),pt(e,toe,0),pt(e,corner,.21*T),pt(d,corner,.21*taper),0x686b72);
+   face(pt(d,corner,.21*taper),pt(e,corner,.21*T),pt(e,top,H),pt(d,top,h),0x74777d);
+   face(pt(d,top,h),pt(e,top,H),pt(e,outer,H),pt(d,outer,h),0x9b9da2);
+   // The retaining face meets the ground before the ramp rises onto piers.
+   // A short taper reduces it to the normal deck thickness at the far end.
+   const base=(u)=>{const v=loopAt(u,outer,true),y=entrySurfaceY(u,outer),bed=ground(v.x,v.z);
+    const low=Math.min(y-.38,bed-.075);return low+(y-.68-low)*smooth((u-75)/39)};
+   const lower=(u)=>{const p=loopAt(u,outer,true);return [p.x,base(u),p.z]};
+   face(pt(d,outer,h),pt(e,outer,H),lower(e),lower(d),0x555c68);
+   if(d>=0){
+    // Narrow steel cap/rail is identical in height to the highway parapet.
+    face(pt(d,S*4.815,.935),pt(e,S*4.815,.935),pt(e,S*4.815,1.067),pt(d,S*4.815,1.067),0x63717f);
+    face(pt(d,S*4.815,1.067),pt(e,S*4.815,1.067),pt(e,S*4.966,1.067),pt(d,S*4.966,1.067),0x9aa7b0);
+    if(d%8===0){
+     face(pt(d,S*4.94,.79),pt(d+.12,S*4.94,.79),pt(d+.12,S*4.94,1.067),pt(d,S*4.94,1.067),0x566471);
+    }
+   }
   }
-  const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(pos,3));m.setAttribute('color',new T.Float32BufferAttribute(col,3));m.setIndex(idx);m.computeBoundingSphere();g.add(new T.Mesh(m,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
  }
- // Two short connected canopy bays conceal the world seam naturally.
- for(const d of [-7,7,21]){
-   const q=entry(d);box(g,q,0,5.72,0,10.7,.38,14.5,0x344659);
-   box(g,q,0,5.45,0,10.4,.10,14.5,0x60717f);
- }
- for(const d of [-14,0,14,28]){
-  const q=entry(d);
-  for(const side of [-1,1])box(g,q,side*5.05,2.72,0,.38,5.44,.48,0x657684);
-  for(const x of [-2.4,2.4])box(g,q,x,5.33,0,2.0,.08,.25,0xffe9c0);
- }
- sign(g,entry(-16.5),'shibuya',7.8);
- // In the city scene the parapet starts at pavement level, then rises
- // continuously; the highway scene has its own matching deck parapet.
- if(street){for(const side of [-1,1])wall(side,-16,116,d=>Math.min(1.05,Math.max(0,(d+16)/18)*1.05))}
- if(!street)streetBase(g,entry,-80,108,d=>33.2+Math.min(d,32)*.044,55);
- // Only the surface scene needs the future viaduct; in the motorway
- // scene the original deck renderer already builds this exact strip.
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeBoundingSphere();
+ const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));mesh.name='ランプ連続コンクリート側壁';group.add(mesh);
+}
+export function entryLink(street=false){
+ const g=new T.Group();g.name='渋谷入口・連続勾配ランプ';
  if(street){
-   ribbon(g,entry,64,116,-4.71,4.71,.024,0x202b39);
-   for(const x of [-3.63,3.63])ribbon(g,entry,64,116,x-.07,x+.07,.045,0xb3bcc2);
-   for(let d=70;d<114;d+=16)ribbon(g,entry,d,d+6,-.075,.075,.046,0xb3bcc2);
-
+  makeEntryParapets(g);
+  // Asphalt emerges from the same street surface; no abrupt tiled ramp start.
+  entrySurface(g,entryDeckStart,entryDeckEnd,[-4.71,-3.63,-1.85,0,1.85,3.63,4.71],0,0x17232f);
+  g.add(makeEntrySign());
+ }else{
+  // The C1 deck/gantry is already streamed in this scene.
+  streetBase(g,entry,-80,108,d=>{const p=entry(d);return ground(p.x,p.z)},55);
+  for(const mesh of g.children)mesh.userData.rampUnderfill=true;
  }
  return g
 }
