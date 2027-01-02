@@ -9,7 +9,7 @@
 <link rel="preload" as="image" type="image/webp" media="(orientation:landscape)" href="./rain-title-wide.webp" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" media="(orientation:portrait)" href="./rain-title-tall.webp" fetchpriority="high">
 <link rel="author" href="./akari/credits.txt">
-<link rel="stylesheet" href="./tokyo.css">
+<link rel="stylesheet" href="./tokyo.css?v=map89">
 <link rel="stylesheet" href="./sightseeing.css">
 <link rel="stylesheet" href="./manual-drive.css">
 <link rel="stylesheet" href="./exit-dock.css">
@@ -93,7 +93,7 @@
    <path d="M8.2 16.2V7.3a1.8 1.8 0 0 1 3.6 0v6.1-1.7a1.8 1.8 0 0 1 3.6 0v2.1-1a1.8 1.8 0 0 1 3.6 0v2.1-.9a1.8 1.8 0 0 1 3.6 0v4.3c0 3-1.3 5-2.6 7.1H11l-7.2-8.1a1.9 1.9 0 0 1 2.6-2.7l1.8 1.6Z"/>
   </svg><span>地図</span>
  </button>
- <button id="mapBtn" aria-label="都心の地図を開く"><canvas id="mini" width="500" height="500"></canvas>
+ <button id="mapBtn" aria-label="地図を開く"><canvas id="mini" width="500" height="500"></canvas>
  <span id="mapHint">全体図 ↗</span></button>
  <button id="mapClose" type="button" aria-controls="mapBtn" aria-label="Hide map" title="Hide map"><span aria-hidden="true">×</span></button>
  <button id="where" disabled><strong id="area">丸の内</strong><span id="street">行幸通り</span></button>
@@ -105,7 +105,7 @@
  <button id="auto" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 11q10-4 20 0m-20 0q9 0 10 11q1-11 10-11"/></svg><span id="autoText">オートパイロット</span><b>OFF</b></button>
  <button id="hurry" aria-label="運転手さん、急いで" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m10-12 6 6-6 6"/></svg>急いで<b id="hurryState">ON</b></button>
  <button id="nav" hidden><small id="going"></small><strong id="distance"></strong></button>
- <button id="rideBrief" hidden aria-label="タクシーの行き先を選ぶ">
+ <button id="rideBrief" hidden aria-label="地図を開く">
   <img src="./koharu.webp" alt="Koharu">
   <span id="cabText" data-native><small id="cabTag">Koharu · Night tour</small>
    <span id="cabLeg"><strong id="cabNext">銀座四丁目</strong><span id="cabDistance"></span></span>
@@ -121,11 +121,11 @@
 </div>
 <div id="dialog" hidden>
  <section id="atlas" hidden>
-  <header><div><small>TOKYO RAIN DRIVE</small><h1>Route map</h1></div><button class="close" aria-label="地図を閉じる">×</button></header>
-  <div id="chart"><canvas id="big" width="800" height="800" aria-label="行きたい道路を選択"></canvas><div id="zoom"><button id="plus" aria-label="地図を拡大">＋</button><button id="minus" aria-label="地図を縮小">−</button><button id="center" aria-label="全体を表示">全体</button></div></div>
+  <header><div><small>TOKYO RAIN DRIVE</small><h1 id="mapPurpose" data-native>ルートマップ</h1><div id="mapGuidance" data-native dir="auto"><p id="mapLimit"></p><p id="mapOther"></p></div></div><button class="close" aria-label="地図を閉じる">×</button></header>
+  <div id="chart"><canvas id="big" width="800" height="800" aria-label="ルートマップ" data-native></canvas><div id="zoom"><button id="plus" aria-label="地図を拡大">＋</button><button id="minus" aria-label="地図を縮小">−</button><button id="center" aria-label="全体を表示">全体</button></div></div>
   <div id="mapMenu">
-  <select id="spots" aria-label="行き先を選択"><option value="">名所・エリアを選ぶ</option></select>
-  <div id="detail">地図をタップして行き先を選べます</div>
+  <select id="spots" aria-label="名所・エリアを選ぶ"><option value="">名所・エリアを選ぶ</option></select>
+  <div id="detail">名所・エリアを選ぶ</div>
   </div>
  </section>
  <section id="settings" hidden>
@@ -190,7 +190,7 @@ if(new URLSearchParams(location.search).has('start'))document.querySelector('#ni
 onLanguageChange(showTitleLanguage);
 installLanguage();
 installRainMix(document.getElementById('rainMix'));
-import('./tokyo-main.js?v=menu95').then(m=>m.boot()).catch(error=>{
+import('./tokyo-main.js?v=map89').then(m=>m.boot()).catch(error=>{
  console.error(error);
  const errorText=document.getElementById('progress');
  errorText.dataset.copy='loadError';

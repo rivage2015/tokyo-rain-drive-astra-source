@@ -83,3 +83,14 @@ section button,section select,.home{background:#1a3046;border-color:#9ab5d253;mi
 @media(max-width:459px){#auto svg{display:none}#auto{min-width:41vw;font-size:clamp(12px,3.4vw,14px);padding:5px 7px}#auto b{font-size:11px;padding:5px 6px}}
 @media(max-width:355px){#auto{font-size:11px;padding:5px;gap:3px}#tools{gap:4px}}
 @media(min-width:750px) and (orientation:landscape){#nav{top:calc(var(--top) + var(--button) + 64px);max-width:32vw}#note{top:37%;max-width:33vw}}
+
+/* Map guidance: the close control remains at the top even with long localized text. */
+#atlas header{align-items:flex-start}
+#atlas header>div{min-width:0}
+#atlas header .close{flex:none}
+#mapPurpose{font-size:clamp(16px,3.6vw,22px);line-height:1.25;overflow-wrap:anywhere}
+#mapGuidance{margin-top:5px}
+#mapGuidance p{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#mapOther{color:#efdfb6}
+@media(orientation:portrait){#atlas #chart{width:min(100%,max(215px,calc(94dvh - 355px - var(--top) - var(--bt))))}}
+@media(orientation:landscape) and (max-height:600px){#atlas #chart{grid-row:1/3}}

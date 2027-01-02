@@ -1,3 +1,4 @@
+import {atlasCopy} from './map-guidance.js?v=map89';
 import {guideFor} from './play-guide.js?v=72';
 import {modernCues} from './shibuya-modern-cues.js?v=77';
 import {makeHighwayInvite,bindHighwayInvite,HIGHWAY_INVITE_LINE,HIGHWAY_INVITE_VOICE_SECONDS} from './highway-invite.js?v=menu95';
@@ -231,6 +232,14 @@ export async function boot(){
  }
  $('settingsVehicle').addEventListener('click',switchVehicle);
 
+ function syncMapGuidance(){
+   const copy=atlasCopy(localeKey,!!west,label('menu'),label('returnTitle'));
+   $('mapPurpose').textContent=copy.title;
+   $('mapLimit').textContent=copy.note;
+   $('mapOther').textContent=copy.other;
+   $('big').setAttribute('aria-label',copy.title);
+   $('atlas').dataset.capability=west?'route':'places';
+ }
  function show(next=''){
    if(next!=='settings'&&switchingVehicle)s.vehicleRequest=(s.vehicleRequest||0)+1;
    if(next==='settings'){$('vehicleError').hidden=true;$('settingsAutoStatus').hidden=true;}
@@ -248,7 +257,8 @@ export async function boot(){
    syncHighwayOffer(mode==='settings');
    if(mode==='settings'){$('settings').scrollTop=0;document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi')}
    if(mode==='atlas'){
-     $('zoom').hidden=!!west;$('mapMenu').hidden=!!west;$('big').style.pointerEvents=west?'none':'';
+     syncMapGuidance();
+     $('zoom').hidden=!!west;$('mapMenu').hidden=!!west;$('big').style.pointerEvents=west?'none':'';$('big').style.cursor=west?'default':'';
      if(west)west.map($('big'),true);else {maps.show();text('detail','Ginza   /   Tokyo Station   /   Nihonbashi   /   Rainy Night Café')}
    }
    if(mode&&!pendingVisit)interruptGuide();
@@ -647,6 +657,7 @@ export async function boot(){
    $('note').lang=language;$('note').dir=direction;
    titleButton.textContent=label('returnTitle');
    settings();lastMap=-1;
+   syncMapGuidance();
    if(mode==='atlas'){if(west)west.map($('big'),true);else maps.full()}
    if(mode==='settings')document.querySelector('#settings .sub').textContent=s.towerRun?towerTitle(localeKey):s.virtualC1?'VIRTUAL C1':expressRide?shibuyaTitle(language):translate('Ginza · Tokyo Station · Nihonbashi');
  }
