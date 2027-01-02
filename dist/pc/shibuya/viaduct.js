@@ -1,3 +1,4 @@
+import {designPhase} from './street-design.js';
 // 首都高速3号渋谷線. Plan geometry follows the PLATEAU road layer.
 // Deck levels, portal spacing, and architectural details are illustrative.
 // The surface below the viaduct remains the only driveable level.
@@ -37,6 +38,7 @@ export function makeViaduct(scene){
  }
  for(let i=0;i<points.length-1;i++){
    const p=points[i],q=points[i+1];
+   const refined=designPhase>=1&&p.x>=170&&p.x<=415||designPhase>=4&&p.x>=-600&&p.x<170;
    // Profile through the two stiffened outer box girders and central recess.
    // Dark webs catch cool light from shopfronts, flanges catch sodium light.
    for(const side of [-1,1]){
@@ -48,8 +50,8 @@ export function makeViaduct(scene){
      panel(1,.07,1,1.08,0x626479);
      panel(1,1.08,1,1.19,0x9ca5b6);
      panel(.32,-.47,.32,-1.81,0x192431);
-     panel(.32,-1.81,.82,-1.81,0x283b43);
-     panel(.82,-1.81,.82,-.47,0x305556);
+     panel(.32,-1.81,.82,-1.81,refined?0x333a42:0x283b43);
+     panel(.82,-1.81,.82,-.47,refined?0x39464b:0x305556);
      panel(.84,-1.81,.84,-1.67,0x6d8483);
      panel(.81,-1.81,.84,-1.81,0x23353c);
      panel(.08,-.47,.08,-1.24,0x20222f);
@@ -58,9 +60,9 @@ export function makeViaduct(scene){
      quad(a(1.004,.07),a(1.004,1.08),p.at(side*p.w*1.004,1.08,.089),p.at(side*p.w*1.004,.07,.089),0x3c485e);
      quad(p.at(side*p.w*1.015,-.19,-.25),p.at(side*p.w*1.015,-.19,.25),
           p.at(side*p.w*1.015,-.06,.25),p.at(side*p.w*1.015,-.06,-.25),0xffb967);
-     if(i%2===0){
+     if(i%2===0||refined){
        const offset=side*(p.w*.67);
-       box(p,offset-.26,offset+.26,-1.98,-1.76,2.8,5.4,0x535253,0x676267,0xffdb9f);
+       box(p,offset-.26,offset+.26,-1.98,-1.76,refined?1.2:2.8,refined?7.8:5.4,0x535253,0x676267,refined?0xc7d8dd:0xffdb9f);
      }
    }
    quad(p.at(-p.w,0),p.at(p.w,0),q.at(q.w,0),q.at(-q.w,0),0x242936);

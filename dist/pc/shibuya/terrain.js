@@ -1,3 +1,5 @@
+import {designPhase,corridorPixels,corridorWidth,corridorHeight,streetDesignGLSL} from './street-design.js';
+import {roadVisualPixels,roadVisualCount,roadVisualGLSL,visualEnabled} from './road-visual-boundary.js';
 import {wetFilmGLSL} from './wet-contrast.js'
 // Street classification and relief are derived from the PLATEAU surface mask and
 // GSI DEM in geo.js. The paint is a gameplay illustration, not a traffic survey.
@@ -77,9 +79,11 @@ export function road(scene){
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
   const field=new T.DataTexture(paintGrid(),W,H,T.RGBAFormat);
   field.minFilter=field.magFilter=T.LinearFilter;field.generateMipmaps=false;field.needsUpdate=true;
+  const boundary=new T.DataTexture(roadVisualPixels,roadVisualCount,1,T.RGBAFormat);boundary.minFilter=boundary.magFilter=T.NearestFilter;boundary.generateMipmaps=false;boundary.needsUpdate=true;
+  const streets=new T.DataTexture(corridorPixels,corridorWidth,corridorHeight,T.RGBAFormat,T.FloatType);streets.minFilter=streets.magFilter=T.NearestFilter;streets.generateMipmaps=false;streets.needsUpdate=true;
   const rt=new T.WebGLRenderTarget(640,360,{minFilter:T.LinearFilter,depthBuffer:true});
   const uniforms={
-    roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
+    streetProfile:{value:streets},streetPhase:{value:designPhase},visualBoundary:{value:boundary},visualBoundaryEnabled:{value:visualEnabled?1:0},roadCrossings:{value:crossingMap()},rainTime:{value:0},elise:{value:0},
     roadNoise:{value:tex},roadField:{value:field},worldSpan:{value:new T.Vector2(W*.5,H*.5)},
     reflection:{value:rt.texture},reverseVP:{value:new T.Matrix4()},hero:{value:new T.Vector3()},
     car:{value:0},brake:{value:0},wet:{value:1},quality:{value:1}
@@ -110,6 +114,8 @@ export function road(scene){
       float fade=smoothstep(0.,.10,phase)*(1.-smoothstep(.12,.64,phase));
       return r/max(.024,radius)*(1.7*peak-.72*skirt)*fade;
     }
+    ${roadVisualGLSL}
+    ${streetDesignGLSL}
     ${wetFilmGLSL}
     void main(){
       vec2 q=w.xz;float d=distance(cameraPosition,w);
@@ -118,7 +124,8 @@ export function road(scene){
       vec2 e=vec2(.47,.47)/worldSpan;
       vec4 avg=.25*(texture2D(roadField,coord+e)+texture2D(roadField,coord-e)
                   +texture2D(roadField,coord+vec2(e.x,-e.y))+texture2D(roadField,coord-vec2(e.x,-e.y)));
-      float edge=(mix(f.r,avg.r,.63)*255.-128.)*.0625;
+      float physicalEdge=(mix(f.r,avg.r,.63)*255.-128.)*.0625;
+      float edge=visualEdge(q,physicalEdge);
       float sideDist=(mix(f.b,avg.b,.55*smoothstep(.54,.65,avg.a))*255.-128.)/24.;
       float aa=clamp(.015+d*.0008,.018,.12);
       float laneAA=aa,footprint=d*.002;
@@ -129,13 +136,14 @@ export function road(scene){
         laneAA=max(laneAA,min(.27,.61*fwidth(sideDist)));
         footprint=max(length(dFdx(q)),length(dFdy(q)));
       #endif
+      StreetDesign design=designStreet(q,edge,laneAA);edge=design.edge;
       float pavement=1.-smoothstep(-.1,.08,edge);
       vec4 p=reverseVP*vec4(w,1.);
       vec2 uv=p.xy/max(.01,p.w)*.5+.5;
       vec4 n=texture2D(roadNoise,q*.31);
       vec4 m=texture2D(roadNoise,q*.042);
       vec4 v=texture2D(roadNoise,q*.0044);
-      float track=smoothstep(.45,.62,f.a)*smoothstep(.66,1.12,edge);
+      float track=smoothstep(.45,.62,f.a)*smoothstep(.66,1.12,physicalEdge);
       // Two worn ribbons either side of the centre of each traffic lane.
       float path=abs(mod(abs(sideDist),3.32)-1.66);
       float tires=strip(path-.75,.16,.16)*track;
@@ -235,7 +243,7 @@ export function road(scene){
       float join=1.-smoothstep(.008,.033,abs(fract((q.x+q.y)*1.17)-.5));
       col*=1.-(.50+.23*detail*join)*gutter;
       col+=vec3(.150,.156,.184)*kerb*(.74+.24*grain-.39*join*detail);
-      float paving=strip(edge+.97,.135,aa)*f.g;
+      float paving=strip(edge+.97,.135,aa)*max(f.g,design.weight*pavement);
       float rib=strip(abs(edge+.97)-.079,.013,.014)+strip(edge+.97,.014,.014);
       col=mix(col,vec3(.34,.189,.035)*(.72+.23*grain+detail*(.19*rib-.23*join)),paving*.81);
       // Worn paint exposes the underlying wet surface between brighter flakes.
@@ -255,7 +263,7 @@ export function road(scene){
         float east=1.-step(12.,across);
         float offset=mix(21.15+.009*along-across,across+.35-.011*along,east);
         float activePaint=smoothstep(-70.,-57.,along)*(1.-smoothstep(42.,56.,along))
-                          *smoothstep(1.,1.6,edge);
+                          *smoothstep(1.,1.6,physicalEdge);
         float shoulder=offset-3.12;
         float rails=strip(abs(shoulder)-.83,.085,aa);
         float arrow=mod((east*2.-1.)*along+abs(shoulder)+1.8,3.6)-1.8;
@@ -264,8 +272,13 @@ export function road(scene){
         dash=max(dash,activePaint*max(max(rails,chevron),broken));
         col+=vec3(.048,.008,.005)*east*strip(offset+3.24,1.52,aa)*activePaint*(.6+.4*grain);
       }
-      float white=visibility*max(max(sidePaint,dash),zebra);
-      float yellow=visibility*orange*(1.-zebra);
+      float white=visibility*max(max(sidePaint,mix(dash,design.white,design.weight)),zebra);
+      float yellow=visibility*mix(orange,design.yellow,design.weight)*(1.-zebra);
+      // Dark, textured paved separator rather than a flat grey slab.
+      float medJoint=1.-smoothstep(.025,.13,abs(fract((q.x+q.y*.32)*.25)-.5));
+      col=mix(col,vec3(.037,.048,.051)*(.64+.44*grain+.19*gravel-.22*medJoint),design.median);
+      bounce*=1.-.52*design.median;
+      col+=vec3(.078,.020,.010)*design.bus*(.6+.4*grain);
       float marking=max(white,yellow);
       // Road markings share the same water film and illumination as the
       // asphalt, with worn glass beads and subdued reflections in the paint.

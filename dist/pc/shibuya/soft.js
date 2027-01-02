@@ -1,3 +1,5 @@
+import {designAt} from './street-design.js';
+import {visualEdge} from './road-visual-boundary.js';
 import {wetGain,wetReflection,wetCityCut} from './wet-contrast.js'
 import {softRain,westLamps} from './rain-light.js'
 import {softClouds} from './rain-sky.js'
@@ -433,7 +435,9 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
        const gx=max(0,min(mapW-1.01,wx*2+2047.5)),gz=max(0,min(mapH-1.01,wz*2+2047.5));
        const ix=gx|0,jz=gz|0,U=gx-ix,V=gz-jz,a0=(ix+jz*mapW)*4,a1=a0+mapW*4;
        const tl=(1-U)*(1-V),tr=U*(1-V),bl=(1-U)*V,br=U*V;
-       const edge=(field[a0]*tl+field[a0+4]*tr+field[a1]*bl+field[a1+4]*br-128)*.0625;
+       const physicalEdge=(field[a0]*tl+field[a0+4]*tr+field[a1]*bl+field[a1+4]*br-128)*.0625;
+       const design=designAt(wx,wz,visualEdge(wx,wz,physicalEdge));
+       const edge=design.edge;
        const k=i*4,grain=noise[((wx*61|0)+(wz*60|0)*337)&65535];
        const ripple=water[((wx*27|0)&255)+(((wz*27|0)&255)<<8)];
 
@@ -516,9 +520,10 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
          if(d<103){
            const flags=field[a0+3]*tl+field[a0+7]*tr+field[a1+3]*bl+field[a1+7]*br;
            let side=1e5;
-           if(flags>112&&edge>.9)side=abs(field[a0+2]*tl+field[a0+6]*tr+field[a1+2]*bl+field[a1+6]*br-128)/24;
+           if(flags>112&&physicalEdge>.9)side=abs(field[a0+2]*tl+field[a0+6]*tr+field[a1+2]*bl+field[a1+6]*br-128)/24;
            const fuzz=min(.156,.019+.0014*d);
-           const gold=.106-side;let white=max(.072-abs(edge-.49),flags>225?.086-abs(side-3.32):-1);
+           let gold=.106-side;let white=max(.072-abs(edge-.49),flags>225?.086-abs(side-3.32):-1);
+           if(design.weight>0){const w=design.weight;const sd=v=>max(-fuzz,min(fuzz,v));gold=(1-w)*sd(gold)+w*sd(design.yellow);white=max(.072-abs(edge-.49),(1-w)*sd(flags>225?.086-abs(side-3.32):-1)+w*sd(design.white));R=R*(1-.52*design.median)+18*design.median;G=G*(1-.52*design.median)+23*design.median;Bb=Bb*(1-.52*design.median)+25*design.median;R+=38*design.bus;G+=9*design.bus;Bb+=4*design.bus}
            // Keep the Shinsen buffer aligned with the WebGL road.
            if(wx< -636&&wx> -770&&wz>660&&wz<760&&edge>1){
              const along=(wx+694)*.942-(wz-702)*.335;
@@ -544,7 +549,7 @@ export function software(canvas,scene,{studio=false,finePanels=false}={}){
            }
          }
        }else{
-         const flags=field[a0+1]>128;
+         const flags=field[a0+1]>128||design.weight>.45;
          const grain2=grain*6+ripple*4;
          const X=(wx*.946+wz*.324)*1.66,Y=(wz*.946-wx*.324)*3.33;
          const tx=X+(floor(Y)&1)*.5;
