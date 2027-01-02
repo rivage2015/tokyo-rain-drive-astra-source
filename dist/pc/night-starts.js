@@ -110,7 +110,7 @@ export function makeNightStarts({pause,start}){
   const place=(caption,id)=>{
    const div=document.createElement('div');div.append(chip(label('menu'),id),document.createTextNode(' '+caption));return div
   }
-  locations.replaceChildren(place(taxiLocation,'trayOpen'),place(lioraLocation,'lioraMenu'))
+  locations.replaceChildren(place(taxiLocation,'trayOpen'),place(lioraLocation.split(/[:：]/)[0]+(taxiLocation.match(/[:：].*$/)?.[0]||taxiLocation),'trayOpen'))
   function task(title,...items){
    const row=document.createElement('div');row.className='guideTask'
    const h=document.createElement('h4');h.textContent=title;row.append(h)
@@ -124,7 +124,7 @@ export function makeNightStarts({pause,start}){
   }
   steps.replaceChildren(
    task(label('switchFokus'),menu('trayOpen'),chip(label('switchFokus'),'settingsVehicle')),
-   task(label('switchTaxi'),menu('lioraMenu'),chip(label('switchTaxi'),'settingsVehicle')),
+   task(label('switchTaxi'),menu('trayOpen'),chip(label('switchTaxi'),'settingsVehicle')),
    task(manual,menu(),auto('OFF'),resume(),driveControls),
    task(sightseeing,menu(),auto('ON'),resume()),
    task(label('changeView'),chip(label('changeView'),'camera'),look),
