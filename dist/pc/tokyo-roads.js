@@ -1,4 +1,5 @@
 import {pcGuide} from './road-guide.js'
+import {paintPairedRoads} from './road-marking-pairs.js';
 import {northMask} from './north-lines.js?v=33-road1'
 import {cuts,cutMask} from './hibiya-cut.js'
 import {shibaBed} from './shiba-underpass.js'
@@ -59,7 +60,7 @@ const vertex=contact+`
 const fragment=`
   uniform highp sampler2D streets,stone,windows,wetScene;
   #ifndef BRIDGE
-  uniform highp sampler2D northPaint;
+  uniform highp sampler2D northPaint,pairedPaint;
   uniform bool northTile;
   #endif
   uniform mat4 wetVP;
@@ -123,6 +124,7 @@ const fragment=`
     float aim=smoothstep(.1,1.4,reach)*(1.-smoothstep(5.,31.,reach));
     float beam=aim*low*(lobe((side-.616)/(.28+.109*reach))+.61*lobe((side+.616)/(.32+.15*reach)));
     float edge,lane,halfW,mark,zebra,lux,park,sea,oneway,extra;
+    float pairGate=0.,pairAcross=0.,pairInk=0.;
     float approachBar=0.,triple=0.;
     #ifdef BRIDGE
       if(data.y<0.){
@@ -148,6 +150,12 @@ const fragment=`
       vec4 f=mix(mix(roadSample(base),roadSample(base+tap),uv.x),
                  mix(roadSample(base+tap.yx),roadSample(base+tap.xx),uv.x),uv.y);
       edge=(f.r-128.)*.0625;
+      vec4 paired=texture2D(pairedPaint,data.xy);
+      pairAcross=(paired.r*255.*256.+paired.g*255.-32768.)/4096.;
+      pairGate=paired.b;pairInk=paired.a;
+      // A narrow gap between two parallel, opposing OSM carriageways is
+      // not a kerb. The continuous median replaces the raster seam only.
+      edge=mix(edge,max(edge,1.62),pairGate);
       lane=(f.g-128.)*.1;
       halfW=abs(lane)+edge;
       triple=step(f.b,-1.);
@@ -199,6 +207,11 @@ const fragment=`
     // Reserve the lower range for a single stop bar on the approach side.
     stop*=max(approachBar,smoothstep(.1,.48,-lane))*(1.-smoothstep(26.,54.,dist));
     float white=max(max(margin,dashed),max(crosswalk,stop)*clearance);
+    #ifndef BRIDGE
+      float centre=band(abs(pairAcross)-.17,.069,bw)*pairInk;
+      white=max(max(margin,dashed)*(1.-pairGate),max(max(crosswalk,stop)*clearance,centre));
+      yellow*=1.-pairGate;
+    #endif
     #ifndef BRIDGE
     if(northTile){
       vec2 rel=q-vec2(6025.9,-2591.5);
@@ -499,9 +512,12 @@ function tile(scene,base,index){
   const info=new T.BufferAttribute(new Float32Array(N*N*4),4).setUsage(T.DynamicDrawUsage);
   g.setAttribute('position',pos);g.setAttribute('relief',info);g.setIndex(index);
   const pixels=new Uint8Array(ROW*ROW*4);
+  const paired=new Uint8Array(ROW*ROW*4);
+  const pairedTex=new T.DataTexture(paired,ROW,ROW);
+  pairedTex.magFilter=pairedTex.minFilter=T.LinearFilter;pairedTex.generateMipmaps=false;
   const tex=new T.DataTexture(pixels,ROW,ROW);
   tex.magFilter=tex.minFilter=T.NearestFilter;tex.generateMipmaps=false;
-  const material=new T.ShaderMaterial({uniforms:{...base,streets:{value:tex},northTile:{value:false}},
+  const material=new T.ShaderMaterial({uniforms:{...base,streets:{value:tex},pairedPaint:{value:pairedTex},northTile:{value:false}},
     vertexShader:vertex,fragmentShader:fragment,extensions:{derivatives:true}});
   const mesh=new T.Mesh(g,material);mesh.visible=false;mesh.name='東京 • 地形と路面';
   scene.add(mesh);
@@ -509,7 +525,7 @@ function tile(scene,base,index){
     info.array[4*p]=(4*u+.5)/ROW;
     info.array[4*p+1]=(4*v+.5)/ROW;
   }
-  return {mesh,tex,pixels,pos,info,lamps:[],deck:null,i:NaN,j:NaN};
+  return {mesh,tex,pixels,paired,pairedTex,pos,info,lamps:[],deck:null,i:NaN,j:NaN};
 }
 // Keep road engineering and cartographic ground separate. The nearest
 // carriageway supplies an exact linear height inside the lane. Blend to
@@ -724,6 +740,8 @@ function builder(scene,net,deck){
         collectLamps(e,(x,z)=>illuminate(slot,x,z));
       }
     }
+    paintPairedRoads(slot.paired,ROW,ox,oz,segments,plan,joins);
+    slot.pairedTex.needsUpdate=true;
     for(let z=0;z<=8;z++)for(let x=0;x<=8;x++)land[z*9+x]=net.land?.(ox+16*x,oz+16*z)??1;
     for(let v=0,k=0;v<N;v++)for(let u=0;u<N;u++,k++){
       const x=ox+2*u,z=oz+2*v;

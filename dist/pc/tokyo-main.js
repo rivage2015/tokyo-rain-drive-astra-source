@@ -90,7 +90,7 @@ export async function boot(){
  const canvas=$('scene'),attr={alpha:false,antialias:true,powerPreference:'high-performance',stencil:false};
  const gl=canvas.getContext('webgl2',attr)||canvas.getContext('webgl',attr);
  const [data,lib]=await Promise.all([fetch('./inner.bin?v=363').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),
-   gl?import('./tokyo-webgl.js?v=ramp78'):import('./tokyo-soft.js?v=ramp78'),prepareRoads()]);
+   gl?import('./tokyo-webgl.js?v=roadmark94'):import('./tokyo-soft.js?v=roadmark94'),prepareRoads()]);
  const net=network(data);
  let c={kind:2,color:0x103b40,x:0,z:0,y:0,grade:0,a:0,speed:0,slip:0,door:0,steer:0};
  const passenger=passengerView($('hud'),()=>{lastMap=-1});

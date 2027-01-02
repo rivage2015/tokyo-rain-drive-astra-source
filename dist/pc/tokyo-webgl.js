@@ -19,7 +19,7 @@ import {sightCam} from './district.js?v=club2';
 import * as T from './three.js';
 import {ground} from './altitude.js';
 import {makeWetCity} from './wet-city.js?v=31';
-import {makeRoads} from './tokyo-roads.js?v=club2';
+import {makeRoads} from './tokyo-roads.js?v=ginzapair95';
 import {makeTokyoCity} from './tokyo-city.js?v=club2';
 import {makeCab} from './cab.js';
 import {makeDriver} from './driver.js';

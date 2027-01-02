@@ -1,3 +1,4 @@
+import {pairedSpans,pairSample} from './road-marking-pairs.js';
 import {exitLink} from './shibuya/ramp-link.js?v=78';
 import {pcGuide} from './road-guide.js'
 import {northInk} from './north-lines.js?v=33-road1'
@@ -502,6 +503,12 @@ export function makeTokyoSoft(canvas,net){
   const bins=new Map(),index=(i,j)=>i+j*65536;
   const segments=net.near(ox,oz,236).slice().sort((a,b)=>b.rank-a.rank||a.id-b.id);
   surface(net,segments);
+  const pairLists=new Map();
+  if(ox>5200&&ox<7100&&oz> -3350&&oz< -450){
+    for(const pair of pairedSpans(segments,plan,id=>apronAt(id,0)))for(const id of pair.ids){
+     if(!pairLists.has(id))pairLists.set(id,[]);pairLists.get(id).push(pair);
+    }
+  }
   for(const original of segments){
    const s=plan?plan.pave(northExit(original)):northExit(original);
    const len=hypot(s.X-s.x,s.Z-s.z);if(len<.02)continue;
@@ -513,6 +520,7 @@ export function makeTokyoSoft(canvas,net){
    const p={id:roads.length,phase:plan?.phase[s.id],triple:plan?.three.has(s.id),towerTurn:[1544,8708,8710,8711].includes(s.id),s,dx,dz,len,point,half,layout,north:northLayout(layout),split:half>5.25&&!stationSingle(s),
     crossA:layout?.[0]??s.apron??apronAt(s.i,half),crossB:layout?.[1]??s.exit??apronAt(s.j,half),
     corners:[point(-rad,-ext),point(rad,-ext),point(rad,len+ext),point(-rad,len+ext)]};
+   p.pairs=pairLists.get(s.id);
    p.clipped=clipMouth(p.corners);
    roads.push(p);
    for(let i=floor((min(s.x,s.X)-half-6)/24);i<=floor((max(s.x,s.X)+half+6)/24);i++)
@@ -1088,7 +1096,9 @@ export function makeTokyoSoft(canvas,net){
    for(let i=y*w,x=0;x<w;x++,i++){
     const id=roadID[i];if(!id)continue;
     const q=1/depth[i],k=i*4,p=roads[id],wx=M[12]+q*(x*ex+ax),wz=M[14]+q*(x*ez+az);
-    const u=abs(U[i]),v=V[i],edge=p.half-u;
+    const u=abs(U[i]),v=V[i],originalEdge=p.half-u;
+    const pair=p.pairs?pairSample(p.pairs,wx,wz):null;
+    const edge=pair?mix(originalEdge,max(originalEdge,1.62),pair.gate):originalEdge;
     const grain=noise[((floor(wx*57)+floor(wz*55)*251)&65535)];
     const ripple=noise[((floor(wx*14)+floor(wz*17)*179)&65535)];
     let R,G,B;
@@ -1179,7 +1189,10 @@ export function makeTokyoSoft(canvas,net){
       const run=p.phase;
       const lanes=run!=null?((v+run)%activePlan.period<activePlan.dash[0]?.076-(p.triple?abs(u-p.half*.28):p.s.oneway?(p.half>=5.86?min(u,abs(u-p.half*.5)):u):abs(u-p.half*.5)):-1):
         p.split&&(activePlan?v%activePlan.period<activePlan.dash[0]:v%9<4.7)?.076-abs(u-p.half*.48):-1;
-      const white=max(.082-abs(edge-.4),stripe,lanes);
+      const margin=.082-abs(edge-.4);
+      const pairLine=pair?.ink?(.069-abs(abs(pair.across)-.17)):-1;
+      const white=max(pair?.gate>.5?-1:margin,stripe,pair?.gate>.5?-1:lanes,pairLine);
+
       const alpha=max(white,gold);
       if(alpha>-.13){
        const t=clamp01(.5+alpha/min(.24,.025+.003*q))*(.83+.18*grain+.08*ripple)*clamp01((108-q)/57);

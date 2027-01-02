@@ -147,31 +147,39 @@ function startLane(side){
 // indefinitely there. Keep a necessary pass, signal first, reserve front
 // and rear space in the travel lane (including the player), then follow a
 // smooth moving lane target with the existing bicycle steering model.
-const NPC_SIGNAL=1.3,NPC_MERGE=4.0;
+const NPC_SIGNAL=.65,NPC_MERGE=2.8;
 function playerUses(h,side){
   return abs(h.side-side)<WIDTH||h.automatic&&(h.target===side||h.change?.lane===side);
 }
 function usefulNPCPass(h,b,c){
+  // A faster player approaching in the right lane has priority. A slow
+  // traffic car should not cling to that lane merely to overtake a distant
+  // vehicle in the left lane; take the next usable opening instead.
+  const urged=c&&playerUses(h,LANE)&&h.d<=b.d&&b.d-h.d<max(112,6.2*max(0,c.speed-b.speed))&&c.speed>b.speed+1.1;
+  if(urged)return false;
+  const reach=60;
   for(const a of h.lanes[0].cars){
     const gap=a.d-b.d,gain=b.cruise-a.speed;
-    if(a.visible&&gap>=0&&gap<60+max(0,gain)*4&&gain>1.7)return true;
+    if(a.visible&&gap>=0&&gap<reach&&gain>1.7)return true;
   }
-  // Treat the player's manually/automatically driven taxi as a slower left
-  // leader as well; never nominate a collision-prone cut-in.
-  return !!c&&playerUses(h,-LANE)&&h.d>=b.d&&h.d-b.d<60+max(0,b.cruise-c.speed)*4&&b.cruise-c.speed>1.7;
+  return !!c&&playerUses(h,-LANE)&&h.d>=b.d&&h.d-b.d<reach&&b.cruise-c.speed>1.7;
 }
 function npcMergeRoom(h,b,c,wait){
   const horizon=NPC_MERGE+wait;
-  function clear(d,v){
+  function clear(d,v,player=false){
     const delta=d-b.d,closing=b.speed-v;
+    // NPCs in the destination lane already follow the reserved vehicle
+    // and yield from the signal phase. Preserve a harder buffer for the
+    // player's car and for substantially faster rear vehicles.
+    const rearHorizon=player||-closing>4.5?horizon:min(horizon,1.7+wait);
     return delta>=0
-      ?delta>=14+b.speed*.95+max(0,closing)*horizon
-      :-delta>=14+v*.95+max(0,-closing)*horizon;
+      ?delta>=LENGTH+(player?5:3.2)+b.speed*(player?.42:.20)+max(0,closing)*horizon
+      :-delta>=LENGTH+(player?5:3.0)+v*(player?.42:.21)+max(0,-closing)*rearHorizon;
   }
-  if(playerUses(h,-LANE)&&!clear(h.d,c.speed))return false;
+  if(playerUses(h,-LANE)&&!clear(h.d,c.speed,true))return false;
   if(h.lanes[0].cars.some(a=>a.visible&&!clear(a.d,a.speed)))return false;
   // A second NPC cannot reserve the same slot simultaneously.
-  return !h.lanes[1].cars.some(a=>a!==b&&a.visible&&a.npcMerge&&!clear(a.d,a.speed));
+  return !h.lanes[1].cars.some(a=>a!==b&&a.visible&&a.npcMerge&&(abs(a.d-b.d)<25||!clear(a.d,a.speed)));
 }
 function npcMergePlan(h,c,dt){
   if(h.emptyRoad)return;
@@ -192,8 +200,8 @@ function npcMergePlan(h,c,dt){
       }
       continue;
     }
-    if(b.npcLaneTime<1.5||b.speed<3||b.d<340||tourRoad&&b.d>branchEnd-210)continue;
-    if(abs(at(b.d).curve)>.012||abs(at(b.d+25).curve)>.012)continue;
+    if(b.npcLaneTime<.6||b.speed<3||b.d<340||tourRoad&&b.d>branchEnd-210)continue;
+    if(abs(at(b.d).curve)>.018||abs(at(b.d+25).curve)>.018)continue;
     // A genuinely useful pass is allowed to finish even below 65km/h.
     // After it, or on an open road, return left instead of blocking it.
     if(usefulNPCPass(h,b,c)||!npcMergeRoom(h,b,c,NPC_SIGNAL))continue;

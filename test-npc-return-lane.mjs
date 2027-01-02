@@ -31,6 +31,16 @@ for(const root of ['dist','dist/pc']){
  const useful=configure({actors:[{side:lane,d:80,speed:57,cruise:64},{side:-lane,d:130,speed:45}]});
  let premature=false;advance(useful.s,5,()=>{if(useful.cars[1].d>useful.cars[0].d)premature ||= !!useful.cars[0].npcMerge});
  assert(!premature,'allow needed overtaking of slower left leader');
+ // With the player closing in the passing lane, a usable opening is
+ // prioritized over holding the lane to pass a distant slow car.
+ const urged=configure({actors:[{side:lane,d:78,speed:55,cruise:65},{side:-lane,d:133,speed:47}],playerSpeed:95,playerSide:lane,auto:true});
+ let urgent=false;advance(urged.s,2.5,()=>{urgent ||= !!urged.cars[0].npcMerge||urged.h.lanes[0].cars.includes(urged.cars[0])});
+ assert(urgent,'closing player gets priority over distant pass');
+ // At equal speed a 20 m opening is enough; formerly the 30 m blanket
+ // threshold could strand the passing-lane NPC indefinitely.
+ const tighter=configure({actors:[{side:lane,d:100,speed:56},{side:-lane,d:78,speed:56},{side:-lane,d:124,speed:56}]});
+ let reserved=false;advance(tighter.s,3,()=>{reserved ||= !!tighter.cars[0].npcMerge||tighter.h.lanes[0].cars.includes(tighter.cars[0])});
+ assert(reserved,'use moderate gap promptly');
  // Nearby right-lane followers must not reserve the same unsafe slot.
  const pair=configure({actors:[{side:lane,d:80,speed:56},{side:lane,d:112,speed:56}]});
  let double=false,collision=false;
