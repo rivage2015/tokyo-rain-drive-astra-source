@@ -113,7 +113,27 @@ function occupiesExit(b,other,stop,gap){
   }
   return false;
 }
-export function trafficSignal(b,time,vehicles=[]){
+// Match the actual opposing arm of the taxi's current junction. Use
+// the incoming route heading even while the cab is beginning its right turn.
+export function opposingApproach(s){
+  if(!s.car||!s.taxi||s.fokus)return null;
+  const n=s.destination;
+  if(s.autoDrive&&n?.path){
+    const {bars}=pathSignals(n.path);
+    let nearest=null,best=Infinity;
+    for(const b of bars){
+      const d=b.d-n.d;if(d>100)break;if(d< -62)continue;
+      if(abs(d)<best){nearest=b;best=abs(d)}
+    }
+    if(nearest)return {group:nearest.group,fx:nearest.fx,fz:nearest.fz};
+  }
+  return {group:null,fx:sin(s.car.a),fz:-cos(s.car.a),x:s.car.x,z:s.car.z};
+}
+export function strictOpposingStop(approach,stop){
+  if(!approach||approach.fx*stop.fx+approach.fz*stop.fz>-.72)return false;
+  return approach.group==null?abs(stop.px-approach.x)<100&&abs(stop.pz-approach.z)<100:approach.group===stop.group;
+}
+export function trafficSignal(b,time,vehicles=[],opposing=null){
   const {bars,turns}=pathSignals(b.path);
   indicate(b,turns,b.d,time);
   b.signal=false;b.greenStart=null;b.greenPace=Infinity;
@@ -136,7 +156,21 @@ export function trafficSignal(b,time,vehicles=[]){
     // A clear green admits each following car; only an actual signal change
     // or traffic conflict should hold it at this stop bar.
     let wait=state!==2;
-    if(!wait)b.greenPace=min(b.greenPace,greenPace(green-signalPhase(stop.id,time),front-.94,b.speed));
+    const left=green-signalPhase(stop.id,time);
+    if(!wait){
+      b.greenPace=min(b.greenPace,greenPace(left,front-.94,b.speed));
+      // Opposing through traffic does not rush the end of green, because
+      // it must leave the conflict point before the yellow interval.
+      // Only the approaching opposing arm receives this policy. The
+      // preceding vehicles and already committed vehicles are unchanged.
+      if(strictOpposingStop(opposing,stop)){
+        const clear=stop.group===6?32:12;
+        const speed=max(3.5,b.speed);
+        const possible=(gap+clear)/speed+.55;
+        const braking=max(28,b.speed*b.speed/4.4+9);
+        if(left<min(stop.group===6?5.0:2.8,possible)&&gap<braking)wait=true;
+      }
+    }
     if(!wait&&gap<32){
       for(const other of vehicles){
         if(other===b||other.away)continue;

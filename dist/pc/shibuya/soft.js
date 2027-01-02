@@ -9,7 +9,7 @@ import {softRain,westLamps} from './rain-light.js'
 import {softClouds} from './rain-sky.js'
 import {nearDeck,underDeck} from './viaduct-cover.js';
 import {WetLights} from './wet-soft.js';
-import {motorway,headlamps} from './c1-soft.js?v=ramp78';
+import {motorway,headlamps} from './c1-soft.js?v=c1-build107';
 // Perspective-correct triangle renderer for browsers without a WebGL context.
 import * as T from './three.js';
 import {ground,width as mapW,height as mapH} from './geo.js';

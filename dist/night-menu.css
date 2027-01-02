@@ -70,7 +70,7 @@ html.rtlText :is(#bgmLevel,#bgmAmount,#padInputs){direction:ltr}
 /* Two approved compositions. Use only the logo and scene from the artwork.
    All prompts, controls and the invitation are separate from the image. */
 #nightMenu{
- --art:url('./rain-title-wide.webp');
+ --art:url('./rain-title-wide-mobile-v107.webp');
  --paper:#ffe9bb;
  --serif:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
  position:fixed;inset:0;z-index:35;max-height:none;border:0;border-radius:0;display:block;width:100%;height:100%;height:100dvh;container-type:size;
@@ -230,7 +230,7 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
  #nightMenu .ticket.fromPlace #depart{font-size:.8125rem}
 }
 @media (orientation:portrait){
- #nightMenu{--art:url('./rain-title-tall.webp')}
+ #nightMenu{--art:url('./rain-title-tall-mobile-v107.webp')}
  #nightMenu .titleFrame{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
  #nightMenu .preferences{
   position:relative;inset:auto;grid-row:1;gap:4px;
@@ -346,7 +346,7 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 #nightStarts .guideChip svg{width:19px;height:19px;min-width:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;color:#f0d29a}
 #nightStarts .guideArrow{color:#9ee1dc;font-weight:800}
 
-#nightMenu.c1-title{--art:url('./liora-title-landscape-v5.png')}
+#nightMenu.c1-title{--art:url('./liora-title-landscape-v5-mobile-v107.webp')}
 #nightMenu.c1-title .titleFrame{--w:100cqw;--h:100cqh;--x:0px;--y:0px}
 #nightMenu.c1-title .poster{inset:0;width:100%;height:100%}
 #nightMenu.c1-title .artwork{background-size:contain;mask-image:none}
@@ -368,7 +368,7 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 .c1Heading p{font-size:clamp(15px,1.8cqw,26px);margin:4px 0}
 #c1Safety{position:absolute;bottom:2cqh;left:6.5cqw;right:22cqw;font:12px/1.45 system-ui;color:#e6e5df;text-shadow:0 1px 5px #000}
 @container(max-aspect-ratio:4/5){
- #nightMenu.c1-title{--art:url('./liora-title-portrait-v4.png')}
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-v4-mobile-v107.webp')}
  #nightMenu.c1-title .artwork{background-size:cover;background-position:70% 34%}
  #nightMenu.c1-title .artwork::before{background:linear-gradient(0deg,#030912f5,transparent 40%);height:100%}
  #nightMenu.c1-title .ticket{left:7cqw;right:7cqw;width:auto;bottom:10cqh}
@@ -419,7 +419,7 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 
 /* Portrait: pull the approved still back substantially, not the vehicle itself. */
 @media (orientation:portrait){
- #nightMenu.c1-title{--art:url('./liora-title-portrait-v4.png')}
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-v4-mobile-v107.webp')}
  #nightMenu.c1-title .artwork{
   background-size:min(100%,40.5cqh) auto;
   background-position:center 18%;
@@ -437,7 +437,7 @@ html.rtlText #nightMenu #depart::after{transform:scaleX(-1)}
 
 /* Poster v6: rear-follow angle, natural road perspective and car safely clear of title. */
 @media (orientation:portrait){
- #nightMenu.c1-title{--art:url('./liora-title-portrait-rear-v8.png')}
+ #nightMenu.c1-title{--art:url('./liora-title-portrait-rear-v8-mobile-v107.webp')}
  #nightMenu.c1-title .artwork{
   background-size:max(100%,52.3125cqh) auto;
   background-position:center top;

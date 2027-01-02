@@ -8,14 +8,27 @@ export function boost(s){
  if(!eligible(s))return false;
  const n=state(s);
  if(!n.unlocked||n.active>0||n.charge>0)return false;
- n.active=NITRO_SECONDS;n.returnLeft=false;s.highway.autoTime=0;s.highway.cool=0;return true
+ n.active=NITRO_SECONDS;delete n.settle;n.returnLeft=false;s.highway.autoTime=0;s.highway.cool=0;return true
 }
 export function tickNitro(s,dt){
  if(!s.highway)return;
  if(!eligible(s)){delete s.highway.nitro;return}
  const n=state(s);n.elapsed+=dt;if(n.cueHold>0)n.cueHold=Math.max(0,n.cueHold-dt);
- if(n.active>0){n.active=Math.max(0,n.active-dt);if(n.active<1e-7){n.active=0;n.charge=NITRO_RECHARGE;n.returnLeft=!!s.autoDrive;s.highway.autoTime=0;s.highway.cool=0;if(s.highway.change?.lane>0&&s.highway.target<0)s.highway.change=null}}
- else if(n.charge>0){n.charge=Math.max(0,n.charge-dt);if(n.charge<1e-7)n.charge=0}
+ if(n.active>0){n.active=Math.max(0,n.active-dt);if(n.active<1e-7){n.active=0;n.charge=NITRO_RECHARGE;n.settle=0;n.returnLeft=!!s.autoDrive;s.highway.autoTime=0;s.highway.cool=0;if(s.highway.change?.lane>0&&s.highway.target<0)s.highway.change=null}}
+ else {if(n.charge>0){n.charge=Math.max(0,n.charge-dt);if(n.charge<1e-7)n.charge=0}if(n.settle!=null)n.settle+=dt}
+}
+// End boost and restore the posted game limit immediately, but do not
+// teleport velocity to the limit. Coasting/braking remains in the road
+// physics; the timer and UI never extend the boost.
+export function settling(s){return eligible(s)&&!active(s)&&s.highway.nitro?.settle!=null}
+export function motionCeiling(s,limit,v,dt){
+ if(!settling(s)||v<=limit)return limit;
+ const t=Math.min(1,s.highway.nitro.settle/.45);
+ const rate=1.2+3.1*t*t*(3-2*t); // smooth onset, same 4.3m/s² as the taxi pilot
+ return Math.max(limit,v-rate*dt)
+}
+export function finishSettling(s,v,limit){
+ if(settling(s)&&v<=limit+1e-6)delete s.highway.nitro.settle
 }
 export function returnToLeft(s){return eligible(s)&&!!s.highway.nitro?.returnLeft}
 export function finishReturn(s){if(s.highway?.nitro)s.highway.nitro.returnLeft=false}

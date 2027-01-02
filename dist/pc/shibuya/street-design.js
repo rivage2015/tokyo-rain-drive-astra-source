@@ -48,11 +48,14 @@ export function designAt(x,z,old,phase=designPhase,out=newSection){
 // v98 repair: retain the already-established Meiji/Miyamasuzaka profiles
 // after the route-wide raster pass. Only the adjacent curb bands are touched.
 // Preserve actual broad openings and unrelated roads (west station apron).
+// v106: the blend-out at z=114 reintroduced a short reverse-curvature
+// kerb bulge; the design corridor already handles the true junction at 160.
+// Keep the same eight-metre half-width and continuous east curb here.
 export function fixStreetEdge(x,z,old,phase=designPhase){
  if(phase<2||x<245||x>460||z< -8||z>146)return old;
  let idx,t,other,lo,hi,feather,opening=1;
  if(phase>=3&&x>272&&x<332&&z>0&&z<32){idx=2;t=x;other=z;lo=272;hi=332;feather=8;}
- else if(z>20&&z<146&&x>350){idx=1;t=z;other=x;lo=20;hi=146;feather=10;opening=smooth((Math.abs(z-114)-4)/5)}
+ else if(z>20&&z<146&&x>350){idx=1;t=z;other=x;lo=20;hi=146;feather=10;opening=1}
  else return old;
  const base=idx===1?-4:270,A=corridorData[idx],f=t-base,i=Math.min(A.length-2,Math.floor(f)),u=f-i,P=A[i],Q=A[i+1];
  const b=(other-mix(P[0],Q[0],u))/Math.hypot(1,Q[0]-P[0]);
@@ -109,7 +112,7 @@ float fixStreetEdge(vec2 q,float old){
  if(streetPhase<2.||q.x<245.||q.x>460.||q.y< -8.||q.y>146.)return old;
  float row,t,other,lo,hi,feather,base,opening=1.;
  if(streetPhase>=3.&&q.x>272.&&q.x<332.&&q.y>0.&&q.y<32.){row=2.;t=q.x;other=q.y;lo=272.;hi=332.;feather=8.;base=270.;}
- else if(q.y>20.&&q.y<146.&&q.x>350.){row=1.;t=q.y;other=q.x;lo=20.;hi=146.;feather=10.;base=-4.;opening=sb((abs(q.y-114.)-4.)/5.);}
+ else if(q.y>20.&&q.y<146.&&q.x>350.){row=1.;t=q.y;other=q.x;lo=20.;hi=146.;feather=10.;base=-4.;opening=1.;}
  else return old;
  float f=t-base,i=floor(f),u=f-i;vec4 A=roadRow(row,i),B=roadRow(row,i+1.),P=mix(A,B,u);
  float b=(other-P.x)/sqrt(1.+(B.x-A.x)*(B.x-A.x));

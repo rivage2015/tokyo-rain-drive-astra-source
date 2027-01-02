@@ -59,6 +59,19 @@ export function section(d){
  const A=controls[i],B=controls[i+1],t=sm((d-A[0])/(B[0]-A[0]));
  return A.map((v,k)=>mix(v,B[k],t));
 }
+// Keep the same measured-in-game outer control points, but interpolate the
+// Sakura Stage shoulder with monotonic tangents rather than stopping its
+// slope at every width control. Other road edges and centre lanes stay fixed.
+function leftSection(d,original){
+ if(d<=65||d>=385)return original;
+ const xs=controls.map(c=>c[0]),ys=controls.map(c=>c[1]-c[2]);
+ const slope=i=>(ys[i+1]-ys[i])/(xs[i+1]-xs[i]);
+ const tangent=i=>{const a=slope(i-1),b=slope(i);return a*b<=0?0:2*a*b/(a+b)};
+ let i=1;while(d>xs[i+1])i++;
+ const h=xs[i+1]-xs[i],t=(d-xs[i])/h,t2=t*t,t3=t2*t;
+ const v=(2*t3-3*t2+1)*ys[i]+(t3-2*t2+t)*h*tangent(i)+(-2*t3+3*t2)*ys[i+1]+(t3-t2)*h*tangent(i+1);
+ return mix(original,v,sm((d-65)/24)*sm((385-d)/24));
+}
 const route=guide[6],N=bounds.count,lo=bounds.lo,hi=bounds.hi;
 export const tamagawaPixels=new Float32Array(N*3*4);
 const rows=[];
@@ -69,7 +82,7 @@ for(let x=lo;x<=hi;x++){
   let a=0,b=route.length-1;while(b-a>1){let i=(a+b)>>1;if(route[i].x>x)a=i;else b=i}
   const A=route[a],B=route[b],u=(x-A.x)/(B.x-A.x);const pd=mix(A.d,B.d,u);p={...sample(route,pd),d:pd};
  }
- const V=section(p.d),i=x-lo,left=V[1]-V[2],right=V[3]+V[4];
+ const V=section(p.d),i=x-lo,left=leftSection(p.d,V[1]-V[2]),right=V[3]+V[4];
  const [inner,eInner]=shinsenAt(x,V[1],V[3]);
  rows.push([p.z,p.a,p.d,left,inner,eInner,right,V[5],V[6],V[1],V[3]]);
  tamagawaPixels.set([p.z,p.a,p.d,left],i*4);
@@ -99,7 +112,11 @@ export function tamagawaAt(x,z,old){
  const j=joinAt(x),e=min(b-L,R-b);
  // Actual side streets remain open, but only within their finite intersection.
  // No more wholesale restoration of the old oversized road polygon.
- let branch=-100;for(const [at,w,kind] of junctions){if(at===-105||kind!==1)continue;const t=w-abs(x-at);branch=max(branch,at===-800?smin(t,old,3):smin(smin(t,old,2.4),3-max(L-b,b-R),1.5))}
+ let branch=-100;for(const [at,w,kind] of junctions){if(at===-105||kind!==1)continue;const t=w-abs(x-at);
+  // At Sakura Stage the left access street is diagonal, not a rectangular
+  // 3m pocket. Preserve the old connected access surface, round its mouth.
+  if(at===216&&b<0){const center=216-.35*(z-265)-.40*max(0,z-287),access=min(5.0-abs(x-center)/1.06,z-245,310-z,x-190,242-x);branch=max(branch,smin(access,old,1.6));continue}
+  branch=max(branch,at===-800?smin(t,old,3):smin(smin(t,old,2.4),3-max(L-b,b-R),1.5))}
  const road=smax(e,branch,4.8);
  out.edge=mix(old,road,g);out.gate=g;
  const dash=2.0-abs(((s%9)+9)%9-4.5),broken=v=>min(.085-abs(v),dash);
@@ -143,8 +160,9 @@ Tamagawa tamagawaAt(vec2 q,float old,float aa){
  float g=ts((q.x+870.)/40.)*ts((413.-q.x)/16.)*ts((b+48.)/7.)*ts((38.-b)/7.)*ts((q.y-145.-20.*ts((q.x-390.)/15.))/12.);
  if(g<.001)return r;
  float L=P.w,I=B.x,J=B.y,R=B.z,e=min(b-L,R-b),j=tJoin(q.x);
- float branch=max(tSmin(7.-abs(q.x-216.),old,2.4),max(tSmin(7.-abs(q.x+330.),old,2.4),tSmin(7.-abs(q.x+480.),old,2.4)));
+ float branch=max(b<0.?-100.:tSmin(7.-abs(q.x-216.),old,2.4),max(tSmin(7.-abs(q.x+330.),old,2.4),tSmin(7.-abs(q.x+480.),old,2.4)));
  branch=max(tSmin(branch,3.-max(L-b,b-R),1.5),tSmin(11.-abs(q.x+800.),old,3.));
+ if(b<0.){float center=216.-.35*(q.y-265.)-.4*max(0.,q.y-287.);float access=min(5.-abs(q.x-center)/1.06,min(min(q.y-245.,310.-q.y),min(q.x-190.,242.-q.x)));branch=max(branch,tSmin(access,old,1.6));}
  r.edge=mix(old,tSmax(e,branch,4.8),g);r.gate=g;
  float dash=1.-smoothstep(1.8,2.2,abs(mod(s,9.)-4.5));
  float div=abs(b-mix(J+6.5,R-3.25,ts((C.z-J)/.8)));

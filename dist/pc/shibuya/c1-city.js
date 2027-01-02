@@ -1,4 +1,4 @@
-import {paintSkyline,W,H} from './c1-skyline.js?v=340';
+import {paintSkyline,W,H} from './c1-skyline.js?v=c1-build107';
 // C1 at night. Scenery is built in short, deterministic sections of chainage.
 // Roadside architecture is illustrative and does not enter the driving surface.
 import * as T from './three.js';
@@ -15,7 +15,7 @@ const sheen=[0x96edff,0xff6859,0xffce82,0x6ed5fa,0xef93e4,0x62fff0];
 
 // One speculative job per approach. It never delays a direct start, and
 // cancellation, timeout and unsupported contexts all leave the same fallback.
-export function startSkyline(){
+export function startSkyline(high=true){
  let worker,timer,result;
  function stop(){
    clearTimeout(timer);
@@ -36,14 +36,14 @@ export function startSkyline(){
      const canvas=document.createElement('canvas');
      canvas.width=W;canvas.height=H;
      canvas.getContext('2d').drawImage(bitmap,0,0);
-     return {canvas,uv};
+     return {canvas,uv,high};
    }catch{return null}
    finally{cancel()}
  }
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&
     typeof OffscreenCanvas.prototype.transferToImageBitmap==='function'){
    try{
-     worker=new Worker(new URL('./c1-skyline-worker.js?v=340',import.meta.url),{type:'module'});
+     worker=new Worker(new URL('./c1-skyline-worker.js?v=c1-build107&high='+(high?1:0),import.meta.url),{type:'module'});
      worker.onerror=worker.onmessageerror=e=>{e.preventDefault?.();cancel()};
      worker.onmessage=({data})=>{
        stop();result=data;
@@ -99,10 +99,10 @@ export function makeExpressCity(scene){
 
 // Keep a single scene, atlas and seeded generator across frames. A direct
 // motorway start can finish the same work without painting a partial city.
-export function* prepareExpressCity(scene,job=null){
- const ready=job?.take();
+export function* prepareExpressCity(scene,job=null,high=true){
+ const cached=job?.take(),ready=cached?.high===high?cached:null;
  const canvas=ready?.canvas??document.createElement('canvas');
- const A=ready?.uv??(yield* paintSkyline(canvas));
+ const A=ready?.uv??(yield* paintSkyline(canvas,high));
  A.map=new T.CanvasTexture(canvas);
  A.map.colorSpace=T.SRGBColorSpace;A.map.anisotropy=2;
  yield;
@@ -136,7 +136,7 @@ export function* prepareExpressCity(scene,job=null){
      for(let k=0;k<4;k++)panel(q[k],q[(k+1)%4],y,Y,col);
      quad(...q.map(t=>up(t,Y)),cap);
    }
-   function tower(p,w,l,y,Y,bank){
+   function tower(p,w,l,y,Y,bank,base=y,roof=Y){
      const q=ring(p,w,l),floors=max(1,Math.round((Y-y)/3.44)),bands=ceil(floors/12);
      for(let k=0;k<4;k++){
        const a=q[k],b=q[(k+1)%4],shade=k%2===0?0xfff5ed:0xa6bcd8;
@@ -144,7 +144,20 @@ export function* prepareExpressCity(scene,job=null){
          const [x,z,X,Z]=A.fronts[(bank+4*(j%2))%8];
          const v=(Z-z)*min(1,floors/(12*bands)),u=(X-x)*min(1,(k%2?l:w)/15);
          const ox=x+(X-x-u)*r();
-         panel(a,b,y+(Y-y)*j/bands,y+(Y-y)*(j+1)/bands,shade,[ox,z,ox+u,z+v]);
+         const bottom=y+(Y-y)*j/bands,top=y+(Y-y)*(j+1)/bands;
+         panel(a,b,bottom,top,shade,[ox,z,ox+u,z+v]);
+         if(high){
+           // Shadow at street level, sky fill above; one gradient over the whole
+           // building, including setback segments. No AO camera or geometry.
+           const start=rgb.length-12,side=[1,.90,.80,.96][k];
+           for(let v=0;v<4;v++){
+             const h=max(0,min(1,((v<2?bottom:top)-base)/max(1,roof-base)));
+             const q=.69+.31*Math.sqrt(h),idx=start+v*3;
+             rgb[idx]*=q*side*(.96+.04*h);
+             rgb[idx+1]*=q*side;
+             rgb[idx+2]*=q*side*(1+.045*h);
+           }
+         }
        }
      }
      quad(...q.map(t=>up(t,Y)),0x28293c);
@@ -158,10 +171,10 @@ export function* prepareExpressCity(scene,job=null){
      const base=waterline-.8;
      const stepped=top&&r()<.58;
      const y=stepped?Y*.73:Y;
-     tower(p,w,l,base,y,bank);
+     tower(p,w,l,base,y,bank,base,Y);
      if(stepped){
        box(p,w+.07,l+.07,y-.42,y,accent);
-       tower(p,w*.82,l*.86,y,Y,bank);
+       tower(p,w*.82,l*.86,y,Y,bank,base,Y);
        w*=.82;l*=.86;
      }
      if(near||top){
@@ -244,24 +257,35 @@ export function* prepareExpressCity(scene,job=null){
      const water=(moat&&s===1)||(river&&s===-1);
      const vista=s===1&&towerWindow(d0);
      const green=moat&&s===1||park&&s===1||vista;
+     const shibaBranchSurface=s<0&&tourRoad&&branchStart===SHIBA_START&&first>=last&&!water&&!green;
+     const shibaFrontage=shibaBranchSurface&&d0>=SHIBA_START+270&&d0<SHIBA_END;
+     const fade=t=>{t=max(0,min(1,t));return t*t*(3-2*t)};
+     const lift=(p,d,l)=>shibaBranchSurface?max(0,min(12.3,p.y-waterline-4.2))*fade((d-SHIBA_START-170)/170)*fade((SHIBA_END+140-d)/180)*max(0,1-l/92):0;
      // Measure the riverside, greenery and first row of buildings from
      // the outermost carriageway, so the wider bridge keeps its frontage.
      const span=(water?49:12)+(s>0&&hasOpposite(d0)?OPPOSITE:0);
      const streetEdge=s>0&&hasOpposite(d0)?OPPOSITE:0;
      for(let k=0;k<5;k++){
-       const p=at(d0+k*step/5),q=at(d0+(k+1)*step/5);
+       const da=d0+k*step/5,db=d0+(k+1)*step/5,p=at(da),q=at(db);
        const band=(l,L,y,t,c)=>{
-         quad(up(point(p,s*l),y),up(point(p,s*L),y),up(point(q,s*L),y),up(point(q,s*l),y),c,t);
+         quad(up(point(p,s*l),y+lift(p,da,l)),up(point(p,s*L),y+lift(p,da,L)),up(point(q,s*L),y+lift(q,db,L)),up(point(q,s*l),y+lift(q,db,l)),c,t);
        };
        band(0,92,waterline,A.land,0xbfc9e7);
        band(92,320,waterline-.08,A.land,0x8d9db9);
-       if(raised&&!water&&!green){
+       if((raised||shibaFrontage)&&!water&&!green){
           // A continuous dark local access lane with its lit curb and
           // pavement. Keep the actual river/park and tunnel terrain intact.
           // The narrow ribbon is below the driveable deck, not another route.
-          band(streetEdge+5.8,streetEdge+10.1,waterline+.035,A.white,0x151c2b);
-          band(streetEdge+10.1,streetEdge+10.48,waterline+.045,A.white,0x46505b);
-          band(streetEdge+10.48,streetEdge+11.7,waterline+.04,A.white,0x29323e);
+          if(shibaFrontage){
+            // One road-and-sidewalk ribbon quad instead of three; pavement,
+            // kerb and lighting are all in the existing atlas.
+            // Visual scenery only, not a surveyed new driving road.
+            band(14.0,23.0,waterline+.035,A.street,0xe7e1d6);
+          }else{
+            band(streetEdge+5.8,streetEdge+10.1,waterline+.035,A.white,0x151c2b);
+            band(streetEdge+10.1,streetEdge+10.48,waterline+.045,A.white,0x46505b);
+            band(streetEdge+10.48,streetEdge+11.7,waterline+.04,A.white,0x29323e);
+          }
        }
        if(water){
           band(1.8,span,waterline+.08,A.water,0xffffff);
@@ -292,11 +316,11 @@ export function* prepareExpressCity(scene,job=null){
        if(!raised||water||green)return;
        const p=at(d0+step*(j+.5)/count);
        const w=2.8+emptyLotSeed()*1.2,l=min(4.2,step/count*.17);
-       const [x,z]=point(p,s*(offset+w+3.5));
+       const [x,z]=point(p,s*(offset+w+3.5+(shibaFrontage?10.5:0)));
        const radius=hypot(w+.7,l+.7)+.6;
        if(!clear(x,z,radius)||budokanClearing(x,z,radius)||kasumiClearing(x,z,radius))return;
        const pad={x,z,a:p.a};
-       const base=waterline+.05,Y=min(base+3.4+emptyLotSeed()*4.5,roofLimit(pad,radius));
+       const base=waterline+.05+lift(p,d0+step*(j+.5)/count,offset+w+3.5+(shibaFrontage?10.5:0)),Y=min(base+3.4+emptyLotSeed()*4.5,roofLimit(pad,radius));
        if(Y<base+1.5)return;
        quad(...ring(pad,w+.65,l+.65).map(t=>up(t,base)),0x424754);
        box(pad,w,l,base,Y,0x252d3b,0x3c4656);
@@ -321,7 +345,19 @@ export function* prepareExpressCity(scene,job=null){
          const h0=max(2,p.y),H=h0+5+(row*14+47)*r()**1.8;
          const high=row>0&&r()<(green?.14:.26);
          const Y=min(high?H+46+65*r():H,roofLimit({x,z},hypot(w,l)));
+         const begin=pos.length;
          cityBlock({x,z,a:p.a+(r()-.5)*row*.19},w,l,Y,row<2);
+         // Lower a selection of the first row modestly after construction;
+         // preserves seed, footprints, building and face count exactly.
+         if(shibaFrontage&&row===0){
+           const dx=s*cos(p.a)*11,dz=s*sin(p.a)*11;
+           const moved=clear(x+dx,z+dz,radius)&&!budokanClearing(x+dx,z+dz,radius)&&!kasumiClearing(x+dx,z+dz,radius);
+           const base=waterline-.8,scale=(j+i)%3===1?1:.78+((j+i)%3)*.07;
+           for(let k=begin;k<pos.length;k+=3){
+             if(moved){pos[k]+=dx;pos[k+2]+=dz}
+             pos[k+1]=base+(pos[k+1]-base)*scale;
+           }
+         }
        }
      }
    }

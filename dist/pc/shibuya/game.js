@@ -33,7 +33,7 @@ import {besidePlayer} from './summon.js?v=56';
 import {sights} from './sights.js';
 import {loopAt as motorwayPoint} from './c1-path.js?v=ramp78';
 import {startExpress,recoverExpress,updateExpress,syncExpressTraffic} from './c1-drive.js?v=npcreturn95';
-import {createAuto,trafficSignal,clearTrafficSpawn} from './autodrive.js?v=gridlock98';
+import {createAuto,trafficSignal,clearTrafficSpawn,opposingApproach} from './autodrive.js?v=gridlock98';
 import {separation,shibuyaApproach,taxiStand} from './drive-path.js?v=brisk76';
 import {createGlide,parkingSpace} from './glide.js';
 import {isRoad,ground,isBuilding} from './geo.js';
@@ -603,9 +603,9 @@ export function attach(s,fx,notice,planRoute){
      }
      active.push(b)
    }
-   const roadUsers=[p,...active]
+   const roadUsers=[p,...active],opposing=opposingApproach(s)
    for(const b of active){
-     b.stop=trafficSignal(b,s.clock,roadUsers)
+     b.stop=trafficSignal(b,s.clock,roadUsers,opposing)
      if(b.greenStart)trafficRefresh=0
    }
    if((trafficRefresh-=dt)<=0){

@@ -120,7 +120,13 @@ function atlas(){
       const x=(w-width)/2,y=worldY(23.74);
       ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();
       fill(0,0,width,height,grad(0,0,width,height,['#ff3679','#9a1d8e','#130737']));
-      if(image)ctx.drawImage(image,490,0,410,600,0,0,width,height);
+      if(image){
+        // Portrait-only original asset. Center-crop to the cylindrical
+        // campaign window and bake into the existing texture atlas.
+        const scale=Math.max(width/image.width,height/image.height);
+        const iw=image.width*scale,ih=image.height*scale;
+        ctx.drawImage(image,(width-iw)/2,(height-ih)/2,iw,ih);
+      }
       fill(0,0,width,height,grad(0,height*.58,0,height,['#26003700','#20042c50','#110618de']));
       fill(0,0,width,height,grad(0,0,width,0,['#1f102f59','#f9f4ff00','#dfdcf708','#08214e29']));
       text('夜  光',width/2,height*.764,127,'#fff7f1',width*.78,'600','"Hiragino Mincho ProN", "Noto Serif CJK JP", serif');
@@ -266,10 +272,11 @@ function atlas(){
     fill(0,h-11,w,7,'#ffbacb');fill(0,1,w,5,'#ffc1e6');
   });
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  if(false){
+  if(typeof Image!=='undefined'){
     const img=new Image();
+    // A one-time atlas refresh, not an extra live texture, material or pass.
     img.onload=()=>{campaign(img);tex.needsUpdate=true;if(typeof window!=="undefined")window.dispatchEvent(new Event("billboards-ready"))};
-    img.src=new URL('./ad1.webp',import.meta.url).href;
+    img.src=new URL('./106-yakou-fashion-v104.webp',import.meta.url).href;
   }
   return tex;
 }

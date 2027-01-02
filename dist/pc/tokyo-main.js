@@ -1,6 +1,5 @@
 import {makeRideSafetyNotice} from './ride-safety-notice.js?v=safetyLegal1';
-import {syncNitroSpeed} from './nitro-speed-hud.js?v=1';
-import {boost,nitroView,claimCue,cueReady,unlockNitro,NITRO_LINE} from './shibuya/taxi-nitro.js';
+import {boost,nitroView,claimCue,cueReady,unlockNitro,NITRO_LINE,settling} from './shibuya/taxi-nitro.js';
 import {makeRewindPrompt,canRewind,REWIND_LINE,REWIND_LABEL} from './shibuya/highway-rewind.js';
 import {exitStatus,exitCopy} from './exit-guidance.js?v=exit90';
 import {atlasCopy} from './map-guidance.js?v=map89';
@@ -628,7 +627,6 @@ export async function boot(){
  function syncNitro(){
    const n=nitroView(s),b=$('nitro'),ja=localeKey==='ja';
    b.hidden=!(n.visible&&!mode&&!quiet&&!switchingVehicle);
-   syncNitroSpeed($('nitroSpeed'),$('nitroSpeedKmh'),n,s,!!(mode||quiet||switchingVehicle));
    b.disabled=!n.ready;b.dataset.active=String(n.active);
    const status=n.active?'ON '+n.seconds+'s':n.charge>0?(ja?'充電 ':'Charge ')+n.seconds+'s':(ja?'使用可':'Ready');
    if($('nitroStatus').textContent!==status)$('nitroStatus').textContent=status;
@@ -637,7 +635,7 @@ export async function boot(){
  function capTaxi(){
   if(s.fokus)return;
   const max=taxiLimitKmh(s);
-  c.speed=limit(c.speed,-max/3.6,max/3.6);
+  if(!settling(s))c.speed=limit(c.speed,-max/3.6,max/3.6);
   text('taxiLimit','上限 '+max+' km/h');
  }
  function syncHurry(){
@@ -687,7 +685,7 @@ export async function boot(){
  const starts=makeNightStarts({
    pause:paused=>{
      release();last=0;
-     if(paused){passenger.close();interruptGuide();const speedMeter=$('nitroSpeed');if(speedMeter)speedMeter.hidden=true}
+     if(paused){passenger.close();interruptGuide()}
      if(mode!=='routes'&&unlocked)audio.enable(!paused&&!mode&&audioOn&&!document.hidden);
      if(!paused){resumeGuide();syncNitro()}
    },

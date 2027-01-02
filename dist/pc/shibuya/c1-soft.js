@@ -12,6 +12,7 @@ import {at,cycle,KASUMI_OPEN,CHIYODA_START,cut,auxiliary,exitAt,tourRoad,loopAt,
 const {sin,cos,min,max,abs,floor,PI}=Math, sat=x=>min(1,max(0,x)),mod=(x,m)=>x-m*floor(x/m);
 const rand=n=>{let u=Math.imul(n^0x1abd03,0x7feb352d);u=Math.imul(u^u>>>16,0x846ca68b);return ((u^u>>>16)>>>0)/4294967296};
 const tiles=new Map();
+const facadeHigh=true; // PC-only artifact: generate a single cached sprite bank.
 function sprite(name,w,h,paint){
  if(!tiles.has(name)){
   const sheet=document.createElement('canvas');sheet.width=w;sheet.height=h;
@@ -53,16 +54,70 @@ function* paintFacade(key){
    const all=r()>.8,strip=r()>.68;
    const col=r()>.52?'#ffe3a7':r()>.2?'#addefd':'#fbf6ff';
    g.fillStyle='#090e1e';g.fillRect(0,y-1,224,11);
+   if(facadeHigh){g.fillStyle='#8594ae55';g.fillRect(0,y+10,224,.8);g.fillStyle='#060c19ac';g.fillRect(0,y+11,224,1.4)}
    for(let k=0;k<cols+6;k++){
     const x=k<cols?step*k:168+(k-cols)*9,ww=k<cols?step-1.5:7.5;
     const lit=all||r()>(strip?.33:.74);
     g.fillStyle=lit?col:tint;g.globalAlpha=lit?.24+r()*.71:.22+r()*.47;
     g.fillRect(x,y,ww,9);g.fillStyle='#fdf9ea';if(lit)g.fillRect(x,y,ww,1.1);
     g.globalAlpha=1;glazing(g,x,y,ww,9,lit,key*5000+y*30+k);
+    if(facadeHigh){
+      g.fillStyle='#06101e86';g.fillRect(x,y+7.1,ww,1.9);g.fillRect(x,y,.65,9);
+      g.fillStyle='#a7bbd345';g.fillRect(x+ww-.7,y,.65,9);
+      if(!lit){g.fillStyle='#87b4d522';g.fillRect(x+1,y+1.2,ww*.30,5.9)}
+    }
     if(r()>.67){g.fillStyle='#0d1830';g.fillRect(x,y+4,ww,5)}
    }
    g.globalAlpha=1;
    if(style===2||style===3&&y%3<1){g.fillStyle='#555b71';g.fillRect(0,y+11,224,1.4)}
+  }
+  if(facadeHigh){
+    // Same cached sheet, coherent floor-sized illumination. Repaint the
+    // previous stippled points as occupied office zones; no live light work.
+    const rr=n=>rand(810327+key*9811+n*3319),group=[3,2,4,3][style];
+    for(let y=40,j=0;y<552;y+=15,j++){
+      const mode=rr(j*31),dark=mode<.34,whole=mode>.90;
+      const col=(style===1||rr(j*31+1)<.43)?'#b2a080':'#91adbd';
+      const start=floor(rr(j*31+2)*group);
+      const width=whole?cols:group;
+      for(let k=0;k<cols+6;){
+        const n=k<cols?cols:cols+6,span=min(k===0&&start?start:width,n-k);
+        const on=!dark&&(whole||rr(j*31+3+k)<.37),tone=on?col:'#15243a';
+        // A broad interior pool across adjacent windows; faint sill and
+        // mullion remain so building scale is still intelligible nearby.
+        const lit=g.createLinearGradient(0,y,0,y+9);
+        lit.addColorStop(0,on?'#4b5d72':'#17273b');lit.addColorStop(.24,tone);lit.addColorStop(.72,tone);lit.addColorStop(1,on?'#526274':'#091729');
+        for(let t=k;t<k+span;t++){
+          const x=t<cols?step*t:168+(t-cols)*9,ww=t<cols?step-1.5:7.5;
+          g.fillStyle=lit;g.fillRect(x,y,ww,9);
+          g.fillStyle='#09132160';g.fillRect(x,y,ww,.7);g.fillRect(x,y+7.6,ww,1.4);
+          g.fillStyle='#030d1d6f';g.fillRect(x,y,.5,9);
+          g.fillStyle='#b6cfe834';g.fillRect(x+ww-.6,y,.5,9);
+        }
+        k+=span;
+      }
+    }
+  }
+  if(facadeHigh){
+    const f=g.createLinearGradient(0,32,224,32);
+    [[0,'#08112066'],[.12,'#597fa51e'],[.34,'#a6cee224'],[.54,'#121b2b38'],[.75,'#4e90b41b'],[1,'#050c19b0']].forEach(([k,t])=>f.addColorStop(k,t));
+    g.fillStyle=f;g.fillRect(0,32,224,520);
+    const h=g.createLinearGradient(0,32,0,552);h.addColorStop(0,'#77a8d009');h.addColorStop(.55,'#06101c0c');h.addColorStop(1,'#040a1980');g.fillStyle=h;g.fillRect(0,32,224,520);
+    for(let x=0;x<166;x+=42){g.fillStyle='#0a1325a0';g.fillRect(x,32,.9,520);g.fillStyle='#9daec74a';g.fillRect(x+.9,32,.65,520);}
+    // Different concrete piers / glass curtain-wall modules survive distance.
+    const solid=style===1||style===3,stride=solid?2:4;
+    for(let k=stride;k<cols;k+=stride){
+      const x=k*step,b=solid?3.2:2.1;
+      g.fillStyle=solid?'#454653c7':'#14293ba8';g.fillRect(x-b*.5,32,b,520);
+      g.fillStyle=solid?'#aeb4be6b':'#aecbe86b';g.fillRect(x-b*.5,32,.72,520);
+      g.fillStyle='#07101caa';g.fillRect(x+b*.5-.65,32,.65,520);
+    }
+    const band=style===1?4:style===2?7:5;
+    for(let y=40+band*15;y<552;y+=band*15){
+      g.fillStyle=solid?'#454c5bc2':'#1d3045ab';g.fillRect(0,y-1.4,166,3.4);
+      g.fillStyle='#a9c2d65d';g.fillRect(0,y-1.4,166,.7);
+      g.fillStyle='#050e20bb';g.fillRect(0,y+1.4,166,.7);
+    }
   }
   g.fillStyle='#020a1b7d';g.fillRect(167,32,57,520);
   g.fillStyle=tint;g.fillRect(162,32,6,520);

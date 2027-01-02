@@ -8,7 +8,7 @@ import {slide} from './arcade-slide.js?v=sport65';
 // Expressway traffic works in metres measured along the same centreline as
 // the road mesh. Distances remain unwrapped at the loop seam.
 import {taxiLimitKmh} from './taxi-speed.js';
-import {active as nitroActive,tickNitro,returnToLeft,finishReturn} from './taxi-nitro.js';
+import {active as nitroActive,tickNitro,returnToLeft,finishReturn,settling,motionCeiling,finishSettling} from './taxi-nitro.js';
 import {at,cycle,entryLength,loopLength,branchStart,branchEnd,tourRoad,shibaTour} from './c1-path.js?v=ramp78';
 import {OPPOSITE,hasOpposite,opposingAt,section} from './c1-opposite.js?v=ramp78';
 import {beginMT,mtForce,finishMT} from './elise-mt.js';
@@ -364,7 +364,7 @@ function rampSignal(c){
   if(shibaTour&&c.d>=branchEnd-108-lead&&c.d<branchEnd-20)return 1;
   return 0;
 }
-function cruise(h,v,dt,taxi,soft,sport,tyre,cabLimit,nitro,returnLeft){
+function cruise(h,v,dt,taxi,soft,sport,tyre,cabLimit,nitro,returnLeft,settle){
   // Sample bends far enough ahead to shed speed before the apex. Refresh
   // this envelope every 0.13 s, independent of the physics substep rate.
   h.autoTime-=dt;
@@ -379,7 +379,7 @@ function cruise(h,v,dt,taxi,soft,sport,tyre,cabLimit,nitro,returnLeft){
       goal=min(goal,rampSpeed+max(0,branchStart-h.d)*.036,
         9+max(0,branchEnd-135-h.d)*.045);
     }
-    const lookAhead=taxi&&!nitro?180:max(180,v*v/5.5+36);
+    const lookAhead=taxi&&!nitro&&!settle?180:max(180,v*v/5.5+36);
     if(sport&&tourRoad)goal=sqrt(1.55*tyre.brake*max(0,branchEnd-h.d)+100);
     h.bend=0;
     for(let d=0;d<=lookAhead;d+=12){
@@ -488,15 +488,16 @@ export function updateExpress(s,dt,u){
   const taxi=s.taxi&&!s.fokus,boosted=taxi&&nitroActive(s),soft=taxi&&!boosted?comfort(s):0,sport=!!s.fokus||!s.taxi&&c.kind===4&&h.emptyRoad;
   if(auto&&s.virtualC1){h.target=-LANE;h.change=null;}
   const cabLimit=taxiLimitKmh(s)/3.6,nitro=boosted;
+  const settle=taxi&&settling(s),ceiling=taxi?motionCeiling(s,cabLimit,v,dt):Infinity;
   const returning=taxi&&returnToLeft(s);
   if(returning&&(!auto||h.target<0&&abs(h.side+LANE)<.09))finishReturn(s);
-  const planned=auto?cruise(h,v,dt,taxi,soft,sport,tyres(s),cabLimit,nitro,returning):v;
+  const planned=auto?cruise(h,v,dt,taxi,soft,sport,tyres(s),cabLimit,nitro,returning,settle):v;
   const approaching=auto&&h.bend>10&&h.cruise<v-.45&&h.accel<-.65;
   selectGear(h.at,v,grade,dt,taxi,approaching||(!taxi&&!auto&&pedal<0),auto?clamp((h.cruise-v)*.75+grade*3,0,1):max(0,pedal));
   const thrust=(mt?mtForce(mt,v):driveForce(transmission,v,grade,taxi))+(nitro?3.2:0);
   let rate,next;
   if(auto){
-    next=min(taxi?cabLimit:Infinity,planned,v+dt*max(0,thrust-grade*9.81));
+    next=min(ceiling,planned,v+dt*max(0,thrust-grade*9.81));
     // Keep the same car-following envelope. The driver opens the throttle
     // on a climb even when cruising at a constant speed.
     transmission.throttle=clamp(((next-v)/dt+grade*9.81+.5)/max(1,thrust+.5),0,1);
@@ -549,7 +550,7 @@ export function updateExpress(s,dt,u){
     if(abs(gap)<LENGTH+1+margin){side=h.side;h.lateral=0;break}
   }
   h.side=side;
-  if(taxi)next=min(cabLimit,next);
+  if(taxi)next=min(ceiling,next);
   const oldD=h.d,unobstructed=next;
   for(const lane of h.lanes){
     if(abs(lane.side-side)>=WIDTH)continue;
@@ -562,6 +563,7 @@ export function updateExpress(s,dt,u){
   h.following=!auto&&unobstructed-next>.05*dt;
   if(h.following)transmission.throttle=next<v-.12*dt?0:Math.min(.19,transmission.throttle);
   if(mt)next=finishMT(mt,next);
+  if(taxi)finishSettling(s,next,cabLimit);
   c.speed=next;h.d=tourRoad?min(branchEnd,h.d+next*dt):h.d+next*dt;
   s.drift=slide(s,dt,u.drift,steer)||(!auto&&taxi&&!!u.drift&&next>5);
   s.gas=auto?next>v+.04*dt:pedal>0;

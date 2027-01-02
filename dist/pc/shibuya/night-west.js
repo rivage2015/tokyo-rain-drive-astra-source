@@ -1,3 +1,4 @@
+import {settling} from './taxi-nitro.js';
 import {rewindHighway} from './highway-rewind.js';
 // The tour uses the same Shibuya physics, vehicles and motorway as free play.
 // Keep the player's seat, controls and audio context through both map changes.
@@ -103,7 +104,7 @@ export function westDrive(canvas,notify){
  }
  function advance(dt,u){
    controller.update(dt,u);
-   if(state.taxi&&!state.fokus){
+   if(state.taxi&&!state.fokus&&!settling(state)){
     const vmax=taxiLimitKmh(state)/3.6;
     state.car.speed=Math.max(-vmax,Math.min(vmax,state.car.speed))
    }
