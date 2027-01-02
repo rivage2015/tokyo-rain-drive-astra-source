@@ -30,7 +30,7 @@ import {makeGuide} from './taxi-guide.js?v=invite82';
 import {network} from './tokyo-net.js';
 import {boundary} from './ringpoly.js';
 import {makeMaps,metres,nearestSpot} from './tokyo-map.js';
-import {departures,makeNightStarts} from './night-starts.js?v=menuUnified95';
+import {departures,makeNightStarts} from './night-starts.js?v=entry20';
 import {nightRide} from './night-ride.js';
 import {taxiLimitKmh} from './taxi-speed.js?v=brisk76';
 import {fixedRide} from './course-book.js';
@@ -445,7 +445,7 @@ export async function boot(){
    }catch(error){console.error('Virtual C1:',error);if(west){quitGuide();bindWorld(null)}expressRide=false;setC1Title(true);show('routes');$('startError').hidden=false}
    finally{$('loading').hidden=true;loadingRoute=false}
  }
- async function startWest(){
+ async function startWest(fromHighway=false){
    setC1Title(false);
    if(loadingRoute)return;loadingRoute=true;unlock();release();quitGuide();setFokus(s,false);titleButton.hidden=true;
    show('routes');$('loading').hidden=false;$('startError').hidden=true;
@@ -455,13 +455,14 @@ export async function boot(){
      towerArrival=modules[1].towerArrival;
      westWorld??=modules[0].westDrive(approach,notify);
      if(!westWorld.begin(true,s.qualityLevel,s.assist))throw Error('Shibuya approach could not start');
+     if(fromHighway){westWorld.controller.express(true,12,0);if(!westWorld.state.highway||westWorld.state.highway.emptyRoad)throw Error('Shibuya highway start could not start')}
      const previous=s;bindWorld(westWorld);expressRide=true;
      s.fokus=null;s.fokusCache=previous.fokusCache;s.view=0;s.nightRun=true;s.stroll=true;s.reduce=reduced.matches;
      s.railCover=0;wasAuto=s.autoDrive;s.camA=c.a;
      trip=null;noteEnd=-1;lift=0;setHurry(true);
      $('trayDepartures').hidden=false;clean(false);show();
-     if(audioOn)prepareGuide(modernCues[0].line);
-     tourVoice(westOpening,8);draw(.016,{up:0});
+     if(!fromHighway){if(audioOn)prepareGuide(modernCues[0].line);tourVoice(westOpening,8)}
+     draw(.016,{up:0});
    }catch(error){console.error('Shibuya route:',error);if(west){quitGuide();bindWorld(null)}expressRide=false;show('routes');$('startError').hidden=false}
    finally{$('loading').hidden=true;loadingRoute=false}
  }
@@ -499,6 +500,7 @@ export async function boot(){
    if(place?.route==='virtual-c1'){if(s.virtualC1)return startC1();if(west){quitGuide();bindWorld(null)}setC1Title(true);show('routes');return}
    setC1Title(false);
    if(place?.route==='tower-park')return startTowerRoute();
+   if(place?.route==='shibuya-expressway')return startWest(true);
    if(place?.route==='shibuya')return startWest();
    unlock();release();quitGuide();setFokus(s,false);if(west)bindWorld(null);expressRide=false;titleButton.hidden=true;
    const next=fixedRide(courses[0]);
@@ -679,7 +681,7 @@ export async function boot(){
  function localizeRide(){
    for(const [id,source] of visibleText)text(id,source);
    setC1Title(c1Title);
-   $('depart').textContent=initial&&initial.route!=='virtual-c1'?initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):label('startNear').replace('{place}',translate(initial.name)):label('depart');
+   $('depart').textContent=initial&&initial.route!=='virtual-c1'?initial.route==='tower-park'?towerTitle(localeKey):initial.route==='shibuya'?shibuyaTitle(language):initial.route==='shibuya-expressway'?(localeKey==='ja'?'首都高に乗ったところから':'Shibuya expressway entrance'):label('startNear').replace('{place}',translate(initial.name)):label('depart');
    $('autoText').setAttribute('data-short',label('auto'));
    $('auto').setAttribute('aria-label',translate('オートパイロット'));
    $('note').lang=language;$('note').dir=direction;

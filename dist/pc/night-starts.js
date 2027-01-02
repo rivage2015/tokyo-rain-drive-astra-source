@@ -64,6 +64,7 @@ export const departures=[
  {id:'tower',name:'日本橋 四井タワー',n:30,d:3340,origin:[6852.274,-2894.742,-0.32528]},
  {id:'coredo',name:'雨織 庭',n:35,d:3455,origin:[6814.449,-3003.336,-0.35201]},
  {id:'cafe',name:'雨の夜のカフェ',n:22,d:3560,origin:[6779.335,-3102.286,-0.2985]},
+ {id:'shibuya-expressway',name:'首都高に乗ったところから',route:'shibuya-expressway',d:99999},
 ]
 export function makeNightStarts({pause,start}){
  const dialog=document.createElement('dialog')
@@ -191,7 +192,7 @@ export function makeNightStarts({pause,start}){
   rows[1].querySelector('.express-course-pitch').textContent=expressCopy[localeKey]||expressCopy.en
   rows[2].querySelector('.liora-course-pitch').textContent=sportCopy[localeKey]||sportCopy.en
   rows[3].querySelector('.liora-course-pitch').textContent=localeKey==='ja'?'仮想都心環状線・自由周回':'Virtual loop · Free drive'
-  departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='virtual-c1'?'VIRTUAL C1':place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):translate(place.name)})
+  departures.forEach((place,i)=>{rows[i+1].querySelector('b').textContent=place.route==='virtual-c1'?'VIRTUAL C1':place.route==='tower-park'?towerTitle(localeKey):place.route==='shibuya'?shibuyaTitle(language):place.route==='shibuya-expressway'?(localeKey==='ja'?'首都高に乗ったところから':'Shibuya expressway entrance'):translate(place.name)})
   if(coursesOnly){
    try{localizeGuide();guide.hidden=false}
    catch(error){console.error('Optional play guide:',error);guide.hidden=true}
